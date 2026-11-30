@@ -1,5 +1,8 @@
 // Footer email: hovering shows "Copy email" (styles.css); clicking copies the address and it reads
 // "Copied!" for a couple of seconds. If copying is blocked, it opens the mail app.
+// The unicorn's sparkle lives in footer-unicorn.js.
+
+import "./footer-unicorn.js";
 
 const btn = document.querySelector(".footer-email");
 const status = document.getElementById("footer-email-status");

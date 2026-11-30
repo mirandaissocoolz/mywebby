@@ -24,11 +24,12 @@
   --font-welcome: "Mulish", "Instrument Sans", Arial, sans-serif;   /* Home's welcome text */
 
   /* Type scale, from Figma variables (phones get their own, in the max-width: 800px block) */
-  --fs-display: 35px;   /* headline (Figma "header") */
+  --fs-display: 42px;   /* headline (Figma "header") */
   --fs-heading: 24px;   /* About section titles (Figma "smaller header") */
-  --fs-title: 16px;     /* Work / Play, media tabs (Figma "larger text") */
-  --fs-text: 14px;      /* body text: welcome, intro, lists, captions (Figma "text") */
-  --fs-footer: 14px;    /* nav and footer text (Figma "text") */
+  --fs-title: 18px;     /* Work / Play, media tabs (Figma "larger text") */
+  --fs-text: 15px;      /* body text: intro, lists, captions (Figma "text") */
+  --fs-welcome: 18px;   /* Home's welcome text ("Hi I'm Miranda…") */
+  --fs-footer: 15px;    /* nav and footer text (Figma "text") */
   }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -48,7 +49,7 @@ p, h1, h2 { margin: 0; font-weight: 400; }
   position: relative;
   width: var(--page-w, 1440px);
   zoom: var(--s);
-  padding: 44px 0 64px;   /* 44px above the nav (Figma has 64; brought up), 64px under the footer */
+  padding: 44px 0 44px;   /* 44px above the nav (Figma has 64; brought up), 44px under the footer */
   display: flex;
   flex-direction: column;
   gap: 50px;
@@ -74,7 +75,7 @@ p, h1, h2 { margin: 0; font-weight: 400; }
 
 .home .logo { display: none; } /* Home has its headline there instead; the logo shows on phones */
 .top { position: relative; z-index: 2; display: flex; justify-content: space-between; align-items: flex-start; padding: 0 var(--pad); }
-.hello { width: 428px; }
+.hello { width: 514px; } /* 428px at the old 35px headline, scaled with it so the lines break the same */
 .hello h1 { font: 400 var(--fs-display)/normal var(--font-display); }
 
 .nav { display: flex; align-items: center; font-size: var(--fs-footer); line-height: normal; }
@@ -93,6 +94,21 @@ p, h1, h2 { margin: 0; font-weight: 400; }
 .nav:has(> :hover, > :focus-visible, :focus-visible) > :not(:hover, :focus-visible, :has(:focus-visible)) { filter: blur(2.5px); }
 /* on About, hovering the unicorn blurs the whole nav the same way */
 .top:has(.logo:hover, .logo:focus-visible) .nav > * { filter: blur(2.5px); }
+
+/* Home's About link (Figma "Header Update" 681:1952, component 681:1974): a round 40px user icon on
+   a soft white-to-pink glass, which opens into an "About" pill on hover */
+.nav a.about-pill {
+  flex-direction: row; gap: 0; height: 40px; padding: 8.333px; margin: 0; border-radius: 45px;
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0.2), rgba(252, 129, 197, 0.2));
+  font: 400 var(--fs-title)/1 var(--font-welcome); color: var(--white); white-space: nowrap; overflow: hidden;
+  transition: gap 0.3s cubic-bezier(0.22, 1, 0.36, 1), padding 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.nav a.about-pill::after { content: none; }
+.about-pill img { display: block; flex: none; width: 23.333px; height: 23.333px; }
+.about-label { max-width: 0; opacity: 0; transition: max-width 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease; }
+.nav a.about-pill:is(:hover, :focus-visible) { gap: 5px; padding-right: 16.667px; padding-left: 13px; font-weight: 400; }
+.about-pill:is(:hover, :focus-visible) .about-label { max-width: 70px; opacity: 1; }
+.nav a.about-pill:focus-visible { outline: 2px solid var(--pink); outline-offset: 3px; }
 
 /* ---- Button (Figma component "Button", node 349:8) ----------------------------
    A gradient pill with a 2px 50%-white stroke, a soft inner highlight on top of the
@@ -165,57 +181,69 @@ p, h1, h2 { margin: 0; font-weight: 400; }
 /* ---- hero: welcome text, gradient, unicorn ------------------------------ */
 /* The unicorn pokes 95px up into the header row. */
 .hero { position: relative; height: 435px; margin-top: 7px; } /* 57px below the header row */
-.welcome { position: absolute; left: var(--pad); bottom: 0; z-index: 1; width: 348px; display: flex; flex-direction: column; gap: 25px; }
-.welcome-text { font-family: var(--font-welcome); font-size: var(--fs-text); line-height: normal; display: flex; flex-direction: column; gap: 1lh; } /* one blank line, as in Figma */
+.welcome { position: absolute; left: var(--pad); bottom: 0; z-index: 1; width: 448px; display: flex; flex-direction: column; gap: 25px; } /* 348px at 14px text, scaled with it to 18px */
+.welcome-text { font-family: var(--font-welcome); font-size: var(--fs-welcome); line-height: normal; display: flex; flex-direction: column; gap: 1lh; } /* one blank line, as in Figma */
 
-/* ---- small things (Figma "small thingz" 567:633): the sound toggle and the shooting star, at 50%,
-   in a row above the welcome text ---- */
-.small-things { display: flex; align-items: center; gap: 27px; height: 20px; }
-.shooting-star, .sound { position: relative; display: block; width: 20px; height: 20px; padding: 0; border: 0; background: none; cursor: pointer; opacity: 0.5; color: var(--ink); }
-/* each star stroke is drawn as a mask filled with currentColor, so hover can turn it orange */
-.shooting-star span { position: absolute; background: currentColor; -webkit-mask: var(--icon) 0 0 / 100% 100% no-repeat; mask: var(--icon) 0 0 / 100% 100% no-repeat; }
-.shooting-star span:nth-child(1) { --icon: url("assets/shooting-star/1.svg"); }
-.shooting-star span:nth-child(2) { --icon: url("assets/shooting-star/2.svg"); }
-.shooting-star span:nth-child(3) { --icon: url("assets/shooting-star/3.svg"); }
-.shooting-star span:nth-child(4) { --icon: url("assets/shooting-star/4.svg"); }
-/* the four strokes of the Figma ShootingStar icon, each box padded by its half-stroke */
-.shooting-star span:nth-child(1) { left: 6.75px; top: 1.13px; width: 12.12px; height: 11.5px; }
-.shooting-star span:nth-child(2) { left: 1.13px; top: 8.43px; width: 6.07px; height: 6.07px; }
-.shooting-star span:nth-child(3) { left: 2.38px; top: 13.21px; width: 5.66px; height: 5.66px; }
-.shooting-star span:nth-child(4) { left: 8.00px; top: 13.13px; width: 5.74px; height: 5.74px; }
-/* the speaker (Figma "Component 2" 640:5573) is inline SVG stroked in currentColor; muting the site
-   (sfx.js) folds its sound waves away */
-.sound svg { display: block; width: 20px; height: 20px; overflow: visible; }
-.sound .waves { transition: opacity 0.2s ease, transform 0.25s ease; transform-origin: 15.6px 10px; }
-.sound[aria-pressed="true"] .waves { opacity: 0; transform: scaleX(0.4); }
-/* the button stays put and its drawing lifts, so hover can't flicker off */
-.shooting-star > span, .sound > svg { transition: transform 0.2s ease; }
-.shooting-star:hover > span, .sound:hover > svg { transform: translateY(-2px); }
-.shooting-star, .sound { transition: opacity 0.2s ease, color 0.2s ease, filter 0.3s ease; filter: drop-shadow(0 0 4px rgba(254, 120, 20, 0)); }
-.shooting-star:hover, .sound:hover, .shooting-star:focus-visible, .sound:focus-visible {
-  opacity: 1; color: var(--orange);
-  filter: drop-shadow(0 0 4px rgba(254, 120, 20, 0.75));   /* orange glow */
+/* ---- small things (Figma "small thingz", Header Update 681:1627): the speaker (component
+   640:5568) and the shooting star (681:1990), 30px, at 50%, in a row above the welcome text.
+   Each icon's other variant is its hover state. ---- */
+.small-things { display: flex; align-items: center; gap: 40.5px; height: 30px; }
+.shooting-star, .sound {
+  position: relative; display: block; width: 30px; height: 30px; padding: 0; border: 0; background: none;
+  cursor: pointer; opacity: 0.5; transition: opacity 0.2s ease;
 }
-/* a clicked star is plain: full opacity, no glow (header.js toggles .is-active) */
-.shooting-star.is-active { opacity: 1; color: var(--ink); filter: drop-shadow(0 0 4px rgba(254, 120, 20, 0)); }
-.shooting-star.is-active > span { transform: none; }
-.gradient { position: absolute; left: calc(-334px + min(0px, var(--off))); top: -80px; width: 1249.1px; height: 545px; pointer-events: none; }
-.gradient img { position: absolute; left: -40px; top: -40px; width: 1329.1px; height: 625px; }
+.shooting-star img, .sound img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; transition: transform 0.2s ease; }
+.shooting-star .icon-alt, .sound .icon-alt { visibility: hidden; }
+/* hover (or tab to) an icon: it shows its other variant at full opacity, lifting a little with the
+   tap sound (sfx.js) */
+.shooting-star:is(:hover, :focus-visible), .sound:is(:hover, :focus-visible) { opacity: 1; }
+.shooting-star:is(:hover, :focus-visible) img, .sound:is(:hover, :focus-visible) img { transform: translateY(-2px); }
+.shooting-star:is(:hover, :focus-visible) .icon-default, .sound:is(:hover, :focus-visible) .icon-default { visibility: hidden; }
+.shooting-star:is(:hover, :focus-visible) .icon-alt, .sound:is(:hover, :focus-visible) .icon-alt { visibility: visible; }
+.shooting-star:focus-visible, .sound:focus-visible { outline: 2px solid var(--pink); outline-offset: 4px; border-radius: 4px; }
+/* switched on: the star is filled (glimmer cursor on, glimmer-cursor.js) and the speaker is
+   crossed out (muted, sfx.js); hovering then previews the other look */
+.shooting-star[aria-pressed="true"], .sound[aria-pressed="true"] { opacity: 1; }
+.shooting-star[aria-pressed="true"] .icon-default, .sound[aria-pressed="true"] .icon-default { visibility: hidden; }
+.shooting-star[aria-pressed="true"] .icon-alt, .sound[aria-pressed="true"] .icon-alt { visibility: visible; }
+.sound[aria-pressed="true"]:is(:hover, :focus-visible) .icon-default { visibility: visible; }
+.sound[aria-pressed="true"]:is(:hover, :focus-visible) .icon-alt { visibility: hidden; }
+/* The gradient (Figma component "gradient" 567:582, placed as 567:583 in Home 472:304): a
+   1821.7 × 756 box at -382, -161 from the hero's top-left. The exported SVG overhangs that box
+   (Figma's inset -7.39% top, -3.2% right, -9.6% bottom) to leave room for the blur. Its tails run
+   on past the unicorn's feet and fade out behind the Work cards. */
+.gradient { position: absolute; left: calc(-382px + min(0px, var(--off))); top: -161px; width: 1821.725px; height: 756px; pointer-events: none; }
+.gradient img { position: absolute; left: 0; top: -55.87px; width: 1880.06px; height: 884.484px; max-width: none; }
 
-/* The gradient paints itself in on load. Each ribbon file (assets/gradient/1-3.svg, from Figma
-   "gradient", now 472:328 in the dark Home frame) carries its own mask: a soft, feathered brush that travels along the
-   ribbon's centre line from its top-left tip to the end of the stroke. Here each ribbon also
-   fades up as it is painted. The delays match the ones inside the SVGs. */
+/* On load the gradient sweeps in from its top-left tip, fading up as it goes. */
 @keyframes ribbon-fade { from { opacity: 0; } to { opacity: 1; } }
-.gradient img { animation: ribbon-fade 2s ease both; }
-.gradient img:nth-child(1) { animation-delay: 0s; }
-.gradient img:nth-child(2) { animation-delay: 0.4s; }
-.gradient img:nth-child(3) { animation-delay: 0.8s; }
+@keyframes ribbon-sweep { from { -webkit-mask-position: 100% 0; mask-position: 100% 0; } to { -webkit-mask-position: 0 0; mask-position: 0 0; } }
+.gradient img {
+  -webkit-mask: linear-gradient(90deg, #000 45%, transparent 55%) 0 0 / 250% 100% no-repeat;
+  mask: linear-gradient(90deg, #000 45%, transparent 55%) 0 0 / 250% 100% no-repeat;
+  animation: ribbon-fade 2s ease both, ribbon-sweep 3s cubic-bezier(0.45, 0, 0.25, 1) both;
+}
 
-/* Figma size (695 × 500) scaled up 6% at the request of the designer, bottom-right anchored */
-.unicorn { position: absolute; right: 0; top: -95.107px; width: 736.703px; height: 530.107px; pointer-events: none; }
+/* header glimmers (header-glimmer.js): tiny white twinkles that appear in small groups at random
+   spots over the header, each with a soft glow. The layer reaches up past the nav row. */
+.glimmers { position: absolute; left: 0; right: 0; top: -150px; bottom: 0; z-index: 4; pointer-events: none; } /* above the unicorn (3) */
+.glimmer { position: absolute; display: block; color: #fff; opacity: 0;
+  filter: drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 4px rgba(255, 230, 250, 0.85)); }
+.glimmer::before { content: ""; position: absolute; inset: -30%; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 245, 252, 0.55), rgba(255, 204, 232, 0.14) 45%, transparent); }
+.glimmer svg { position: relative; display: block; width: 100%; height: 100%; overflow: visible; fill: currentColor; }
+/* the glimmer cursor (glimmer-cursor.js): the pointer becomes a twinkle and leaves a trail of glimmers */
+html.glimmer-cursor, html.glimmer-cursor * { cursor: url("assets/header/glimmer-cursor.svg") 14 14, auto !important; }
+.cursor-glimmers { position: fixed; inset: 0; z-index: 1000; pointer-events: none; overflow: hidden; }
+/* the spray of glimmers from the unicorn's horn (horn-sparkle.js), above the unicorn */
+.horn-glimmers { position: absolute; z-index: 2; inset: 0; pointer-events: none; }
+
+/* Figma size (695 × 500) scaled up 6% at the request of the designer, bottom-right anchored.
+   It sits above the header row so its horn can be hovered and clicked; only the horn takes the pointer. */
+.unicorn { position: absolute; z-index: 3; right: 0; top: -95.107px; width: 736.703px; height: 530.107px; pointer-events: none; }
 /* Pixel Bloom shader (main.js), masked to the Figma unicorn shape (node 439:1437) */
-.unicorn canvas {
+.unicorn-bloom {
+  position: relative; z-index: 1;
   display: block;
   width: 100%;
   height: 100%;
@@ -225,12 +253,24 @@ p, h1, h2 { margin: 0; font-weight: 400; }
 /* a saved frame of the shader sits underneath: it shows at once while the page loads, and stays
    if WebGL is missing or the shader fails (main.js). The shader draws at 1 pixel per CSS px, so
    keep its pixel blocks crisp when the browser scales it up on retina screens. */
-.unicorn canvas { background: url("assets/unicorn-still.jpg") 0 0 / 100% 100% no-repeat; image-rendering: pixelated; }
+.unicorn-bloom { background: url("assets/unicorn-still.jpg") 0 0 / 100% 100% no-repeat; image-rendering: pixelated; }
+/* the horn's glow (horn-sparkle.js), on a see-through canvas behind the unicorn that reaches 380px
+   up and left; being behind, it lights the sky around the horn and never tints the unicorn */
+.unicorn-fx { position: absolute; z-index: 0; left: -380px; top: -380px; width: calc(100% + 380px); height: calc(100% + 380px); display: block; }
+/* the horn: hovering or clicking it makes it glow and shoot sparkles. Cut to the horn's triangle
+   (8.3,0 → 136.3,94.1 → 97.5,123.4 in the unicorn's 695 × 500.1). */
+.unicorn-horn {
+  position: absolute; z-index: 2; left: 1.1915%; top: 0; width: 18.42%; height: 24.669%;
+  padding: 0; border: 0; background: none; cursor: pointer; pointer-events: auto;
+  clip-path: polygon(0 0, 100% 76.29%, 69.67% 100%);
+}
+.unicorn-horn:focus-visible { outline: none; } /* focus shows as the horn's own glow (horn-sparkle.js) */
 
 /* ---- projects ------------------------------------------------------------ */
 .projects { padding: 0 var(--pad); display: flex; flex-direction: column; gap: 100px; } /* Work → Play: 100px */
+.projects { position: relative; z-index: 1; } /* above the gradient's tail */
 .work { display: flex; flex-direction: column; }
-.section-title { font-size: var(--fs-title); line-height: normal; }
+.section-title { font-family: var(--font-display); font-size: var(--fs-title); line-height: normal; } /* Work / Play in Brawler */
 /* Work / Play toggle (Figma "Work" 567:784, "Play" 567:992): a small filled triangle 20px before
    the title. Open: the triangle points down and title and triangle are at 50%. Closed: it points
    right and both are full white. toggle.js flips aria-expanded. */
@@ -388,13 +428,14 @@ p, h1, h2 { margin: 0; font-weight: 400; }
 .card--photos > .art { background: #ededed; }
 
 /* ---- footer -------------------------------------------------------------- */
-.footer { padding: 0 var(--pad); display: flex; flex-direction: column; gap: 25px; }
+.footer { padding: 0 var(--pad); display: flex; flex-direction: column; gap: 20px; }
 .footer-line { width: 100%; height: 1px; background: var(--line); }
 .footer-row { display: flex; justify-content: space-between; align-items: stretch; font-size: var(--fs-footer); line-height: normal; }
-/* Footer (Figma "footer" 567:1083): an 88px row under the rule. "Thanks for visiting!", the email and
-   the socials spread over its height, as do Home / About / Resume; the unicorn is 88px tall. */
-.footer-row { min-height: 88px; }
-.find { display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 9px; }
+/* Footer (Figma "footer" 567:1083), made shorter: a 74px row under the rule (Figma 88px). "Thanks for
+   visiting!", the email and the socials spread over its height, as do Home / About / Resume; the
+   unicorn is 74px tall. */
+.footer-row { min-height: 74px; }
+.find { display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 4px; }
 /* the email copies on click (footer.js). Hovering swaps the address for "Copy email"; once it's
    copied it reads "Copied!" for a couple of seconds, then goes back to the address. */
 .footer-email {
@@ -409,7 +450,7 @@ p, h1, h2 { margin: 0; font-weight: 400; }
 .footer-email:focus-visible { outline: 2px solid var(--pink); outline-offset: 3px; border-radius: 2px; }
 .find-me { opacity: 0.5; }
 /* drawn as masks in currentColor */
-.socials { display: flex; align-items: center; gap: 15px; padding-top: 8px; color: var(--ink); }
+.socials { display: flex; align-items: center; gap: 15px; padding-top: 4px; color: var(--ink); }
 /* each icon is at 50% and, on hover, fills with one of the site's gradients (LinkedIn purple, X pink,
    Instagram gold → orange), glows in that colour and lifts a little */
 .socials a { display: flex; opacity: 0.5; transition: opacity 0.25s ease, transform 0.2s ease, filter 0.3s ease; }
@@ -429,8 +470,16 @@ p, h1, h2 { margin: 0; font-weight: 400; }
 .footer-links a { transition: color 0.2s ease, filter 0.3s ease; }
 .footer-links a:hover, .footer-links a:focus-visible { color: var(--ink); }
 .footer-links:has(a:hover, a:focus-visible) a:not(:hover, :focus-visible) { filter: blur(2.5px); }
-.footer-mark { display: flex; align-items: center; }
-.footer-mark img { width: 122.3px; height: 88px; }
+.footer-mark { position: relative; display: flex; align-items: center; }
+.footer-mark img, .footer-mark svg { width: 102.85px; height: 74px; }
+/* footer-unicorn.js swaps the image for a live drawing; the diamonds burst out past its box */
+.footer-mark svg { display: block; overflow: visible; }
+/* the horn: clicking it makes the unicorn sparkle (a 44px target over the head) */
+.footer-horn {
+  position: absolute; left: -8px; top: 50%; translate: 0 -41px; width: 44px; height: 44px;
+  padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer;
+}
+.footer-horn:focus-visible { outline: 2px solid var(--pink); outline-offset: 2px; }
 
 /* ---- phones and narrow windows (Figma "Home — Dark Mode" mobile 556:585, 402px frame) ----------
    index.html stops zooming at 800px and below; the page is laid out at the device width instead.
@@ -466,13 +515,16 @@ p, h1, h2 { margin: 0; font-weight: 400; }
   .home .top > * { pointer-events: auto; }
   .hero { height: 0; margin-top: -100px; }
   .welcome { left: var(--pad); right: var(--pad); width: auto; gap: 19.972px; }
-  .small-things { height: 16px; }
-  .shooting-star { display: none; }
-  .sound, .sound svg { width: 16px; height: 16px; }
+  .welcome-text { font-size: 14px; } /* 18px scaled down with the rest of the phone text */
+  .small-things { height: 24px; }
+  .shooting-star { display: none; }   /* no pointer on phones, so no glimmer cursor */
+  .sound { width: 24px; height: 24px; }
+  .nav a.about-pill { height: 32px; padding: 6.5px; font-size: 14px; }
+  .about-pill img { width: 19px; height: 19px; }
   .unicorn { display: none; }
   /* the same three ribbons as desktop, scaled to Figma's 781 × 324 and placed 76px below the
      top of the nav (400 − 76 = 324px above the header's bottom), 216px off the left of the content */
-  .gradient { left: calc(var(--pad) - 216px); top: -324px; transform: scale(0.6252); transform-origin: 0 0; }
+  .gradient { left: calc(var(--pad) - 246px); top: -374.6px; transform: scale(0.6252); transform-origin: 0 0; }
 
   .home .projects, .home .footer { margin-top: 0; }
   .gallery { grid-template-columns: 1fr; gap: 50px; }
@@ -485,12 +537,13 @@ p, h1, h2 { margin: 0; font-weight: 400; }
   .socials .linkedin, .socials .instagram { width: 17.277px; height: 17.277px; }
   .socials .x { width: 14.624px; height: 15.958px; }
   .footer-links { width: auto; height: 55px; }
-  .footer-mark img { width: 100%; height: auto; aspect-ratio: 107.009 / 77; }
+  .footer-mark img, .footer-mark svg { width: 100%; height: auto; aspect-ratio: 107.009 / 77; }
+  .footer-horn { top: 0; translate: none; width: max(44px, 30%); height: auto; aspect-ratio: 1; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .nav a, .nav a > span, .btn, .shooting-star, .sound, .shooting-star > span, .sound > svg, .sound .waves { transition: none; }
+  .nav a, .nav a > span, .btn, .shooting-star, .sound, .shooting-star img, .sound img, .about-label { transition: none; }
   .fold, .caret > span, .section-toggle, .art, .card-caption { transition: none; }
-  /* with Reduce Motion on, the ribbons simply fade in (the SVGs skip the brush too) */
-  .gradient img { animation-duration: 1.2s; }
+  /* with Reduce Motion on, the gradient simply fades in, without the sweep */
+  .gradient img { animation: ribbon-fade 1.2s ease both; -webkit-mask: none; mask: none; }
 }

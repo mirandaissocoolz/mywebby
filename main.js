@@ -1,4 +1,6 @@
 import { createPixelBloom } from "./pixel-bloom/pixel-bloom.js";
+import "./horn-sparkle.js";   // the horn's glow and glimmer spray
+import "./header-glimmer.js"; // tiny white twinkles scattered over the header
 
 // Settings from "Save & export" in the Pixel Bloom canvas. The canvas is masked to the
 // unicorn shape in styles.css.
@@ -11,7 +13,7 @@ const SETTINGS = {
   animate: true, speed: 0.13,
 };
 
-const canvas = document.querySelector(".unicorn canvas");
+const canvas = document.querySelector(".unicorn-bloom");
 const unicorn = canvas.parentElement;
 
 // Weak machines (few cores, little memory, or Data Saver on) get one still frame of the shader
