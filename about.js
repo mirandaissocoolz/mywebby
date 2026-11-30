@@ -247,6 +247,11 @@ loadMe().catch((e) => console.warn("me photos", e));
   let focus = -1, t = 0, eff = 1, last = 0, raf = 0, onScreen = true;
   let spin = 0; // extra turn speed from a swipe, easing away
   const dims = orbs.map(() => 1); // eases 1 → 0 as an orb fades back for another's focus
+  // only touch an orb's style when a value actually changes (each write costs a restyle)
+  const last3 = orbs.map(() => ({}));
+  const set = (o, st, k, v) => { if (st[k] !== v) { st[k] = v; o.style[k] = v; } };
+  // weak machines: no depth blur or turning sheen, fewer frames
+  const LITE = (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4;
 
   const setFocus = (i) => {
     focus = i;
@@ -280,22 +285,38 @@ loadMe().catch((e) => console.warn("me photos", e));
       const back = 1 - dims[i];
       const ex = RX * Math.cos(ang), ey = RY * K * Math.sin(ang);
       const x = CX + ex * COS - ey * SIN - SIZE / 2, y = CY * K + ex * SIN + ey * COS - SIZE / 2;
-      o.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) scale(${scale.toFixed(4)})`;
-      o.style.opacity = (1 - back * (1 - DIM)).toFixed(3);
+      const st = last3[i];
+      set(o, st, "transform", `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) scale(${scale.toFixed(3)})`);
+      let op = 1 - back * (1 - DIM);
       // Phones skip the blur: mobile browsers clip a blurred element's soft glow at a hard edge,
       // which showed up as stray pink lines. Orbs further back fade a little instead.
-      const blur = on || phone ? 0 : (1 - d) * DEPTH_BLUR + back * BLUR;
-      o.style.filter = blur > 0.05 ? `blur(${blur.toFixed(2)}px)` : "none";
-      if (phone) o.style.opacity = ((1 - back * (1 - DIM)) * (0.55 + 0.45 * d)).toFixed(3);
-      o.style.zIndex = on ? 200 : Math.round(10 + d * 100);
-      o.style.setProperty("--sheen", `${((t * SHIMMER * 90 + i * 47) % 360).toFixed(1)}deg`);
+      // Re-blurring an orb is the costliest thing here, so the depth blur moves in 0.5px steps
+      // (an orb only re-blurs a few times per lap) and the sheen in 4° steps.
+      const blur = on || phone || LITE ? back * (phone ? 0 : BLUR) : (1 - d) * DEPTH_BLUR + back * BLUR;
+      const qb = Math.round(blur * 2) / 2;
+      set(o, st, "filter", qb > 0 ? `blur(${qb}px)` : "none");
+      if (phone) op *= 0.55 + 0.45 * d;
+      set(o, st, "opacity", op.toFixed(2));
+      set(o, st, "zIndex", String(on ? 200 : Math.round(10 + d * 100)));
+      if (!LITE) {
+        const sheen = Math.round(((t * SHIMMER * 90 + i * 47) % 360) / 4) * 4;
+        if (st.sheen !== sheen) { st.sheen = sheen; o.style.setProperty("--sheen", `${sheen}deg`); }
+      }
     });
   };
+  // 30 frames a second is plenty for a slow ring, and it halves the work; weak machines get 20
+  const STEP = 1000 / (LITE ? 20 : 30);
+  let acc = 0;
   const frame = (now) => {
-    place(Math.min(0.05, (now - last) / 1000 || 0));
-    last = now;
-    raf = onScreen ? requestAnimationFrame(frame) : 0;
+    raf = onScreen && !document.hidden ? requestAnimationFrame(frame) : 0;
+    const dt = Math.min(0.1, (now - last) / 1000 || 0);
+    last = now; acc += dt * 1000;
+    if (acc < STEP - 2) return;
+    place(Math.min(0.05, acc / 1000)); acc = 0;
   };
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && onScreen && !raf && !still) { last = performance.now(); raf = requestAnimationFrame(frame); }
+  });
 
   // touch: swipe sideways to spin the ring (it coasts to a stop), tap an orb to bring it forward
   // and show its caption, tap anywhere else to let it go
@@ -353,3 +374,4 @@ loadMe().catch((e) => console.warn("me photos", e));
     }
   }
 }
+

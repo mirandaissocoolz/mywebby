@@ -16,6 +16,10 @@ const HOVER_TARGETS = "a, button, [role='tab'], .cover, .memory, .card";
 const CLICK_TARGETS = "a[href], button, [role='tab'], summary, label, input, select";
 const CLICK_SKIP = ".contact-toggle";
 
+// How loud each sound plays (1 = the file's own level). The Contact celebration is the loudest file,
+// so it's turned down the most.
+const VOLUME = { hover: 0.7, click: 0.7, celebrate: 0.4 };
+
 const Ctx = window.AudioContext || window.webkitAudioContext;
 const ctx = Ctx ? new Ctx() : null;
 const buffers = {};
@@ -30,9 +34,11 @@ if (ctx) {
   }
 
   // Wake the audio context on the first gesture (browsers start it suspended).
-  const unlock = () => { if (ctx.state === "suspended") ctx.resume(); };
-  addEventListener("pointerdown", unlock, { capture: true });
-  addEventListener("keydown", unlock, { capture: true });
+  // Browsers differ in which events count as the gesture (Safari is pickier), so listen to them all.
+  const unlock = () => { if (ctx.state !== "running") ctx.resume().catch(() => {}); };
+  for (const type of ["pointerdown", "mousedown", "click", "touchend", "keydown"]) {
+    addEventListener(type, unlock, { capture: true });
+  }
 }
 
 function start(name) {
@@ -40,13 +46,33 @@ function start(name) {
   if (!buf) return;
   const src = ctx.createBufferSource();
   src.buffer = buf;
-  src.connect(ctx.destination);
+  const gain = ctx.createGain();
+  gain.gain.value = VOLUME[name] ?? 1;
+  src.connect(gain).connect(ctx.destination);
   src.start();
 }
 
+// The speaker on Home (Figma "Component 2") mutes and unmutes every sound on the site; the choice
+// is remembered for the next visit.
+let muted = false;
+try { muted = localStorage.getItem("muted") === "1"; } catch {}
+const soundBtn = document.querySelector(".sound");
+function showMuted() {
+  if (!soundBtn) return;
+  soundBtn.setAttribute("aria-pressed", String(muted));
+  soundBtn.setAttribute("aria-label", muted ? "Unmute sounds" : "Mute sounds");
+}
+showMuted();
+soundBtn?.addEventListener("click", () => {
+  muted = !muted;
+  try { localStorage.setItem("muted", muted ? "1" : "0"); } catch {}
+  showMuted();
+  if (!muted) play("click"); // a little confirmation that sound is back on
+});
+
 // Plays a sound now, or once the audio context has woken up (on the visitor's first click).
 export function play(name) {
-  if (!ctx) return;
+  if (!ctx || muted) return;
   if (ctx.state === "running") start(name);
   else ctx.resume().then(() => start(name));
 }
@@ -67,16 +93,20 @@ addEventListener("pointerover", (e) => {
   const el = hoverTarget(e.target);
   if (el === current) return;
   current = el;
-  if (!el || ctx?.state !== "running") return;
+  if (!el || !ctx || muted) return;
   const now = performance.now();
   if (el === lastEl && now - lastAt < 250) return;
   lastEl = el; lastAt = now;
-  start("hover"); // hover never wakes audio itself, so it stays silent until the first click
+  if (ctx.state === "running") { start("hover"); return; }
+  // Not woken yet: ask anyway (some browsers allow it once the visitor has interacted with the site),
+  // but only play if it wakes straight away, so a late tap never sounds after the pointer has moved on.
+  const asked = performance.now();
+  ctx.resume().then(() => { if (performance.now() - asked < 150 && current === el) start("hover"); }).catch(() => {});
 });
 addEventListener("pointerout", (e) => { if (!e.relatedTarget) current = null; });
 
 addEventListener("pointerdown", (e) => {
   if (e.button !== 0) return;
   const el = e.target instanceof Element ? e.target.closest(CLICK_TARGETS) : null;
-  if (el && !el.matches(CLICK_SKIP) && !el.disabled) play("click");
+  if (el && !el.matches(CLICK_SKIP + ", .sound") && !el.disabled) play("click");
 }, { capture: true });

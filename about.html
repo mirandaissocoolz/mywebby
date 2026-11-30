@@ -3,19 +3,16 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>about · miranda su</title>
-<link rel="icon" type="image/png" href="/tab-icon/white-goose.png">
+<title>miranda su | about</title>
+<link rel="icon" type="image/svg+xml" href="/tab-icon/unicorn.svg">
+<link rel="icon" type="image/png" sizes="64x64" href="/tab-icon/unicorn-64.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/tab-icon/unicorn-32.png">
+<link rel="apple-touch-icon" href="/tab-icon/unicorn-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Brawler&family=Instrument+Sans:wght@400;500&display=swap">
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="about.css">
-<script>
-  // Dark mode is the default; light only if the visitor switched to it (the moon on Home).
-  var light = false;
-  try { light = localStorage.getItem("theme") === "light"; } catch (e) {}
-  if (!light) document.documentElement.dataset.theme = "dark";
-</script>
 <script>
   // Same 1440px grid as Home, zoomed out (never in) so the layout is at least MIN px wide.
   (function () {
@@ -61,7 +58,7 @@
     <section class="intro">
       <div class="intro-text">
         <h1 class="hl-title">
-          <span class="hl" style="left:81px;top:14px;width:90px;height:9px"><span class="fill" style="inset:-122.01% -6.44% -105.3% -9.13%"><img class="hl-light" src="assets/about/hl-miranda.svg" alt=""><img class="hl-dark" src="assets/about/hl-miranda-dark.svg" alt=""></span></span>
+          <span class="hl" style="left:81px;top:14px;width:90px;height:9px"><span class="fill" style="inset:-122.01% -6.44% -105.3% -9.13%"><img src="assets/about/hl-miranda-dark.svg" alt=""></span></span>
           <span class="hl-text">hi i’m miranda!</span>
         </h1>
         <div class="intro-body">
@@ -79,7 +76,7 @@
 
     <section class="memories">
       <h2 class="hl-title">
-        <span class="hl" style="left:42px;top:9px;width:50px;height:11px"><span class="fill" style="inset:-60.8% -12.85% -72.04% -15.14%"><img class="hl-light" src="assets/about/hl-core.svg" alt=""><img class="hl-dark" src="assets/about/hl-core-dark.svg" alt=""></span></span>
+        <span class="hl" style="left:42px;top:9px;width:50px;height:11px"><span class="fill" style="inset:-60.8% -12.85% -72.04% -15.14%"><img src="assets/about/hl-core-dark.svg" alt=""></span></span>
         <span class="hl-text">my core memories</span>
       </h2>
       <div class="memory-field">
@@ -217,47 +214,44 @@
 
     <section class="awards">
       <h2 class="hl-title">
-        <span class="hl" style="left:46px;top:14px;width:81px;height:9px"><span class="fill" style="inset:-122.01% -7.13% -105.35% -10.16%"><img class="hl-light" src="assets/about/hl-awards.svg" alt=""><img class="hl-dark" src="assets/about/hl-awards-dark.svg" alt=""></span></span>
+        <span class="hl" style="left:46px;top:14px;width:81px;height:9px"><span class="fill" style="inset:-122.01% -7.13% -105.35% -10.16%"><img src="assets/about/hl-awards-dark.svg" alt=""></span></span>
         <span class="hl-text">my awards</span>
       </h2>
       <!-- hover an award → a caret slides in before its name; click it (or the name) and a row of
            photo boxes folds open under the line (Figma "hover" 577:1895). toggle.js does the opening. -->
       <ul class="award-list">
         <li class="award">
-          <button class="award-row" type="button" aria-expanded="false" aria-controls="award-1"><span><span class="award-caret" aria-hidden="true"><span></span></span>Uoft Design Jam</span><span>2nd Place</span></button>
-          <div class="fold" id="award-1" inert><div class="fold-inner"><div class="award-photos"><div class="award-photo"></div><div class="award-photo"></div><div class="award-photo"></div></div></div></div>
+          <button class="award-row" type="button" aria-expanded="false" aria-controls="award-1"><span><span class="award-caret" aria-hidden="true"><span></span></span>2nd Place, Uoft Design Club</span><span>10/26</span></button>
+          <div class="fold" id="award-1" inert><div class="fold-inner"><div class="award-strip"><div class="award-photos"><div class="award-photo"><img src="assets/about/awards/uoft-1.jpg" alt="Uoft Design Club, photo 1" loading="lazy" style="left:-0.14%;top:-5.51%;width:100.14%;height:111.28%"></div><div class="award-photo"><img src="assets/about/awards/uoft-2.jpg" alt="Uoft Design Club, photo 2" loading="lazy" style="left:-0.32%;top:-6.1%;width:100.74%;height:111.95%"></div><div class="award-photo"><img src="assets/about/awards/uoft-3.jpg" alt="Uoft Design Club, photo 3" loading="lazy" style="left:0%;top:-12.65%;width:100%;height:125%"></div><div class="award-photo"><img src="assets/about/awards/uoft-4.jpg" alt="Uoft Design Club, photo 4" loading="lazy" style="left:-0.58%;top:-13.45%;width:101.29%;height:126.61%"></div></div><span class="award-fade" aria-hidden="true"></span><button class="award-next" type="button" aria-label="Next photos"><span></span></button></div></div></div>
+        </li>
+        <li class="award-plain"><span>1st Place, Figma Waterloo x SFU Surge</span><span>05/26</span></li>
+        <li class="award">
+          <button class="award-row" type="button" aria-expanded="false" aria-controls="award-3"><span><span class="award-caret" aria-hidden="true"><span></span></span>Organizer’s Choice, UW/UX Waterloo x Blueprint</span><span>03/26</span></button>
+          <div class="fold" id="award-3" inert><div class="fold-inner"><div class="award-strip"><div class="award-photos"><div class="award-photo"><img src="assets/about/awards/bloom-1.jpg" alt="UW/UX Waterloo x Blueprint, photo 1" loading="lazy" style="left:0%;top:-5.65%;width:100%;height:111.12%"></div><div class="award-photo"><img src="assets/about/awards/bloom-2.jpg" alt="UW/UX Waterloo x Blueprint, photo 2" loading="lazy" style="left:-0.23%;top:-12.79%;width:100.29%;height:125.37%"></div><div class="award-photo"><img src="assets/about/awards/bloom-3.jpg" alt="UW/UX Waterloo x Blueprint, photo 3" loading="lazy" style="left:-0.71%;top:-13.41%;width:101.25%;height:126.57%"></div><div class="award-photo"><img src="assets/about/awards/bloom-4.jpg" alt="UW/UX Waterloo x Blueprint, photo 4" loading="lazy" style="left:0%;top:-5.65%;width:100%;height:111.12%"></div></div><span class="award-fade" aria-hidden="true"></span><button class="award-next" type="button" aria-label="Next photos"><span></span></button></div></div></div>
         </li>
         <li class="award">
-          <button class="award-row" type="button" aria-expanded="false" aria-controls="award-2"><span><span class="award-caret" aria-hidden="true"><span></span></span>GBDA Society</span><span>1st Place</span></button>
-          <div class="fold" id="award-2" inert><div class="fold-inner"><div class="award-photos"><div class="award-photo"></div><div class="award-photo"></div><div class="award-photo"></div></div></div></div>
-        </li>
-        <li class="award">
-          <button class="award-row" type="button" aria-expanded="false" aria-controls="award-3"><span><span class="award-caret" aria-hidden="true"><span></span></span>Figma Waterloo x SFU Surge</span><span>1st Place</span></button>
-          <div class="fold" id="award-3" inert><div class="fold-inner"><div class="award-photos"><div class="award-photo"></div><div class="award-photo"></div><div class="award-photo"></div></div></div></div>
-        </li>
-        <li class="award">
-          <button class="award-row" type="button" aria-expanded="false" aria-controls="award-4"><span><span class="award-caret" aria-hidden="true"><span></span></span>UW/UX Waterloo x UW Blueprint</span><span>Organizer’s Choice</span></button>
-          <div class="fold" id="award-4" inert><div class="fold-inner"><div class="award-photos"><div class="award-photo"></div><div class="award-photo"></div><div class="award-photo"></div></div></div></div>
+          <button class="award-row" type="button" aria-expanded="false" aria-controls="award-4"><span><span class="award-caret" aria-hidden="true"><span></span></span>1st Place, GBDA Society Designathon</span><span>02/26</span></button>
+          <div class="fold" id="award-4" inert><div class="fold-inner"><div class="award-strip"><div class="award-photos"><div class="award-photo"><img src="assets/about/awards/gbda-1.jpg" alt="GBDA Society Designathon, photo 1" loading="lazy" style="left:-4.72%;top:-13.45%;width:109.31%;height:126.9%"></div><div class="award-photo"><img src="assets/about/awards/gbda-2.jpg" alt="GBDA Society Designathon, photo 2" loading="lazy" style="left:-1.23%;top:0%;width:101.23%;height:112.45%"></div><div class="award-photo"><img src="assets/about/awards/gbda-3.jpg" alt="GBDA Society Designathon, photo 3" loading="lazy" style="left:-1.95%;top:-57.69%;width:103.88%;height:215.39%"></div><div class="award-photo"><img src="assets/about/awards/gbda-4.jpg" alt="GBDA Society Designathon, photo 4" loading="lazy" style="left:0%;top:-83.63%;width:100%;height:222.22%"></div></div><span class="award-fade" aria-hidden="true"></span><button class="award-next" type="button" aria-label="Next photos"><span></span></button></div></div></div>
         </li>
       </ul>
     </section>
 
     <section class="awards experience">
       <h2 class="hl-title">
-        <span class="hl" style="left:46px;top:12px;width:125px;height:11px"><span class="fill" style="inset:-110.05% -0.49% -103.09% -8.33%"><img class="hl-light" src="assets/about/hl-experience.svg" alt=""><img class="hl-dark" src="assets/about/hl-experience-dark.svg" alt=""></span></span>
+        <span class="hl" style="left:46px;top:12px;width:125px;height:11px"><span class="fill" style="inset:-110.05% -0.49% -103.09% -8.33%"><img src="assets/about/hl-experience-dark.svg" alt=""></span></span>
         <span class="hl-text">my experience</span>
       </h2>
       <ul class="award-list">
-        <li><span>Hack the 6ix</span><span>Design Coordinator</span></li>
-        <li><span>GBDA Society</span><span>Design Coordinator</span></li>
-        <li><span>UW/UX</span><span>Podcast Coordinator</span></li>
-        <li><span><span class="wide-only">University of Waterloo, </span>Campus Housing</span><span>Vice President of Communications</span></li>
+        <li><span>Design Executive, Hack the 6ix</span><span>Present</span></li>
+        <li><span>Design Coordinator, GBDA Society</span><span>Present</span></li>
+        <li><span>Podcast Coordinator, UW/UX</span><span>Present</span></li>
+        <li><span>VP of Communications, Campus Housing</span><span>09/25 - 04/26</span></li>
       </ul>
     </section>
 
     <section class="media">
-      <h2 class="hl-title hl-title--faded">
-        <span class="hl" style="left:50px;top:7px;width:118px;height:22px"><span class="fill" style="inset:-37.14% -0.57% -35.1% -7.69%"><img class="hl-light" src="assets/about/hl-media.svg" alt=""><img class="hl-dark" src="assets/about/hl-media-dark.svg" alt=""></span></span>
+      <h2 class="hl-title">
+        <span class="hl" style="left:50px;top:7px;width:118px;height:22px"><span class="fill" style="inset:-37.14% -0.57% -35.1% -7.69%"><img src="assets/about/hl-media-dark.svg" alt=""></span></span>
         <span class="hl-text">my media gems</span>
       </h2>
 
@@ -310,15 +304,17 @@
     <div class="footer-row">
       <div class="find">
         <p class="find-me">Thanks for visiting!</p>
-        <a href="mailto:mirandasu15@gmail.com">mirandasu15@gmail.com</a>
+        <!-- click to copy (footer.js); the copy icon shows once it's copied (Figma 656:1592) -->
+        <button class="footer-email" type="button" data-email="m42su@uwaterloo.ca"><span>m42su@uwaterloo.ca</span><span class="copy-icon" aria-hidden="true"></span></button>
+        <span class="visually-hidden" id="footer-email-status" role="status" aria-live="polite"></span>
         <div class="socials">
-          <a href="https://www.linkedin.com/in/miranda-suu/" aria-label="LinkedIn"><span class="linkedin"></span></a>
-          <a href="https://x.com/mirandaiscoolz" aria-label="X"><span class="x"></span></a>
-          <a href="https://www.instagram.com/mirandasuissocool/" aria-label="Instagram"><span class="instagram"></span></a>
+          <a href="https://www.linkedin.com/in/miranda-suu/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn (opens in a new tab)"><span class="linkedin"></span></a>
+          <a href="https://x.com/mirandaiscoolz" target="_blank" rel="noopener noreferrer" aria-label="X (opens in a new tab)"><span class="x"></span></a>
+          <a href="https://www.instagram.com/mirandasuissocool/" target="_blank" rel="noopener noreferrer" aria-label="Instagram (opens in a new tab)"><span class="instagram"></span></a>
         </div>
       </div>
       <nav class="footer-links" aria-label="Footer">
-        <a href="/about">About</a><a href="/#work">Work</a><a href="#">Resume</a>
+        <a href="/">Home</a><a href="/about">About</a><a href="https://drive.google.com/file/d/1hLEvs0vdJF-g_T7MOOiomjKGoygqTLkB/view?usp=sharing" target="_blank" rel="noopener noreferrer">Resume</a>
       </nav>
       <div class="footer-mark"><img src="assets/footer-unicorn.svg" alt=""></div>
     </div>
@@ -327,8 +323,10 @@
 </div>
 <script type="module" src="sfx.js"></script>
 <script type="module" src="contact.js"></script>
+<script type="module" src="footer.js"></script>
 <script type="module" src="header.js"></script>
 <script type="module" src="about.js"></script>
+<script type="module" src="awards.js"></script>
 <script type="module" src="toggle.js"></script>
 </body>
 </html>

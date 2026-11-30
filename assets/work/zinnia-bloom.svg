@@ -1,0 +1,19 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="502.854" height="502.854" viewBox="0 0 502.854 502.854" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="Repeat group 3" opacity="0.25">
+<g id="Repeat group 3_inner" data-figma-trr="r7u1.4-0f">
+<path id="Polygon 2" d="M251.532 13.1823C381.065 13.1823 325.289 156.344 280.573 194.258C253.822 216.94 249.049 218.133 223.259 194.258C176.947 151.384 121.999 13.1823 251.532 13.1823Z" fill="url(#paint0_linear_0_626)" style="mix-blend-mode:overlay"/>
+</g>
+<use xlink:href="#Repeat%20group%203_inner" transform="translate(291.239 -101.909) rotate(51.4286)"/>
+<use xlink:href="#Repeat%20group%203_inner" transform="translate(552.498 62.2516) rotate(102.857)"/>
+<use xlink:href="#Repeat%20group%203_inner" transform="translate(587.045 368.865) rotate(154.286)"/>
+<use xlink:href="#Repeat%20group%203_inner" transform="translate(368.865 587.045) rotate(-154.286)"/>
+<use xlink:href="#Repeat%20group%203_inner" transform="translate(62.2516 552.498) rotate(-102.857)"/>
+<use xlink:href="#Repeat%20group%203_inner" transform="translate(-101.909 291.238) rotate(-51.4286)"/>
+</g>
+<defs>
+<linearGradient id="paint0_linear_0_626" x1="275.858" y1="-69.731" x2="275.858" y2="197.371" gradientUnits="userSpaceOnUse">
+<stop stop-color="#FFA800"/>
+<stop offset="1" stop-color="#DE2C76"/>
+</linearGradient>
+</defs>
+</svg>

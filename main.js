@@ -12,7 +12,26 @@ const SETTINGS = {
 };
 
 const canvas = document.querySelector(".unicorn canvas");
-const bloom = createPixelBloom(canvas, SETTINGS);
+const unicorn = canvas.parentElement;
+
+// Weak machines (few cores, little memory, or Data Saver on) get one still frame of the shader
+// instead of the animation. If WebGL is missing or the shader fails, the unicorn shows a saved
+// still image (styles.css, .unicorn.is-still) instead.
+const lowEnd = (navigator.hardwareConcurrency || 8) <= 2 || (navigator.deviceMemory || 8) <= 2 ||
+  !!(navigator.connection && navigator.connection.saveData);
+const bloom = createPixelBloom(canvas, { ...SETTINGS, still: lowEnd, onFail: () => unicorn.classList.add("is-still") });
+
+// Only run while the unicorn is on screen and the tab is visible.
+let onScreen = true;
+const setActive = () => {
+  const on = onScreen && !document.hidden;
+  bloom.setActive(on);
+  if (on) startFollow(); else stopFollow();
+};
+if ("IntersectionObserver" in window) {
+  new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; setActive(); }).observe(unicorn);
+}
+document.addEventListener("visibilitychange", setActive);
 
 // Visitor control: the bloom's bright spot follows the pointer around the page (easing in,
 // drifting back to the middle when the pointer leaves), and moving the pointer quickens the
@@ -44,6 +63,11 @@ addEventListener("pointermove", (e) => {
 document.documentElement.addEventListener("pointerleave", () => { target = null; lastMove = null; });
 
 let last = performance.now(), raf = 0;
+function startFollow() {
+  if (raf || reduceMotion || lowEnd || bloom.failed) return;
+  last = performance.now(); raf = requestAnimationFrame(follow);
+}
+function stopFollow() { cancelAnimationFrame(raf); raf = 0; }
 function follow(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
   const goal = target || centre();
@@ -54,13 +78,13 @@ function follow(now) {
   bloom.update({ mouse: pos, speed: SETTINGS.speed + energy });
   raf = requestAnimationFrame(follow);
 }
-if (!reduceMotion) raf = requestAnimationFrame(follow);
+startFollow();
 
 // Stop the shader when the page is torn down (not when it's only tucked into the
 // back/forward cache, so coming back still animates).
 addEventListener("pagehide", (e) => {
   if (e.persisted) return;
-  cancelAnimationFrame(raf);
+  stopFollow();
   bloom.destroy();
 });
 

@@ -1,4 +1,4 @@
-/* About, from Figma "mirandaissocool.com (2.0)" → About (320:375). Builds on styles.css
+/* About, from Figma "mirandaissocool.com (2.0)" → About — Dark Mode (504:593). Builds on styles.css
    (tokens, header, nav, Contact button, footer) and keeps Home's 100px side margins. */
 
 /* ---- header: the unicorn on the left instead of Home's headline ---- */
@@ -6,16 +6,16 @@
 /* the unicorn logo itself is in styles.css (Home shows it on phones) */
 
 /* About (Figma "About — Dark Mode" 504:593): 120px sides like Home (var(--pad)), 64px from the top,
-   and sections 100px apart: nav → intro, memories → awards → experience → media gems.
-   Intro → memories is 150px (set on .memories below).
-   Media gems → footer is 100px too (set further down). */
+   and sections 100px apart: nav → intro → core memories → awards → experience → media gems → footer.
+   Intro → core memories is 150px (set on .memories below). Core memories isn't in the Figma frame
+   any more; it stays on the page by choice, styled as before. */
 .about { --side: var(--pad); }
 .about .top { padding: 0 var(--side); }
 .about-main { margin-top: 50px; padding: 0 var(--side); display: flex; flex-direction: column; gap: 100px; } /* + the page's 50px gap = 100 */
 
 /* ---- section titles: Brawler 24px, a hand-drawn pink highlight under one word ---- */
 .hl-title { position: relative; display: inline-block; align-self: flex-start; font: 400 var(--fs-heading)/normal var(--font-display); }
-.hl-text { position: relative; color: var(--ink-50); }
+.hl-text { position: relative; color: var(--ink); }
 .hl { position: absolute; pointer-events: none; }
 .fill { position: absolute; }
 .fill img { display: block; width: 100%; height: 100%; }
@@ -23,14 +23,6 @@
    .hl-armed to the page, then .is-drawn to each heading). Without JavaScript they just show. */
 .hl-armed .hl .fill { clip-path: inset(0 100% 0 0); }
 .hl-armed .hl-title.is-drawn .hl .fill { clip-path: inset(0 0 0 0); transition: clip-path 0.9s cubic-bezier(0.65, 0, 0.35, 1) 0.15s; }
-.hl-title--faded { opacity: 0.5; }
-.hl-title--faded .hl-text { color: var(--ink); }
-.fill .hl-dark { display: none; }
-:root[data-theme="dark"] .fill .hl-light { display: none; }
-:root[data-theme="dark"] .fill .hl-dark { display: block; }
-/* dark: titles go full cream; the highlights are their own, softer files (Figma 485:327) */
-:root[data-theme="dark"] .hl-text { color: var(--ink); }
-:root[data-theme="dark"] .hl-title--faded { opacity: 1; }
 .about .dim { color: var(--ink-soft); }
 section { display: flex; flex-direction: column; gap: 25px; }
 
@@ -133,12 +125,12 @@ section { display: flex; flex-direction: column; gap: 25px; }
 .award-list li, .award-row { display: flex; justify-content: space-between; padding-bottom: 14px; border-bottom: 1px solid var(--line); font-size: var(--fs-text); line-height: normal; color: var(--ink-soft); }
 /* Figma 567:1157 / 567:1231: the name is full strength; awards' right column is 50%, experience's 72% */
 .award-list li > span:first-child, .award-row > span:first-child { color: var(--ink); }
-.award-row > span:last-child { color: var(--ink-50); }
-
-/* Awards open like toggles (Figma "hover" 577:1895). Hover a row and a caret slides in 16px before
-   its name, pointing right; click the caret or the name and it turns down while a row of photo
-   boxes folds open 14px under the line (.fold in styles.css; toggle.js flips aria-expanded). */
-/* the line belongs to the whole award, so when it opens the line drops below the photo boxes */
+.award-row > span:last-child, .award-plain > span:last-child { color: var(--ink-50); }
+/* Awards open like toggles (Figma "hover" 577:1895). Hover a row and a small white triangle slides in
+   16px before its name, pointing right; click the triangle or the name and it turns down (and stays
+   while open) as a row of photos folds open 14px under the line (.fold in styles.css; toggle.js
+   flips aria-expanded). */
+/* the line belongs to the whole award, so when it opens the line drops below the photos */
 .award-list li.award { display: block; padding: 0; border-bottom: 1px solid var(--line); }
 .award-row {
   width: 100%; margin: 0; padding: 0 0 14px; border: 0;
@@ -147,35 +139,71 @@ section { display: flex; flex-direction: column; gap: 25px; }
 .award-row > span:first-child { display: inline-flex; align-items: center; }
 .award-row:focus-visible { outline: 2px solid var(--pink); outline-offset: 4px; }
 .award-caret {
-  flex: none; display: flex; align-items: center; justify-content: center;
-  width: 0; height: 13.272px; margin-right: 0; opacity: 0; overflow: hidden;
+  flex: none; width: 0; height: 9px; margin-right: 0; opacity: 0; overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
   transition: width 0.3s cubic-bezier(0.22, 1, 0.36, 1), margin-right 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
 }
-.award-caret > span {
-  flex: none; width: 13.272px; height: 8.848px; background: var(--ink);
-  -webkit-mask: url("assets/caret.svg") 0 0 / 100% 100% no-repeat; mask: url("assets/caret.svg") 0 0 / 100% 100% no-repeat;
-  transform: rotate(-90deg); transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-}
 .award-row:hover .award-caret, .award-row:focus-visible .award-caret, .award-row[aria-expanded="true"] .award-caret {
-  width: 13.272px; margin-right: 16px; opacity: 1;
+  width: 9px; margin-right: 16px; opacity: 1;
 }
-.award-row[aria-expanded="true"] .award-caret > span { transform: none; }
+/* touch screens can't hover, so the triangle is always there to show the row opens */
+@media (hover: none) { .award-caret { width: 9px; margin-right: 16px; opacity: 1; } }
+.award-caret > span {
+  flex: none; width: 7.5px; height: 9px; background: var(--white);
+  -webkit-mask: url("assets/triangle.svg") 0 0 / 100% 100% no-repeat; mask: url("assets/triangle.svg") 0 0 / 100% 100% no-repeat;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.award-row[aria-expanded="true"] .award-caret > span { transform: rotate(90deg); }
 /* hover (or tab to) one award and the others blur back, like the nav */
-.award { transition: filter 0.3s ease, opacity 0.3s ease; }
-.award-list:has(.award-row:hover, .award-row:focus-visible) .award:not(:has(.award-row:hover, .award-row:focus-visible)) {
+/* (rows without photos, like Figma Waterloo x SFU Surge, blur too, and hovering one blurs the rest) */
+.award, .award-plain { transition: filter 0.3s ease, opacity 0.3s ease; }
+.award-list:has(.award-row:hover, .award-row:focus-visible, .award-plain:hover) > li:not(:has(.award-row:hover, .award-row:focus-visible), .award-plain:hover) {
   filter: blur(2.5px); opacity: 0.6;
 }
-/* the photo boxes: 570 × 342, 25px apart, in a row that scrolls sideways when there are more than fit */
+/* the photos: 570 × 342 with 5.816px corners, 25px apart, in a row that scrolls sideways. Each photo
+   is cropped where Figma crops it (inline left / top / size, in % of its box). While there are more
+   photos off to the right, the row fades into the page there and a round "next" arrow (52px,
+   centred) scrolls on by one photo (about.js). */
+.award-strip { position: relative; margin-bottom: 14px; }
 .award-photos {
-  display: flex; gap: 25px; padding-bottom: 14px; overflow-x: auto; scrollbar-width: none;
-  scroll-snap-type: x mandatory; overscroll-behavior-x: contain;
+  display: flex; gap: 25px; overflow-x: auto; scrollbar-width: none;
+  overscroll-behavior-x: contain;
 }
 .award-photos::-webkit-scrollbar { display: none; }
-.award-photo { flex: none; width: 570px; aspect-ratio: 570 / 342; border-radius: 5.816px; background: var(--card); scroll-snap-align: start; }
-/* touch screens can't hover, so the caret is always there to show the row opens */
-@media (hover: none) {
-  .award-caret { width: 13.272px; margin-right: 16px; opacity: 1; }
+.award-photo { position: relative; flex: none; width: 570px; aspect-ratio: 570 / 342; overflow: hidden; border-radius: 5.816px; background: var(--card); scroll-snap-align: start; }
+.award-photo img { position: absolute; max-width: none; object-fit: cover; }
+.award-fade, .award-next { position: absolute; opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
+.award-fade { z-index: 1; top: 0; right: 0; bottom: 0; width: 199px; background: linear-gradient(to left, var(--bg), rgba(20, 20, 25, 0)); }
+/* the arrow: a 40px glass button (a clear lens with a bright rim and a little blur, on a 20% black
+   tint, like the media tabs' pill), with a white chevron */
+.award-next {
+  z-index: 2; right: 26px; top: 50%; width: 40px; height: 40px; margin-top: -20px; padding: 0; border: 0; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center; cursor: pointer;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.03) 45%, rgba(255, 255, 255, 0.07)), rgba(0, 0, 0, 0.2);
+  -webkit-backdrop-filter: blur(6px) saturate(1.4); backdrop-filter: blur(6px) saturate(1.4);
+  box-shadow:
+    inset 1.25px 1.25px 0.5px -0.5px rgba(255, 255, 255, 0.6),
+    inset -1px -1px 0.5px -0.5px rgba(255, 255, 255, 0.3),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.18),
+    inset 0 0 8px rgba(255, 255, 255, 0.08);
+  transition: opacity 0.3s ease, transform 0.2s ease;
 }
+.award-next > span {
+  width: 16px; height: 16px; background: #fff;
+  -webkit-mask: url("assets/chevron.svg") center / contain no-repeat; mask: url("assets/chevron.svg") center / contain no-repeat;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.award-next:hover { transform: scale(1.06); }
+.award-next:focus-visible { outline: 2px solid var(--pink); outline-offset: 3px; }
+/* shown whenever a row has more than the two photos that fit (no script needed) */
+.award-strip:has(.award-photo:nth-child(3)) .award-next { opacity: 1; pointer-events: auto; }
+.award-strip:has(.award-photo:nth-child(3)) .award-fade { opacity: 1; }
+.award-strip.no-more .award-fade, .award-strip.no-more .award-next { opacity: 0; pointer-events: none; }
+/* at the end of the row (awards.js adds .is-back) the fade and the arrow move to the left side and
+   the arrow points left */
+.award-strip.is-back .award-fade { right: auto; left: 0; background: linear-gradient(to right, var(--bg), rgba(20, 20, 25, 0)); }
+.award-strip.is-back .award-next { right: auto; left: 26px; }
+.award-strip.is-back .award-next > span { transform: rotate(180deg); }
 
 /* ---- media gems: tabs switch which shelf is showing (Figma "media" 360:304) ---- */
 /* Figma "media nav" 567:1377: items sit 24px apart, where the selected tab's pill counts as the item
@@ -186,14 +214,14 @@ section { display: flex; flex-direction: column; gap: 25px; }
 .media-tabs::after { content: ""; position: absolute; left: 0; right: 0; bottom: -15px; height: 1px; background: var(--line); }
 .media-tab {
   display: inline-flex; align-items: center; padding: 8px 0; border: 0; border-radius: 27.188px;
-  background: rgba(217, 217, 217, 0); color: var(--ink-soft); font: 400 var(--fs-title)/normal var(--font-body);
+  background: rgba(217, 217, 217, 0); color: rgba(255, 255, 255, 0.5); font: 400 var(--fs-title)/normal var(--font-body);
   cursor: pointer;
   transition: background-color 0.3s ease, color 0.2s ease, padding 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .media-tab.is-active { padding: 8px 15px; } /* the pill's room; the next words slide over to make space */
-.media-tab:hover { color: var(--ink); }
+.media-tab:hover { color: var(--white); }
 .media-tab { position: relative; z-index: 1; }
-.media-tab.is-active { color: var(--ink); }
+.media-tab.is-active { color: var(--white); }
 /* one glass pill sits around the selected tab and glides to whichever tab you pick (about.js moves
    it). Figma (567:1370) gives it no fill, only a Glass effect: a clear lens with a bright rim, lit
    from the upper left (light angle −45°), with a little blur (3.75) and refraction. CSS has no glass
@@ -210,15 +238,6 @@ section { display: flex; flex-direction: column; gap: 25px; }
     inset 0 0 0 0.9375px rgb(var(--rim) / 0.12),
     inset 0 0 8px rgb(var(--rim) / 0.06);
 }
-/* on the white page a white rim disappears, so light mode draws the lens edge in soft ink */
-:root:not([data-theme="dark"]) .media-pill {
-  background: linear-gradient(135deg, rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.2) 45%, rgb(255 255 255 / 0.5));
-  box-shadow:
-    inset 1.25px 1.25px 0.5px -0.5px rgb(255 255 255 / 1),
-    inset 0 0 0 0.9375px rgb(0 0 0 / 0.14),
-    inset -1px -1px 0.5px -0.5px rgb(0 0 0 / 0.12),
-    0 1px 6px rgb(0 0 0 / 0.06);
-}
 .media-tab:focus-visible { outline: 2px solid var(--pink); outline-offset: 2px; }
 /* each tab's icon tucks away when it isn't selected and slides open when it is. Every icon sits in
    the same 18px box as Albums' (Figma 567:1371), so all four glass pills come out the same height,
@@ -233,7 +252,9 @@ section { display: flex; flex-direction: column; gap: 25px; }
 .media-tab.is-active .ic { width: 18px; margin-right: 8px; opacity: 1; }
 
 .media-panels { margin-top: calc(40px - 25px); padding: 0 50px; } /* 40px under the rule, less the section's 25px gap; 50px in from each side (Figma 567:1274) */
-.media-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 40px 100px; align-items: start; }
+/* Figma 567:1274: covers 100px apart both ways. Each cover's caption (15px gap + two lines) keeps its
+   room under it, so the row gap is 100px less the caption's ~51px. */
+.media-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 49px 100px; align-items: start; }
 .media-grid[hidden] { display: none; }
 .media-grid img { display: block; width: 100%; height: auto; border-radius: 5px; } /* Figma corner rounding: 5 */
 .media-grid--albums img { aspect-ratio: 1; object-fit: cover; }
@@ -333,6 +354,7 @@ a.cover { cursor: pointer; }
   .memory.is-focus .memory-wiggle { opacity: 0; } /* no rocking: keep the still photo */
   .media-grid.is-entering > .cover { animation: none; }
   .cover .cover-cap, .cover img { transition: none; }
-  .award-caret, .award-caret > span, .award { transition: none; }
+  .award-caret, .award-caret > span, .award, .award-plain, .award-next, .award-next > span, .award-fade { transition: none; }
+  .award-photos { scroll-behavior: auto; }
   .cover:hover img, .cover:focus-visible img { transform: none; }
 }

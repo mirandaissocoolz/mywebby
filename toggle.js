@@ -1,4 +1,4 @@
-// Notion-style toggles: Work and Play on Home, and each award on About. Clicking the caret (or the
+// Notion-style toggles: Work and Play on Home, and each award on About (one award open at a time). Clicking the caret (or the
 // title) flips aria-expanded; CSS turns the caret and folds the content open or shut (.fold). While
 // a fold is shut it is inert, so its contents can't be tabbed into or read out.
 
@@ -13,7 +13,12 @@ const touched = new WeakSet(); // toggles the visitor has clicked themselves
 for (const btn of document.querySelectorAll(".section-toggle, .award-row")) {
   btn.addEventListener("click", () => {
     touched.add(btn);
-    setOpen(btn, btn.getAttribute("aria-expanded") !== "true");
+    const open = btn.getAttribute("aria-expanded") !== "true";
+    // awards: only one open at a time, so opening one closes whichever was open
+    if (open && btn.matches(".award-row")) {
+      for (const other of document.querySelectorAll('.award-row[aria-expanded="true"]')) if (other !== btn) setOpen(other, false);
+    }
+    setOpen(btn, open);
   });
 }
 
@@ -33,3 +38,4 @@ if (play && work && "IntersectionObserver" in window) {
   }, { rootMargin: "0px 0px -25% 0px" }); // once the title is a quarter of the way up from the bottom
   io.observe(play);
 }
+

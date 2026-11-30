@@ -225,10 +225,18 @@ function hexToRgb(h) {
 }
 
 export function createPixelBloom(canvas, settings = {}) {
-  let s = Object.assign({}, DEFAULTS, settings);
+  // Performance options (besides the look settings):
+  //   maxDpr  render resolution cap (1 = one pixel per CSS px; the pixel-art blocks look the same)
+  //   fps     frames per second while animating
+  //   still   draw one frame and never animate (weak machines)
+  //   onFail  called if WebGL is missing or the shader doesn't compile, so the page can show a fallback
+  let s = Object.assign({ maxDpr: 1, fps: 30, still: false, onFail: null }, DEFAULTS, settings);
+  const noop = { update() {}, destroy() {}, setActive() {}, failed: true };
+  const fail = (why) => { console.warn('[PixelBloom]', why); s.onFail && s.onFail(); return noop; };
   const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const gl = canvas.getContext('webgl', { antialias: false }) || canvas.getContext('experimental-webgl');
-  if (!gl) { console.warn('[PixelBloom] WebGL unavailable'); return { update() {}, destroy() {} }; }
+  let gl = null;
+  try { gl = canvas.getContext('webgl', { antialias: false, powerPreference: 'low-power' }) || canvas.getContext('experimental-webgl'); } catch (e) {}
+  if (!gl) return fail('WebGL unavailable');
 
   const compile = (type, src) => {
     const sh = gl.createShader(type); gl.shaderSource(sh, src); gl.compileShader(sh);
@@ -239,6 +247,7 @@ export function createPixelBloom(canvas, settings = {}) {
   gl.attachShader(prog, compile(gl.VERTEX_SHADER, VERT));
   gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, FRAG));
   gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return fail('shader failed to link');
   gl.useProgram(prog);
   const buf = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, buf);
@@ -253,31 +262,19 @@ export function createPixelBloom(canvas, settings = {}) {
   names.forEach((n) => { u[n] = gl.getUniformLocation(prog, n); });
 
   const resize = () => {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, s.maxDpr);
     const w = Math.max(1, Math.round(canvas.clientWidth * dpr));
     const h = Math.max(1, Math.round(canvas.clientHeight * dpr));
-    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; draw(); }
   };
-  resize();
-  const ro = window.ResizeObserver ? new ResizeObserver(resize) : null;
-  if (ro) ro.observe(canvas);
 
-  let time = 0, last = performance.now(), raf = 0;
-  const frame = (now) => {
-    raf = requestAnimationFrame(frame);
-    const dt = Math.min(0.05, (now - last) / 1000); last = now;
-    if (s.animate && !reduceMotion) time += dt * s.speed * 2.5;
-    const dpr = canvas.width / Math.max(1, canvas.clientWidth);
+  // the settings only change when update() is called, so the uniforms that come from them are
+  // set then, not every frame
+  let dirty = true;
+  const setStatic = () => {
     const rgb = s.colors.map(hexToRgb);
     const tex = (s.tex && s.tex.length ? s.tex : [1]).slice(0, 9);
     const texArr = new Float32Array(9); tex.forEach((t, i) => { texArr[i] = t; });
-    gl.viewport(0, 0, canvas.width, canvas.height);
-    gl.uniform2f(u.uRes, canvas.width, canvas.height);
-    // mouse: [x, y] in CSS px from the canvas's top-left (GL's y runs bottom-up); centre if unset
-    if (s.mouse) gl.uniform2f(u.uMouse, s.mouse[0] * dpr, canvas.height - s.mouse[1] * dpr);
-    else gl.uniform2f(u.uMouse, canvas.width / 2, canvas.height / 2);
-    gl.uniform1f(u.uTime, time);
-    gl.uniform1f(u.uPx, Math.max(1, Math.round(s.px * dpr)));
     gl.uniform1f(u.uMaxLvl, s.maxLvl);
     gl.uniform1f(u.uSplit, s.split);
     gl.uniform1f(u.uCluster, s.cluster);
@@ -300,12 +297,64 @@ export function createPixelBloom(canvas, settings = {}) {
     gl.uniform3fv(u.uLineCol, new Float32Array(rgb[s.lineCol] || rgb[3]));
     gl.uniform1f(u.uScan, s.scan);
     gl.uniform3fv(u.uPal, new Float32Array([].concat(...rgb)));
-    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    dirty = false;
   };
-  raf = requestAnimationFrame(frame);
+
+  let time = 0;
+  function draw() {
+    if (dirty) setStatic();
+    const dpr = canvas.width / Math.max(1, canvas.clientWidth);
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.uniform2f(u.uRes, canvas.width, canvas.height);
+    // mouse: [x, y] in CSS px from the canvas's top-left (GL's y runs bottom-up); centre if unset
+    if (s.mouse) gl.uniform2f(u.uMouse, s.mouse[0] * dpr, canvas.height - s.mouse[1] * dpr);
+    else gl.uniform2f(u.uMouse, canvas.width / 2, canvas.height / 2);
+    gl.uniform1f(u.uTime, time);
+    gl.uniform1f(u.uPx, Math.max(1, Math.round(s.px * dpr)));
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+
+  resize();
+  const ro = window.ResizeObserver ? new ResizeObserver(resize) : null;
+  if (ro) ro.observe(canvas);
+
+  // the loop runs only while active (on screen, tab visible) and caps itself at s.fps. If the machine
+  // can't keep up (frames slower than ~12 fps on average over the first few seconds) it settles on
+  // the current frame and stops, rather than heating the laptop.
+  let raf = 0, active = false, last = 0, acc = 0, slow = 0, frames = 0, t0 = 0;
+  const animating = () => s.animate && !reduceMotion && !s.still;
+  const frame = (now) => {
+    raf = 0;
+    if (!active) return;
+    raf = requestAnimationFrame(frame);
+    const dt = Math.min(0.1, (now - last) / 1000); last = now;
+    acc += dt;
+    if (acc < 1 / s.fps - 0.002) return;
+    const step = Math.min(0.05, acc); acc = 0;
+    time += step * s.speed * 2.5;
+    const t = performance.now(); draw();
+    // watch the first ~3s: if frames are taking far too long, stop animating
+    if (frames < 90) {
+      frames++; if (!t0) t0 = now;
+      if (performance.now() - t > 30) slow++;
+      if (frames === 90 && (slow > 30 || (now - t0) / 90 > 85)) { s.still = true; cancelAnimationFrame(raf); raf = 0; }
+    }
+  };
+  const setActive = (on) => {
+    active = on;
+    if (on && animating() && !raf) { last = performance.now(); raf = requestAnimationFrame(frame); }
+    if (!on && raf) { cancelAnimationFrame(raf); raf = 0; }
+  };
+  draw();
+  setActive(true);
 
   return {
-    update(next) { s = Object.assign({}, s, next); },
-    destroy() { cancelAnimationFrame(raf); if (ro) ro.disconnect(); }
+    update(next) {
+      s = Object.assign({}, s, next);
+      if ('colors' in next || Object.keys(next).some((k) => k !== 'mouse' && k !== 'speed')) dirty = true;
+      if (!animating() && dirty) draw(); // still: redraw only when the look itself changed
+    },
+    setActive,
+    destroy() { setActive(false); if (ro) ro.disconnect(); }
   };
 }

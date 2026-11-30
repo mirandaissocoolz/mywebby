@@ -1,16 +1,18 @@
-/* Home from Figma "mirandaissocool.com (2.0)" → Home (… Lined Up) (NEW FONT) (node 439:1409), on its 1440px frame.
+/* Home from Figma "mirandaissocool.com (2.0)" → Home — Dark Mode (node 472:304), on its 1440px frame.
+   The site is dark only.
    index.html zooms the page out by --s so the whole unicorn fits in the window (never zooms
    in). The page fills any width: content keeps 120px side margins and the unicorn and its
    small icons stay pinned to the right edge (--off is half the extra width). */
 
 :root {
-  --bg: #ffffff;
-  --ink: #000000;
-  --ink-50: rgba(0, 0, 0, 0.5);
-  --ink-soft: rgba(0, 0, 0, 0.5);   /* nav + footer links at rest */
-  --card: #d9d9d9;
-  --line: rgba(0, 0, 0, 0.2);       /* footer rule */
-  --caret: rgba(0, 0, 0, 0.5);
+  --bg: #141419;
+  --ink: #f4f1eb;
+  --ink-50: rgba(244, 241, 235, 0.5);
+  --ink-soft: rgba(244, 241, 235, 0.72);   /* footer links, dates */
+  --white: #ffffff;                        /* nav links, Play, media tabs */
+  --card: #292930;
+  --line: rgba(244, 241, 235, 0.22);       /* footer rule, list rules */
+  color-scheme: dark;
   --pink-lt: #ffcce8;
   --pink: #fc81c5;
   --orange: #fe7814;           /* unicorn orange: hover colour for header links and icons */
@@ -19,6 +21,7 @@
   --pad: calc(120px + min(0px, var(--off)));   /* 120px sides (Home and About), giving back up to 55px on narrow windows */
   --font-display: "Brawler", Georgia, serif;
   --font-body: "Instrument Sans", "Helvetica Neue", Arial, sans-serif;
+  --font-welcome: "Mulish", "Instrument Sans", Arial, sans-serif;   /* Home's welcome text */
 
   /* Type scale, from Figma variables (phones get their own, in the max-width: 800px block) */
   --fs-display: 35px;   /* headline (Figma "header") */
@@ -34,22 +37,6 @@ html, body { margin: 0; }
 html { overflow-y: scroll; }
 body { background: var(--bg); color: var(--ink); font-family: var(--font-body); overflow-x: hidden; }
 
-/* ---- Dark mode (Figma "Home — Dark Mode" 472:304), switched on by the moon (header.js) ---- */
-:root[data-theme="dark"] {
-  --bg: #141419;
-  --ink: #f4f1eb;
-  --ink-50: rgba(244, 241, 235, 0.5);
-  --ink-soft: rgba(244, 241, 235, 0.72);
-  --card: #292930;
-  --line: rgba(244, 241, 235, 0.22);
-  --caret: rgba(244, 241, 235, 0.65);
-  color-scheme: dark;
-}
-:root[data-theme="dark"] .welcome-text .dim { color: inherit; }   /* the intro line is all cream in dark */
-:root[data-theme="dark"] .moon span { --icon: url("assets/moon-filled.svg"); } /* the moon fills in */
-/* ease between themes (only once the page has loaded, so a saved dark theme doesn't flash) */
-.theme-ready body, .theme-ready .card, .theme-ready .footer-line, .theme-ready .section-title,
-.theme-ready .welcome-text, .theme-ready .hello h1 { transition: background-color 0.5s ease, color 0.5s ease; }
 /* Thin, greyscale text smoothing like Figma's; the browser default on macOS draws text heavier. */
 body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; }
 img { display: block; max-width: none; }
@@ -61,7 +48,7 @@ p, h1, h2 { margin: 0; font-weight: 400; }
   position: relative;
   width: var(--page-w, 1440px);
   zoom: var(--s);
-  padding: 64px 0;   /* Figma: 64px top and bottom on both pages */
+  padding: 44px 0 64px;   /* 44px above the nav (Figma has 64; brought up), 64px under the footer */
   display: flex;
   flex-direction: column;
   gap: 50px;
@@ -73,7 +60,7 @@ p, h1, h2 { margin: 0; font-weight: 400; }
 .nav { gap: 24px; } /* Work · About · Contact sit 24px apart (Figma "smaller header" spacing) */
 
 /* ---- header ---------------------------------------------------------- */
-/* the unicorn (Figma "Nav Bar (NEW)" 504:1055), drawn in the ink colour so it flips with the theme */
+/* the unicorn (Figma "Nav Bar" 567:525), drawn in the ink colour */
 .logo { display: block; width: 40px; height: 29.024px; color: var(--ink); transition: color 0.2s ease; }
 .logo-mark {
   display: block; width: 100%; height: 100%; background: currentColor;
@@ -93,14 +80,12 @@ p, h1, h2 { margin: 0; font-weight: 400; }
 .nav { display: flex; align-items: center; font-size: var(--fs-footer); line-height: normal; }
 /* The link itself never moves (so hover can't flicker off); its text lifts instead. The 8px
    padding (cancelled by the margin) gives a taller, easier hover area. */
-.nav a { color: var(--ink-soft); transition: color 0.2s ease; display: inline-flex; flex-direction: column; align-items: center; padding: 8px 0; margin: -8px 0; }
+.nav a { color: var(--white); transition: color 0.2s ease; display: inline-flex; flex-direction: column; align-items: center; padding: 8px 0; margin: -8px 0; }
 .nav a > span { transition: transform 0.2s ease; }
 /* Instrument Sans Medium on hover, while pressed, and for the current page (Work).
    The hidden medium-weight copy reserves the wider width so the nav doesn't jiggle. */
 .nav a::after { content: attr(data-label); font-weight: 500; height: 0; overflow: hidden; visibility: hidden; pointer-events: none; }
 .nav a:hover, .nav a:active, .nav a:focus-visible, .nav a[aria-current="page"] { font-weight: 500; }
-.nav a[aria-current="page"] { color: var(--ink); }
-.nav a:hover { color: var(--ink); }   /* hover: full-opacity ink (black, or cream in dark mode) */
 .nav a[aria-current="page"]:hover > span { transform: none; }
 .nav a:hover > span { transform: translateY(-2px); } /* lifts with the tap sound in sfx.js */
 /* hover (or tab to) one nav item and the others blur, so only that one stays sharp */
@@ -181,37 +166,39 @@ p, h1, h2 { margin: 0; font-weight: 400; }
 /* The unicorn pokes 95px up into the header row. */
 .hero { position: relative; height: 435px; margin-top: 7px; } /* 57px below the header row */
 .welcome { position: absolute; left: var(--pad); bottom: 0; z-index: 1; width: 348px; display: flex; flex-direction: column; gap: 25px; }
-.welcome-text { font-size: var(--fs-text); line-height: normal; display: flex; flex-direction: column; gap: 1lh; } /* one blank line, as in Figma */
+.welcome-text { font-family: var(--font-welcome); font-size: var(--fs-text); line-height: normal; display: flex; flex-direction: column; gap: 1lh; } /* one blank line, as in Figma */
 
-/* ---- small things: shooting star + moon, in a row above the welcome text ---- */
+/* ---- small things (Figma "small thingz" 567:633): the sound toggle and the shooting star, at 50%,
+   in a row above the welcome text ---- */
 .small-things { display: flex; align-items: center; gap: 27px; height: 20px; }
-.shooting-star, .moon { opacity: 0.5; color: var(--ink); }
-.shooting-star, .moon { position: relative; display: block; width: 20px; height: 20px; padding: 0; border: 0; background: none; cursor: pointer; }
-/* each stroke is drawn as a mask filled with currentColor, so hover can turn it orange */
-.shooting-star span, .moon span { position: absolute; background: currentColor; -webkit-mask: var(--icon) 0 0 / 100% 100% no-repeat; mask: var(--icon) 0 0 / 100% 100% no-repeat; }
+.shooting-star, .sound { position: relative; display: block; width: 20px; height: 20px; padding: 0; border: 0; background: none; cursor: pointer; opacity: 0.5; color: var(--ink); }
+/* each star stroke is drawn as a mask filled with currentColor, so hover can turn it orange */
+.shooting-star span { position: absolute; background: currentColor; -webkit-mask: var(--icon) 0 0 / 100% 100% no-repeat; mask: var(--icon) 0 0 / 100% 100% no-repeat; }
 .shooting-star span:nth-child(1) { --icon: url("assets/shooting-star/1.svg"); }
 .shooting-star span:nth-child(2) { --icon: url("assets/shooting-star/2.svg"); }
 .shooting-star span:nth-child(3) { --icon: url("assets/shooting-star/3.svg"); }
 .shooting-star span:nth-child(4) { --icon: url("assets/shooting-star/4.svg"); }
-.moon span { --icon: url("assets/moon.svg"); }
-/* the button stays put and its strokes lift, so hover can't flicker off */
-.shooting-star > span, .moon > span { transition: transform 0.2s ease; }
-.shooting-star:hover > span, .moon:hover > span { transform: translateY(-2px); }
 /* the four strokes of the Figma ShootingStar icon, each box padded by its half-stroke */
 .shooting-star span:nth-child(1) { left: 6.75px; top: 1.13px; width: 12.12px; height: 11.5px; }
 .shooting-star span:nth-child(2) { left: 1.13px; top: 8.43px; width: 6.07px; height: 6.07px; }
 .shooting-star span:nth-child(3) { left: 2.38px; top: 13.21px; width: 5.66px; height: 5.66px; }
 .shooting-star span:nth-child(4) { left: 8.00px; top: 13.13px; width: 5.74px; height: 5.74px; }
-.moon span { left: 2.38px; top: 1.45px; width: 16.18px; height: 16.18px; }
-.shooting-star, .moon { transition: opacity 0.2s ease, color 0.2s ease, filter 0.3s ease; }
-.shooting-star, .moon { filter: drop-shadow(0 0 4px rgba(254, 120, 20, 0)); }
-.shooting-star:hover, .moon:hover, .shooting-star:focus-visible, .moon:focus-visible {
+/* the speaker (Figma "Component 2" 640:5573) is inline SVG stroked in currentColor; muting the site
+   (sfx.js) folds its sound waves away */
+.sound svg { display: block; width: 20px; height: 20px; overflow: visible; }
+.sound .waves { transition: opacity 0.2s ease, transform 0.25s ease; transform-origin: 15.6px 10px; }
+.sound[aria-pressed="true"] .waves { opacity: 0; transform: scaleX(0.4); }
+/* the button stays put and its drawing lifts, so hover can't flicker off */
+.shooting-star > span, .sound > svg { transition: transform 0.2s ease; }
+.shooting-star:hover > span, .sound:hover > svg { transform: translateY(-2px); }
+.shooting-star, .sound { transition: opacity 0.2s ease, color 0.2s ease, filter 0.3s ease; filter: drop-shadow(0 0 4px rgba(254, 120, 20, 0)); }
+.shooting-star:hover, .sound:hover, .shooting-star:focus-visible, .sound:focus-visible {
   opacity: 1; color: var(--orange);
   filter: drop-shadow(0 0 4px rgba(254, 120, 20, 0.75));   /* orange glow */
 }
-/* clicked icons are plain: black, full opacity, no glow (header.js toggles .is-active) */
-.shooting-star.is-active, .moon.is-active { opacity: 1; color: var(--ink); filter: drop-shadow(0 0 4px rgba(254, 120, 20, 0)); }
-.shooting-star.is-active > span, .moon.is-active > span { transform: none; }
+/* a clicked star is plain: full opacity, no glow (header.js toggles .is-active) */
+.shooting-star.is-active { opacity: 1; color: var(--ink); filter: drop-shadow(0 0 4px rgba(254, 120, 20, 0)); }
+.shooting-star.is-active > span { transform: none; }
 .gradient { position: absolute; left: calc(-334px + min(0px, var(--off))); top: -80px; width: 1249.1px; height: 545px; pointer-events: none; }
 .gradient img { position: absolute; left: -40px; top: -40px; width: 1329.1px; height: 625px; }
 
@@ -220,10 +207,10 @@ p, h1, h2 { margin: 0; font-weight: 400; }
    ribbon's centre line from its top-left tip to the end of the stroke. Here each ribbon also
    fades up as it is painted. The delays match the ones inside the SVGs. */
 @keyframes ribbon-fade { from { opacity: 0; } to { opacity: 1; } }
-.gradient img { animation: ribbon-fade 3s ease both; }
-.gradient img:nth-child(1) { animation-delay: 0.2s; }
-.gradient img:nth-child(2) { animation-delay: 0.9s; }
-.gradient img:nth-child(3) { animation-delay: 1.6s; }
+.gradient img { animation: ribbon-fade 2s ease both; }
+.gradient img:nth-child(1) { animation-delay: 0s; }
+.gradient img:nth-child(2) { animation-delay: 0.4s; }
+.gradient img:nth-child(3) { animation-delay: 0.8s; }
 
 /* Figma size (695 × 500) scaled up 6% at the request of the designer, bottom-right anchored */
 .unicorn { position: absolute; right: 0; top: -95.107px; width: 736.703px; height: 530.107px; pointer-events: none; }
@@ -235,61 +222,207 @@ p, h1, h2 { margin: 0; font-weight: 400; }
   -webkit-mask: url("assets/unicorn-mask.svg") 0 0 / 100% 100% no-repeat;
   mask: url("assets/unicorn-mask.svg") 0 0 / 100% 100% no-repeat;
 }
+/* a saved frame of the shader sits underneath: it shows at once while the page loads, and stays
+   if WebGL is missing or the shader fails (main.js). The shader draws at 1 pixel per CSS px, so
+   keep its pixel blocks crisp when the browser scales it up on retina screens. */
+.unicorn canvas { background: url("assets/unicorn-still.jpg") 0 0 / 100% 100% no-repeat; image-rendering: pixelated; }
 
 /* ---- projects ------------------------------------------------------------ */
 .projects { padding: 0 var(--pad); display: flex; flex-direction: column; gap: 100px; } /* Work → Play: 100px */
 .work { display: flex; flex-direction: column; }
 .section-title { font-size: var(--fs-title); line-height: normal; }
-/* Work / Play toggle (Figma "Work" 567:784 / 567:829, "Play" 567:990 / 567:992).
-   Open (Default): the caret points down at 65% and the title is at 50%. Closed: the caret turns to
-   point right and both go full strength. toggle.js flips aria-expanded. */
+/* Work / Play toggle (Figma "Work" 567:784, "Play" 567:992): a small filled triangle 20px before
+   the title. Open: the triangle points down and title and triangle are at 50%. Closed: it points
+   right and both are full white. toggle.js flips aria-expanded. */
 .section-toggle {
   display: flex; align-items: center; gap: 20px; padding: 0; border: 0; background: none;
-  font: inherit; color: var(--ink); cursor: pointer;
+  font: inherit; color: var(--white); cursor: pointer;
 }
-.section-toggle > :not(.caret), .section-toggle { transition: color 0.3s ease; }
+.section-toggle { transition: color 0.3s ease; }
 .section-toggle[aria-expanded="true"] { color: var(--ink-50); }
-.section-toggle:hover { color: var(--ink); }
+.section-toggle:hover { color: var(--white); }
 .section-toggle:focus-visible { outline: 2px solid var(--pink); outline-offset: 4px; border-radius: 2px; }
-.caret { width: 13.272px; height: 8.848px; display: flex; align-items: center; justify-content: center; }
+.caret { width: 12px; height: 12px; display: flex; align-items: center; justify-content: center; }
 .caret > span {
-  width: 13.272px; height: 8.848px; background: var(--ink);
-  -webkit-mask: url("assets/caret.svg") 0 0 / 100% 100% no-repeat; mask: url("assets/caret.svg") 0 0 / 100% 100% no-repeat;
-  transform: rotate(-90deg);
+  flex: none; width: 10px; height: 12px; background: var(--white);
+  -webkit-mask: url("assets/triangle.svg") 0 0 / 100% 100% no-repeat; mask: url("assets/triangle.svg") 0 0 / 100% 100% no-repeat;
   transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.3s ease;
 }
-[aria-expanded="true"] > .caret > span { transform: none; background: var(--caret); }
-.section-toggle:hover .caret > span { background: var(--ink); }
+[aria-expanded="true"] > .caret > span { transform: rotate(90deg); background: rgba(255, 255, 255, 0.5); }
+.section-toggle:hover .caret > span { background: var(--white); }
 
 /* A fold opens and shuts its contents smoothly: the grid row eases between 0 and the content's full
    height. Used by Work / Play here and the award photos on About. */
 .fold { display: grid; grid-template-rows: 1fr; transition: grid-template-rows 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease; }
 .fold-inner { min-height: 0; overflow: hidden; }
 [aria-expanded="false"] + .fold, :has(> [aria-expanded="false"]) + .fold { grid-template-rows: 0fr; opacity: 0; }
-.work .fold-inner > .gallery { margin-top: 25px; } /* heading → cards: 25px, and nothing under a closed title */
+.work .fold-inner > .gallery { margin-top: 25px; }
+/* once Work / Play has finished opening, stop clipping, so the hover text under the bottom row of
+   cards can show below the fold */
+@keyframes unclip { to { overflow: visible; } }
+.work [aria-expanded="true"] + .fold > .fold-inner, .work :has(> [aria-expanded="true"]) + .fold > .fold-inner { animation: unclip 0s 0.45s forwards; } /* heading → cards: 25px, and nothing under a closed title */
 
 .gallery { display: grid; grid-template-columns: 1fr 1fr; column-gap: 50px; row-gap: 50px; } /* 575px cards at 1440 */
-.card { aspect-ratio: 552 / 331.2; min-height: 0; background: var(--card); border-radius: 5.816px; } /* Figma "project card" */
+.card { aspect-ratio: 552 / 331.2; min-height: 0; border-radius: 5.816px; }
+.art { background: var(--card); } /* Figma "project card" */
+
+/* ---- project cards (Figma "Work" grid 577:3173) -------------------------------------------
+   Each card is drawn from its Figma layers on a 575 × 345 frame. Every size below is written in
+   --u, 1/575 of the card's width, so the art scales with the card at any window size.
+   Fonts Figma uses that the web doesn't have are stood in for: SF Pro → the system font,
+   Modesto → Instrument Sans Bold (narrowed), GT Standard → Instrument Sans,
+   PP Editorial New → Brawler / Georgia italic. */
+.card { position: relative; display: block; container-type: inline-size; }
+.art { position: absolute; inset: 0; --u: calc(100cqw / 575); overflow: hidden; border-radius: inherit; }
+.art img { position: absolute; display: block; max-width: none; }
+.art .fit { object-fit: cover; }
+
+/* guide! (640:6458) */
+.card--guide > .art { background: #292930; }
+.guide-pill {
+  position: absolute; left: 19.82%; right: -42.63%; top: calc(50% + calc(0.5 * var(--u))); transform: translateY(-50%);
+  display: flex; align-items: center; gap: calc(27.764 * var(--u)); padding: calc(20 * var(--u)) calc(49 * var(--u)); border-radius: calc(79 * var(--u)); background: rgba(0, 0, 0, 0.2);
+}
+.guide-pill img { position: static; width: calc(46 * var(--u)); height: calc(46 * var(--u)); flex: none; }
+.guide-pill span { width: calc(212 * var(--u)); flex: none; font: 400 calc(38.87 * var(--u))/normal -apple-system, BlinkMacSystemFont, "SF Pro", "Helvetica Neue", Arial, sans-serif; color: #fff; white-space: nowrap; }
+
+/* rideshare (640:6477) */
+.card--rideshare > .art { background: linear-gradient(180deg, #02437b 0%, #628cb6 34.615%, #ffc39f 87.019%, #fe8201 100%); }
+.card--rideshare .phone-a { left: 13.33%; top: 28.07%; width: 32.88%; height: 112.98%; }
+.card--rideshare .phone-b { left: 55.79%; top: -38.89%; width: 32.88%; height: 112.98%; }
+
+/* commonground (640:6488) */
+.card--commonground > .art { background: #f54f58; }
+.cg-a { left: 40.3%; top: 25.73%; width: 10.24%; height: 21.66%; }
+.cg-b { left: 49.97%; top: 22.75%; width: 9.6%; height: 21.65%; transform: scaleX(-1); }
+.cg-word {
+  position: absolute; inset: 50.94% 28.42% 22.75% 28.42%; margin: 0;
+  font: 700 calc(50.065 * var(--u))/0.9 var(--font-body); font-stretch: 82%; letter-spacing: calc(-1.0013 * var(--u));
+  color: #fff; text-align: center; white-space: nowrap;
+}
+
+/* tiktok effect house (653:1484) */
+.card--tiktok > .art { background: #ededed; }
+.tt-image { left: calc(-42 * var(--u)); top: calc(103 * var(--u)); width: calc(161 * var(--u)); height: calc(161 * var(--u)); border-radius: calc(11.365 * var(--u)); mix-blend-mode: hard-light; }
+.tt-logo { left: calc(calc(212.43 * var(--u)) + calc(16.374 * var(--u))); top: calc(calc(195.43 * var(--u)) + calc(16.374 * var(--u))); width: calc(147.389 * var(--u)); height: calc(147.389 * var(--u)); border-radius: calc(16.906 * var(--u)); transform: rotate(14.79deg); mix-blend-mode: hard-light; }
+.tt-glow { position: absolute; opacity: 0.6; filter: blur(calc(52.258 * var(--u))); }
+.tt-glow:nth-of-type(1) { inset: 62.91% 37.41% -20.15% -2.18%; background: rgba(255, 46, 158, 0.5); transform: scaleX(-1) rotate(4.75deg); }
+.tt-glow:nth-of-type(2) { inset: 47.95% 84.2% 26.74% -3.86%; background: rgba(255, 169, 94, 0.5); }
+.tt-glow:nth-of-type(3) { inset: 52.97% 69.68% 25.77% 17.56%; background: rgba(255, 72, 72, 0.5); }
+.tt-glow:nth-of-type(4) { inset: 76.59% -1.6% -30.56% 40.3%; background: rgba(217, 78, 255, 0.5); transform: scaleX(-1) rotate(10.65deg); }
+.tt-phone { left: 13.16%; top: 13.74%; width: 32.18%; height: 110.59%; }
+.tt-line {
+  position: absolute; left: calc(403 * var(--u)); top: calc(50% - calc(24.5 * var(--u))); transform: translateX(-50%); margin: 0;
+  font: 500 calc(20 * var(--u))/calc(25 * var(--u)) "TikTok Sans", var(--font-body); color: #000; opacity: 0.8; text-align: center; white-space: nowrap;
+}
+
+/* zinnia (640:6561): the Dashboard screen on a little phone, on a pink → yellow wash */
+.card--zinnia > .art { background: linear-gradient(180deg, #f394af, #f9ab15); }
+.z-bloom { left: -21.93%; top: -48.54%; width: 87.45%; height: 145.76%; }
+.z-phone {
+  position: absolute; inset: 21.35% 34.53% -33.04% 34.56%; overflow: hidden;
+  display: flex; flex-direction: column; gap: calc(14.347 * var(--u)); padding: calc(32.282 * var(--u)) calc(10.761 * var(--u)) calc(14.347 * var(--u)); border-radius: calc(17 * var(--u));
+  background: #0f0e0e; color: #fff; font-family: var(--font-body); line-height: 1;
+}
+.z-title { margin: 0; font: 200 calc(17.934 * var(--u))/1 Brawler, Georgia, serif; letter-spacing: calc(-0.3587 * var(--u)); }
+.z-days { display: flex; justify-content: space-between; }
+.z-day {
+  display: flex; flex-direction: column; align-items: center; gap: calc(3.587 * var(--u)); padding: calc(3.587 * var(--u)) calc(2.69 * var(--u));
+  border: calc(0.448 * var(--u)) solid rgba(217, 217, 217, 0.25); border-radius: calc(7.174 * var(--u));
+}
+.z-day b { font-size: calc(8.967 * var(--u)); font-weight: 700; color: #fbfbfb; }
+.z-day i { font-style: normal; font-size: calc(5.38 * var(--u)); color: rgba(251, 251, 251, 0.5); }
+.z-day:nth-child(6) b { color: #fcdc51; }
+.z-day:nth-child(7) i { color: #858484; }
+.z-day img { position: static; width: calc(9.247 * var(--u)); height: calc(9.864 * var(--u)); }
+.z-day img.flower { width: calc(9.218 * var(--u)); height: calc(9.863 * var(--u)); }
+.z-day img.flower-2 { width: calc(9.349 * var(--u)); height: calc(10.312 * var(--u)); }
+.z-log { display: flex; flex-direction: column; gap: calc(8.967 * var(--u)); }
+.z-time { font-size: calc(5.38 * var(--u)); color: #bababa; letter-spacing: calc(0.1076 * var(--u)); }
+.z-card {
+  position: relative; overflow: hidden; width: calc(154.683 * var(--u)); border-radius: calc(7.174 * var(--u)); box-shadow: 0 calc(0.897 * var(--u)) calc(3.587 * var(--u)) rgba(254, 224, 164, 0.1);
+  background: linear-gradient(-17.75deg, #fff 11.456%, #f74b07 63.502%, #fcb511 118.64%);
+}
+.z-card > img { left: calc(16.59 * var(--u)); top: calc(-50.22 * var(--u)); width: calc(136.981 * var(--u)); height: calc(136.981 * var(--u)); }
+.z-feel { position: relative; margin: 0; padding: calc(10.761 * var(--u)); width: calc(calc(111.641 * var(--u)) + calc(21.522 * var(--u))); font-size: calc(10.761 * var(--u)); font-weight: 700; line-height: 1.2; }
+.z-feel em { font: italic 800 1em/1.2 Georgia, serif; letter-spacing: calc(-0.32 * var(--u)); }
+.z-sliders { position: relative; display: flex; flex-direction: column; gap: calc(14.347 * var(--u)); padding: calc(10.761 * var(--u)); background: #201f1f; }
+.z-slider { display: flex; flex-direction: column; gap: calc(5.38 * var(--u)); }
+.z-slider p { display: flex; justify-content: space-between; margin: 0; font-size: calc(5.38 * var(--u)); line-height: 1.2; }
+.z-track { position: relative; height: calc(5.38 * var(--u)); border: calc(0.448 * var(--u)) solid rgba(255, 255, 255, 0.2); border-radius: calc(14.796 * var(--u)); background: rgba(255, 255, 255, 0.1); }
+.z-track span { position: absolute; left: calc(-0.448 * var(--u)); top: calc(-0.448 * var(--u)); height: calc(5.38 * var(--u)); border-radius: calc(14.796 * var(--u)) 0 0 calc(14.796 * var(--u)); }
+.z-track i { position: absolute; top: calc(-2.24 * var(--u)); width: calc(19.279 * var(--u)); height: calc(8.967 * var(--u)); border-radius: calc(8.07 * var(--u)); background: #fff; }
+.z-track--a span { width: calc(61.425 * var(--u)); background: url("assets/work/zinnia-rect.png") center / cover, rgba(255, 255, 255, 0.1); }
+.z-track--a i { left: calc(52.46 * var(--u)); }
+.z-track--b span { width: calc(73.082 * var(--u)); background: linear-gradient(90deg, #804ac7 0%, #eeaaec 41.577%, #f8e282 76.313%, #fcdc51 109.47%); }
+.z-track--b i { left: calc(61.87 * var(--u)); }
+.z-chips { display: flex; flex-direction: column; gap: calc(3.587 * var(--u)); font-size: calc(7.174 * var(--u)); line-height: 1.1; }
+.z-chips p { display: flex; align-items: center; gap: calc(1.793 * var(--u)); margin: 0; white-space: nowrap; }
+.z-chips b { padding: calc(2.242 * var(--u)) calc(3.587 * var(--u)); border-radius: calc(14.347 * var(--u)); background: rgba(42, 42, 42, 0.2); font-size: calc(5.38 * var(--u)); font-weight: 600; line-height: 1; color: #fbfbfb; }
+
+/* Hover: the card's frame shrinks a little (the art scales down inside the card's own box, so
+   nothing around it moves) and a line of text fades in under it at 50%, Mulish 14px.
+   Placeholder copy until each project has its own. */
+.art { transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
+.card:hover .art, .card:focus-visible .art { transform: scale(0.96); }
+.card-caption {
+  position: absolute; left: 2%; top: calc(100% + 6px); z-index: 1;
+  font: 400 var(--fs-text)/normal var(--font-welcome); color: var(--ink); white-space: nowrap;
+  opacity: 0; transform: translateY(-6px); pointer-events: none;
+  transition: opacity 0.35s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.card:hover .card-caption, .card:focus-visible .card-caption { opacity: 0.5; transform: none; }
+.card:focus-visible { outline: none; }
+.card:focus-visible .art { outline: 2px solid var(--pink); outline-offset: 3px; }
+
+/* /photos (640:7000): a blank card for now, linking to the photos page */
+.card--photos > .art { background: #ededed; }
 
 /* ---- footer -------------------------------------------------------------- */
 .footer { padding: 0 var(--pad); display: flex; flex-direction: column; gap: 25px; }
 .footer-line { width: 100%; height: 1px; background: var(--line); }
 .footer-row { display: flex; justify-content: space-between; align-items: stretch; font-size: var(--fs-footer); line-height: normal; }
-/* Footer (Figma "footer" 567:1083): each column's three rows spread over the 64px height of the unicorn. */
-.find { display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; }
+/* Footer (Figma "footer" 567:1083): a 76px row under the rule. "Thanks for visiting!", the email and
+   the socials spread over its height, as do Home / About / Resume; the unicorn is 76px tall. */
+.footer-row { min-height: 76px; }
+.find { display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 9px; }
+/* the email copies on click (footer.js); a 12px copy icon then fades in 3px after it */
+.footer-email {
+  display: inline-flex; align-items: center; gap: 0; padding: 0; border: 0; background: none;
+  font: inherit; color: var(--ink); cursor: pointer; transition: gap 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.footer-email .copy-icon {
+  width: 0; height: 12px; opacity: 0; background: currentColor;
+  -webkit-mask: url("assets/copy.svg") center / 12px 12px no-repeat; mask: url("assets/copy.svg") center / 12px 12px no-repeat;
+  transition: width 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+}
+.footer-email.is-copied { gap: 3px; }
+.footer-email.is-copied .copy-icon { width: 12px; opacity: 1; }
+.footer-email:focus-visible { outline: 2px solid var(--pink); outline-offset: 3px; border-radius: 2px; }
 .find-me { opacity: 0.5; }
-/* drawn as masks in currentColor so they follow the theme */
-.socials { display: flex; align-items: center; gap: 8.721px; opacity: 0.5; color: var(--ink); }
-.socials a { display: flex; }
+/* drawn as masks in currentColor */
+.socials { display: flex; align-items: center; gap: 15px; color: var(--ink); }
+/* each icon is at 50% and, on hover, fills with one of the site's gradients (LinkedIn purple, X pink,
+   Instagram gold → orange), glows in that colour and lifts a little */
+.socials a { display: flex; opacity: 0.5; transition: opacity 0.25s ease, transform 0.2s ease, filter 0.3s ease; }
+.socials a:hover, .socials a:focus-visible { opacity: 1; transform: translateY(-2px); filter: drop-shadow(0 0 5px var(--glow)); }
+.socials a:nth-child(1) { --grad: linear-gradient(160deg, #e0d6fe, #9977fe); --glow: rgba(153, 119, 254, 0.6); }
+.socials a:nth-child(2) { --grad: linear-gradient(160deg, #ffcce8, #fc81c5); --glow: rgba(252, 129, 197, 0.6); }
+.socials a:nth-child(3) { --grad: linear-gradient(160deg, #ffd683, #fe7814); --glow: rgba(254, 120, 20, 0.6); }
+.socials span { position: relative; }
+.socials span::after { content: ""; position: absolute; inset: 0; background: var(--grad); opacity: 0; transition: opacity 0.25s ease; }
+.socials a:hover span::after, .socials a:focus-visible span::after { opacity: 1; }
 .socials span { display: block; background: currentColor; -webkit-mask: var(--icon) 0 0 / 100% 100% no-repeat; mask: var(--icon) 0 0 / 100% 100% no-repeat; }
-.socials .linkedin { --icon: url("assets/linkedin.svg"); width: 16.197px; height: 16.197px; }
-.socials .x { --icon: url("assets/x.svg"); width: 13.71px; height: 14.96px; }
-.socials .instagram { --icon: url("assets/instagram.svg"); width: 16.197px; height: 16.197px; }
-.footer-links { width: 77px; display: flex; flex-direction: column; justify-content: space-between; color: var(--ink-soft); }
-.footer-links a { transition: color 0.2s ease; }
-.footer-links a:hover { color: var(--ink); }
+.socials .linkedin { --icon: url("assets/linkedin.svg"); width: 19.5px; height: 19.5px; }   /* ~20% larger than Figma */
+.socials .x { --icon: url("assets/x.svg"); width: 16.5px; height: 18px; }
+.socials .instagram { --icon: url("assets/instagram.svg"); width: 19.5px; height: 19.5px; }
+.footer-links { width: 77px; display: flex; flex-direction: column; justify-content: space-between; color: var(--ink-50); }
+/* like the nav: hover (or tab to) a link and it goes full cream while the other two blur */
+.footer-links a { transition: color 0.2s ease, filter 0.3s ease; }
+.footer-links a:hover, .footer-links a:focus-visible { color: var(--ink); }
+.footer-links:has(a:hover, a:focus-visible) a:not(:hover, :focus-visible) { filter: blur(2.5px); }
 .footer-mark { display: flex; align-items: center; }
-.footer-mark img { width: 88.942px; height: 64px; }
+.footer-mark img { width: 105.62px; height: 76px; }
 
 /* ---- phones and narrow windows (Figma "Home — Dark Mode" mobile 556:585, 402px frame) ----------
    index.html stops zooming at 800px and below; the page is laid out at the device width instead.
@@ -328,8 +461,7 @@ p, h1, h2 { margin: 0; font-weight: 400; }
   .welcome { left: var(--pad); right: var(--pad); width: auto; gap: 19.972px; }
   .small-things { height: 16px; }
   .shooting-star { display: none; }
-  .moon { width: 16px; height: 16px; }
-  .moon span { left: 1.9px; top: 1.16px; width: 12.94px; height: 12.94px; }
+  .sound, .sound svg { width: 16px; height: 16px; }
   .unicorn { display: none; }
   /* the same three ribbons as desktop, scaled to Figma's 781 × 324 and placed 76px below the
      top of the nav (400 − 76 = 324px above the header's bottom), 216px off the left of the content */
@@ -341,17 +473,17 @@ p, h1, h2 { margin: 0; font-weight: 400; }
   /* footer (Figma "Footer!" 577:2780): everything stacks 30px apart, the big unicorn last, as wide
      as the content */
   .footer-row { flex-direction: column; gap: 30px; }
-  .find { height: 60px; }
+  .find { height: auto; gap: 9px; }
   .socials { gap: 12px; }
   .socials .linkedin, .socials .instagram { width: 17.277px; height: 17.277px; }
   .socials .x { width: 14.624px; height: 15.958px; }
   .footer-links { width: auto; height: 55px; }
-  .footer-mark img { width: 100%; height: auto; aspect-ratio: 88.942 / 64; }
+  .footer-mark img { width: 100%; height: auto; aspect-ratio: 107.009 / 77; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .nav a, .nav a > span, .btn, .shooting-star, .moon, .shooting-star > span, .moon > span { transition: none; }
-  .fold, .caret > span, .section-toggle { transition: none; }
+  .nav a, .nav a > span, .btn, .shooting-star, .sound, .shooting-star > span, .sound > svg, .sound .waves { transition: none; }
+  .fold, .caret > span, .section-toggle, .art, .card-caption { transition: none; }
   /* with Reduce Motion on, the ribbons simply fade in (the SVGs skip the brush too) */
   .gradient img { animation-duration: 1.2s; }
 }
