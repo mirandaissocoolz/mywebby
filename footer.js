@@ -1,5 +1,5 @@
-// Footer email: clicking it copies the address, and a small copy icon fades in at the end of it
-// (Figma "Email Copied" 656:1592) for a few seconds. If copying is blocked, it opens the mail app.
+// Footer email: hovering shows "Copy email" (styles.css); clicking copies the address and it reads
+// "Copied!" for a couple of seconds. If copying is blocked, it opens the mail app.
 
 const btn = document.querySelector(".footer-email");
 const status = document.getElementById("footer-email-status");
@@ -22,5 +22,5 @@ btn?.addEventListener("click", async () => {
   status.textContent = "";
   status.textContent = "Email copied";
   clearTimeout(timer);
-  timer = setTimeout(() => btn.classList.remove("is-copied"), 2500);
+  timer = setTimeout(() => btn.classList.remove("is-copied"), 2000);
 });

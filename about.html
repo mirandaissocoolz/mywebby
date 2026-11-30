@@ -42,13 +42,6 @@
     <nav class="nav" aria-label="Main">
       <a href="/#work" data-label="Work"><span>Work</span></a>
       <a href="/about" aria-current="page" data-label="About"><span>About</span></a>
-      <div class="contact">
-        <button class="btn btn--pink contact-toggle" type="button" data-email="mirandasu15@gmail.com" aria-describedby="contact-status">
-          <span class="contact-label">Contact</span>
-          <span class="copied-label" aria-hidden="true"><span class="mail"></span>Email Copied</span>
-        </button>
-        <span class="visually-hidden" id="contact-status" role="status" aria-live="polite"></span>
-      </div>
     </nav>
   </header>
 
@@ -304,8 +297,8 @@
     <div class="footer-row">
       <div class="find">
         <p class="find-me">Thanks for visiting!</p>
-        <!-- click to copy (footer.js); the copy icon shows once it's copied (Figma 656:1592) -->
-        <button class="footer-email" type="button" data-email="m42su@uwaterloo.ca"><span>m42su@uwaterloo.ca</span><span class="copy-icon" aria-hidden="true"></span></button>
+        <!-- click to copy (footer.js): hover shows "Copy email", a click shows "Copied!" -->
+        <button class="footer-email" type="button" data-email="m42su@uwaterloo.ca" aria-label="Copy email m42su@uwaterloo.ca"><span class="email-text">m42su@uwaterloo.ca</span><span class="email-hover" aria-hidden="true">Copy email</span><span class="email-copied" aria-hidden="true">Copied!</span></button>
         <span class="visually-hidden" id="footer-email-status" role="status" aria-live="polite"></span>
         <div class="socials">
           <a href="https://www.linkedin.com/in/miranda-suu/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn (opens in a new tab)"><span class="linkedin"></span></a>
@@ -322,7 +315,6 @@
 
 </div>
 <script type="module" src="sfx.js"></script>
-<script type="module" src="contact.js"></script>
 <script type="module" src="footer.js"></script>
 <script type="module" src="header.js"></script>
 <script type="module" src="about.js"></script>
