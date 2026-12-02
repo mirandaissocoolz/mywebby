@@ -51,7 +51,19 @@ if (mark && img) {
   horn.setAttribute("aria-label", "Make the unicorn sparkle");
   mark.append(horn);
 
-  const B = SETTINGS.burst, S = SETTINGS.star;
+  // a page can set its own burst on the mark: data-burst-size, -travel, -seconds, -stagger, -fade
+  // (how much fainter the later diamonds are) and -color
+  const ds = mark.dataset, num = (v, d) => (v != null && isFinite(+v) ? +v : d);
+  const B = {
+    ...SETTINGS.burst,
+    size: num(ds.burstSize, SETTINGS.burst.size),
+    travel: num(ds.burstTravel, SETTINGS.burst.travel),
+    seconds: num(ds.burstSeconds, SETTINGS.burst.seconds),
+    staggerSeconds: num(ds.burstStagger, SETTINGS.burst.staggerSeconds),
+    fade: num(ds.burstFade, SETTINGS.burst.fade),
+  };
+  if (ds.burstColor) diamonds.forEach((d) => d.setAttribute("fill", ds.burstColor));
+  const S = SETTINGS.star;
   const burstLen = LAUNCH + B.staggerSeconds * 2 + B.seconds;
   // the star and the burst keep their own clocks, so the star can turn on its own (hover)
   let starAt = null, burstAt = null, wantStar = false, wantBurst = false, raf = 0;

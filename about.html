@@ -48,13 +48,23 @@
 
   <div class="about-body">
   <!-- Figma "nav" 684:3072: the section list rides down the page beside the content (sticky);
-       the section you're reading is green (about.js) -->
+       the section you're reading is green (about.js); Media Gems opens its shelves underneath -->
   <nav class="toc" aria-label="On this page">
     <a href="#intro" aria-current="true">Introduction</a>
     <a href="#memories">Core Memories</a>
     <a href="#awards">Awards</a>
     <a href="#experience">Experience</a>
     <a href="#media">Media Gems</a>
+    <!-- Figma 719:773: the shelves, 14px in. They unfold (one by one) once you reach
+         Media Gems; the shelf that's showing is green, and clicking one switches to it (about.js) -->
+    <div class="toc-sub" aria-label="Media shelves">
+      <div class="toc-sub-inner">
+        <a href="#media" data-tab="0">Albums</a>
+        <a href="#media" data-tab="1">Books</a>
+        <a href="#media" data-tab="2">Movies</a>
+        <a href="#media" data-tab="3">Dramas</a>
+      </div>
+    </div>
   </nav>
 
   <main class="about-main">
@@ -308,7 +318,9 @@
       <nav class="footer-links" aria-label="Footer">
         <a href="/">Home</a><a href="/about">About</a><a href="https://drive.google.com/file/d/1hLEvs0vdJF-g_T7MOOiomjKGoygqTLkB/view?usp=sharing" target="_blank" rel="noopener noreferrer">Resume</a>
       </nav>
-      <div class="footer-mark"><img src="assets/footer-unicorn.svg" alt=""></div>
+      <!-- the burst travels further and lasts longer here than on Home, in the core-memories purple at
+           three strengths (footer-unicorn.js) -->
+      <div class="footer-mark" data-burst-travel="900" data-burst-seconds="2.6" data-burst-stagger="0.12" data-burst-color="#7962ed" data-burst-fade="0.6"><img src="assets/footer-unicorn.svg" alt=""></div>
     </div>
     <div class="footer-name" aria-hidden="true">
       <span class="n n1">miranda</span><span class="n n2">su</span>

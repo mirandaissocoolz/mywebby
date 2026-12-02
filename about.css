@@ -14,9 +14,9 @@
    from sticking; clip trims the same overflow without that */
 body:has(.about) { overflow-x: clip; }
 
-/* ---- top nav (Figma 713:462): 15px / 20px padding, Anonymous Pro 14px ---- */
+/* ---- top nav (Figma 713:462): 15px top and bottom, 50px sides, Anonymous Pro 14px ---- */
 .about-nav {
-  display: flex; justify-content: space-between; align-items: center; padding: 15px 20px;
+  display: flex; justify-content: space-between; align-items: center; padding: 15px 50px; /* 50px sides, lined up with the side nav */
   font: 400 14px/1.2 var(--font-mono); color: var(--ink);
 }
 .about-links { display: flex; align-items: center; gap: 20px; }
@@ -26,10 +26,11 @@ body:has(.about) { overflow-x: clip; }
 /* hover a link and the others blur back, like the rest of the site */
 .about-links:has(a:hover, a:focus-visible) a:not(:hover, :focus-visible) { filter: blur(2px); opacity: 0.6; }
 
-/* ---- the body: side nav (128px, 100px in) + the 1133px content column (Figma "toc & info" 713:463) ---- */
-.about-body { display: flex; align-items: flex-start; width: 100%; max-width: 1440px; margin: 0 auto; padding: 0 79px 0 100px; }
+/* ---- the body: side nav (128px, 50px in) + the 1133px content column 79px after it, 50px from
+   the right (Figma "toc & info" 713:463) ---- */
+.about-body { display: flex; align-items: flex-start; width: 100%; max-width: 1440px; margin: 0 auto; padding: 0 50px; }
 .toc {
-  position: sticky; top: var(--toc-top); flex: none; width: 128px;
+  position: sticky; top: var(--toc-top); flex: none; width: 128px; margin-right: 79px;
   display: flex; flex-direction: column; gap: 5px;
   font: 400 var(--fs-text)/normal var(--font-body);
 }
@@ -37,6 +38,26 @@ body:has(.about) { overflow-x: clip; }
 .toc a:hover { color: var(--ink); }
 .toc a[aria-current="true"] { color: var(--green); }
 .toc a:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; border-radius: 2px; }
+/* the shelves under Media Gems (Figma 719:773): 14px in, 5px apart. Folded away until you reach
+   Media Gems (about.js adds .in-media), then they unfold and drift in one by one, from blurred and
+   faint to sharp. The shelf that's showing is green, and Media Gems
+   itself stays grey while one of them is. */
+.toc-sub { display: grid; grid-template-rows: 0fr; margin-top: -5px; transition: grid-template-rows 0.55s cubic-bezier(0.22, 1, 0.36, 1), margin-top 0.55s cubic-bezier(0.22, 1, 0.36, 1); }
+.toc-sub-inner { position: relative; min-height: 0; display: flex; flex-direction: column; gap: 5px; padding: 0 14px; }
+.toc-sub a { visibility: hidden; opacity: 0; filter: blur(5px); transform: translate(-6px, -3px);
+  transition: opacity 0.3s ease, filter 0.3s ease, transform 0.3s ease, color 0.25s ease, visibility 0s 0.3s; }
+.toc.in-media .toc-sub { grid-template-rows: 1fr; margin-top: 0; }
+.toc.in-media .toc-sub a {
+  visibility: visible; opacity: 1; filter: none; transform: none;
+  transition: opacity 0.6s ease, filter 0.7s ease, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1), color 0.25s ease, visibility 0s;
+  transition-delay: calc(0.12s + var(--i, 0) * 0.14s), calc(0.12s + var(--i, 0) * 0.14s), calc(0.12s + var(--i, 0) * 0.14s), 0s, 0s;
+}
+.toc-sub a:nth-child(2) { --i: 1; }
+.toc-sub a:nth-child(3) { --i: 2; }
+.toc-sub a:nth-child(4) { --i: 3; }
+.toc-sub a.is-on { color: var(--green); }
+.toc.in-media > a[href="#media"][aria-current] { color: var(--ink-50); }
+.toc.in-media > a[href="#media"][aria-current]:hover { color: var(--ink); }
 .about-main { flex: 1 1 auto; min-width: 0; max-width: 1133px; display: flex; flex-direction: column; gap: 100px; }
 .about-main > section { scroll-margin-top: var(--toc-top); }
 
@@ -67,18 +88,16 @@ section { display: flex; flex-direction: column; gap: 25px; }
    sheen (--sheen); orbs further back are smaller and blurrier. Hover (or focus) one and
    the rest blur back while the ring slows almost to a
    stop. The inline left/top in about.html are Figma's 4 × 3 grid, used only without JavaScript. */
-.memory-field { position: relative; width: 100%; height: 660px; align-self: center; margin-top: 0; }
+.memory-field { position: relative; width: 100%; height: 720px; align-self: center; margin-top: 0; }
 .memory {
   position: absolute; margin: 0; width: 256px; height: 256px; outline: none;
   --sheen: 0deg; transform-origin: 50% 50%;
 }
-/* ring colours per orb style (Figma 713:683): orange #fe7814, pink #ff2e9e, purple #d94eff. The soft
-   glow outside the circle and the colour under the photo; the ring files carry the same colours. */
-.memory--tc      { --glow: rgb(255 170 110 / 0.8); --sigma: 14.848px;  --edge: rgb(254 120 20 / 0.8);  --ri: -11.6%; }
-.memory--china   { --glow: rgb(255 170 110 / 0.8); --sigma: 14.0111px; --edge: rgb(254 120 20 / 0.8);  --ri: -10.95%; }
-.memory--cottage { --glow: rgb(236 170 255 / 0.8); --sigma: 14.848px;  --edge: rgb(217 78 255 / 0.8);  --ri: -11.6%; }
-.memory--deca    { --glow: rgb(255 140 200 / 0.5); --sigma: 14.848px;  --edge: rgb(255 46 158 / 0.8);  --ri: -11.6%; }
-.memory--dorm    { --glow: rgb(255 140 200 / 0.5); --sigma: 20.3px;    --edge: rgb(255 46 158 / 0.8);  --ri: -15.86%; }
+/* every orb is purple (#7962ed): the soft glow outside the circle and the colour
+   under the photo; the ring files carry the same purple. The orb styles differ only in ring size. */
+.memory { --glow: rgb(181 169 245 / 0.8); --edge: rgb(121 98 237 / 0.8); --sigma: 14.848px; --ri: -11.6%; }
+.memory--china { --sigma: 14.0111px; --ri: -10.95%; }
+.memory--dorm  { --glow: rgb(181 169 245 / 0.6); --sigma: 20.3px; --ri: -15.86%; }
 .memory-orb { position: absolute; inset: 0; border-radius: 50%; }
 /* One circle clips the photo, the soft light shapes and the ring's colour fill together, so they all
    share the same edge (Figma clips them to one mask). The glow outside the circle is drawn here
@@ -146,8 +165,9 @@ section { display: flex; flex-direction: column; gap: 25px; }
 
 /* focus an orb → its caption fades in below it, like the media covers */
 .memory-cap {
-  position: absolute; top: calc(100% + 15px); left: -40px; right: -40px;
-  font: 400 var(--fs-text)/normal var(--font-body); color: var(--ink); text-align: center;
+  /* the orb is drawn scaled (--z, from about.js), so the caption divides that back out */
+  position: absolute; top: calc(100% + 15px / var(--z, 1)); left: calc(-40px / var(--z, 1)); right: calc(-40px / var(--z, 1));
+  font: 400 calc(var(--fs-text) / var(--z, 1))/normal var(--font-body); color: var(--ink); text-align: center;
   opacity: 0; transform: translateY(-4px); pointer-events: none;
   transition: opacity 0.45s ease, transform 0.45s ease;
 }
@@ -202,16 +222,34 @@ section { display: flex; flex-direction: column; gap: 25px; }
 .award-photo img { position: absolute; max-width: none; object-fit: cover; }
 .award-fade, .award-next { position: absolute; opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
 .award-fade { z-index: 1; top: 0; right: 0; bottom: 0; width: 199px; background: linear-gradient(to left, var(--bg), rgba(20, 20, 25, 0)); }
-/* the arrow (Figma "next" 687:3227): a 52px circle of 20% black with a white chevron, 17px in from
-   the right edge, centred on the photos */
+/* the arrow (Figma "next" 687:3227): a 42px glass button (Figma 52, made a little smaller), 17px in from the right edge, centred on
+   the photos, with a white chevron. Figma's Glass effect (blur 3.25, refraction 0.8, depth 16.25,
+   light from −45° at 80%) over a 20% black circle has no CSS equivalent, so it's built like the
+   media tabs' pill: a backdrop blur that bends the photo behind it a little, a bright rim on the
+   lit upper-left edge, a softer catch-light lower right, and a soft inner glow for the lens's depth. */
 .award-next {
-  z-index: 2; right: 17px; top: 50%; width: 52px; height: 52px; margin-top: -26px; padding: 0; border: 0; border-radius: 50%;
-  background: url("assets/about/award-next.svg") center / 100% 100% no-repeat; cursor: pointer;
+  z-index: 2; right: 17px; top: 50%; width: 42px; height: 42px; margin-top: -21px; padding: 0; border: 0; border-radius: 50%; /* a little smaller than Figma's 52px */
+  display: block; cursor: pointer;
+  background:
+    radial-gradient(circle at 30% 26%, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0) 55%),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.02) 50%, rgba(255, 255, 255, 0.08)),
+    rgba(0, 0, 0, 0.2);
+  -webkit-backdrop-filter: blur(3.25px) saturate(1.5) brightness(1.05); backdrop-filter: blur(3.25px) saturate(1.5) brightness(1.05);
+  box-shadow:
+    inset 1.6px 1.6px 0.6px -0.4px rgba(255, 255, 255, 0.8),
+    inset -1.3px -1.3px 0.6px -0.4px rgba(255, 255, 255, 0.45),
+    inset 0 0 0 0.8px rgba(255, 255, 255, 0.22),
+    inset -6px -8px 16px rgba(255, 255, 255, 0.07),
+    inset 5px 6px 14px rgba(0, 0, 0, 0.12),
+    0 2px 10px rgba(0, 0, 0, 0.18);
   transition: opacity 0.3s ease, transform 0.2s ease;
 }
-.award-next > span { display: none; }
+.award-next > span {
+  display: block; width: 100%; height: 100%;
+  background: url("assets/about/award-next-chevron.svg") center / 100% 100% no-repeat;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
 .award-next:hover { transform: scale(1.06); }
-.award-next:focus-visible { outline: 2px solid var(--pink); outline-offset: 3px; }
 /* shown whenever a row has more than the two photos that fit (no script needed) */
 .award-strip:has(.award-photo:nth-child(3)) .award-next { opacity: 1; pointer-events: auto; }
 .award-strip:has(.award-photo:nth-child(3)) .award-fade { opacity: 1; }
@@ -219,8 +257,8 @@ section { display: flex; flex-direction: column; gap: 25px; }
 /* at the end of the row (awards.js adds .is-back) the fade and the arrow move to the left side and
    the arrow points left */
 .award-strip.is-back .award-fade { right: auto; left: 0; background: linear-gradient(to right, var(--bg), rgba(20, 20, 25, 0)); }
-.award-strip.is-back .award-next { right: auto; left: 17px; transform: scaleX(-1); }
-.award-strip.is-back .award-next:hover { transform: scaleX(-1) scale(1.06); }
+.award-strip.is-back .award-next { right: auto; left: 17px; }
+.award-strip.is-back .award-next > span { transform: scaleX(-1); } /* only the chevron turns, so the light stays upper left */
 
 /* ---- media gems: tabs switch which shelf is showing (Figma "media" 360:304) ---- */
 /* Figma "media nav" 567:1377: items sit 24px apart, where the selected tab's pill counts as the item
@@ -300,6 +338,10 @@ a.cover { cursor: pointer; }
 @keyframes cover-in { from { opacity: 0; transform: translateY(14px) scale(0.98); } to { opacity: 1; transform: none; } }
 .media-grid.is-entering > .cover { animation: cover-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: calc(var(--i) * 45ms); }
 
+/* tiny glimmers twinkle in whatever part of the page is on screen (about.js); the layer covers the
+   whole page and sits over everything, but never takes the pointer */
+.page-glimmers { position: absolute; inset: 0; z-index: 5; overflow: hidden; pointer-events: none; }
+
 /* ---- footer (Figma "FOOTER" 713:581) ----
    A 1300px rule, then 25px under it a 60px row: "Thanks for visiting!" over the socials on the left,
    Home / About / Resume in the middle, the muted unicorn on the right. Under that the name, huge and
@@ -310,24 +352,24 @@ a.cover { cursor: pointer; }
 .about .find { width: 181.5px; justify-content: space-between; gap: 0; }
 .thanks { height: 19px; display: flex; align-items: center; }
 .thanks img { width: 157px; height: 17px; }
-/* written on, left to right, the first time the footer comes into view (about.js adds .is-written):
-   a soft-edged mask sweeps across the letters like a pen moving along the line */
-.ul-armed .thanks img {
-  -webkit-mask: linear-gradient(90deg, #000 40%, transparent 60%) 100% 0 / 250% 100% no-repeat;
-  mask: linear-gradient(90deg, #000 40%, transparent 60%) 100% 0 / 250% 100% no-repeat;
-}
-.ul-armed .thanks.is-written img {
-  -webkit-mask-position: 0 0; mask-position: 0 0;
-  transition: -webkit-mask-position 1.8s cubic-bezier(0.45, 0.05, 0.55, 0.95) 0.2s, mask-position 1.8s cubic-bezier(0.45, 0.05, 0.55, 0.95) 0.2s;
-}
+/* written out letter by letter, like a pen, the first time the footer comes into view (about.js):
+   the finished lettering is uncovered through a mask of pen strokes, so it never changes shape */
+.thanks svg { display: block; width: 157px; height: 17px; overflow: visible; }
+.thanks-ink { fill: var(--ink); }
+.thanks-pen { fill: none; stroke: #fff; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 /* Figma 713:589: LinkedIn, X and Instagram at 50%, 22.5px apart */
 .about .socials { gap: 22.5px; padding-top: 0; }
+/* like the footer links: hover (or tab to) one icon and it turns full cream and lifts a little while
+   the other two blur back; no colours (Home's footer keeps its coloured icons) */
+.about .socials a:is(:hover, :focus-visible) { filter: none; }
+.about .socials span::after { content: none; }
+.about .socials:has(a:hover, a:focus-visible) a:not(:hover, :focus-visible) { filter: blur(2.5px); }
 .about .socials .linkedin, .about .socials .instagram { width: 24.295px; height: 24.295px; }
 .about .socials .x { width: 20.565px; height: 22.44px; }
 .about .footer-links { width: 77px; }
-/* the unicorn (Figma 713:598): 60px tall in the muted card colour; its sparkle and star use the
-   same colour (footer-unicorn.js draws in currentColor) */
-.about .footer-mark { color: #292930; --unicorn-glint: #3d3d47; }
+/* the unicorn (Figma 713:598): 60px tall in the muted card colour, star included (footer-unicorn.js
+   draws in currentColor); its burst is purple (data-burst-color in about.html) */
+.about .footer-mark { color: #292930; --unicorn-glint: #b5a9f5; } /* the glint at the horn is a light purple, like the burst */
 .about .footer-mark img, .about .footer-mark svg { width: 83.384px; height: 60px; }
 .about .footer-horn { translate: 0 -34px; }
 
@@ -340,10 +382,25 @@ a.cover { cursor: pointer; }
 .footer-name .n { position: absolute; top: 27px; }
 .footer-name .n1 { left: 0; }
 .footer-name .n2 { right: -30px; }
-/* the colour under it (Figma "grad" 713:645): four rectangles blurred 125px at 18%. Their layer
-   reaches 400px above the footer so the blur fades out softly; it is cut only at the page's end. */
+/* the colour under it (Figma "grad" 713:645): four rectangles blurred 125px. Their layer reaches
+   400px above the footer so the blur fades out softly; it is cut only at the page's end.
+   It grows as you reach the end of the page (about.js adds .is-glowing): each patch of colour
+   starts small, very blurred and faint, then swells to full size, sharpens and brightens, one
+   after another. Once grown, the whole glow breathes slowly. Scroll away and back to see it again. */
 .footer-glow { position: absolute; left: 0; right: 0; top: -400px; bottom: 0; overflow: hidden; pointer-events: none; }
-.footer-glow > span { position: absolute; filter: blur(125px); opacity: 0.12; }
+.footer-glow > span {
+  position: absolute; --fit: 1;
+  filter: blur(190px); opacity: 0.03; scale: calc(0.55 * var(--fit));
+  transition: filter 2.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 1.8s ease, scale 2.6s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--d, 0s);
+}
+.footer-glow.is-glowing > span { filter: blur(110px); opacity: 0.2; scale: var(--fit); }
+.footer-glow .g1 { --d: 0s; }
+.footer-glow .g2 { --d: 0.25s; }
+.footer-glow .g3 { --d: 0.4s; }
+.footer-glow .g4 { --d: 0.15s; }
+@keyframes glow-breathe { 0%, 100% { opacity: 1; } 50% { opacity: 0.82; } }
+.footer-glow.is-glowing { animation: glow-breathe 5s ease-in-out 2.8s infinite; }
 .footer-glow .g1 { left: -54px; top: 750px; width: 853px; height: 399px; background: rgb(255 46 158 / 0.5); transform: translateY(-50%) rotate(173.08deg); }
 .footer-glow .g2 { left: -137px; top: 569px; width: 268px; height: 207px; background: rgb(254 120 20 / 0.5); transform: translateY(-50%) rotate(168.34deg); }
 .footer-glow .g3 { left: 155px; top: 544px; width: 174px; height: 174px; background: rgb(255 72 72 / 0.5); transform: translateY(-50%) rotate(168.34deg); }
@@ -357,6 +414,7 @@ a.cover { cursor: pointer; }
 @media (max-width: 800px) {
   .about { --side: 30px; --fs-text: 12px; gap: 50px; } /* phones keep the 12px body text */
   .about-body { padding: 0 var(--side); }
+  .about-nav { padding: 15px var(--side); } /* in line with the page's 30px sides */
   .toc { display: none; }
   .about-main { gap: 100px; }
 
@@ -370,7 +428,7 @@ a.cover { cursor: pointer; }
   .award-row > span:first-child { flex: 1 1 auto; min-width: 0; }
   .award-row > span:last-child { flex-shrink: 0; max-width: 55%; text-align: right; }
   .award-photo { width: 78%; } /* a little of the next box peeks in, so it reads as swipeable */
-  .award-next { width: 40px; height: 40px; margin-top: -20px; }
+  .award-next { width: 36px; height: 36px; margin-top: -18px; }
   /* the role keeps its line (up to 55% of the row); the name takes what is left and wraps if it must */
   .award-list li > span:first-child { flex: 1 1 auto; min-width: 0; }
   .award-list li > span:last-child { flex-shrink: 0; max-width: 55%; text-align: right; }
@@ -395,7 +453,7 @@ a.cover { cursor: pointer; }
   .footer-name .n { top: 4vw; }
   .footer-name .n2 { right: -2vw; }
   .about .find { width: auto; }
-  .footer-glow > span { scale: 0.4; transform-origin: 0 50%; }
+  .footer-glow > span { --fit: 0.4; transform-origin: 0 50%; }
 }
 
 /* phones, and any touch screen that can't hover: every cover's title and artist / author / year
@@ -412,13 +470,15 @@ a.cover { cursor: pointer; }
   /* the ring runs edge to edge, past the 30px padding, and the right half of it (off-screen) is cut
      away; about.js sizes it so the left half fills the screen */
   .memory-field.is-cropped { width: calc(100% + 2 * var(--side)); margin-left: calc(-1 * var(--side)); align-self: flex-start; overflow-x: clip; overflow-y: visible; }
-  .memory-cap { top: calc(100% + 15px / var(--k, 1)); left: calc(-40px / var(--k, 1)); right: calc(-40px / var(--k, 1)); font-size: calc(var(--fs-text) / var(--k, 1)); }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .ul-armed .ul path { stroke-dasharray: none; opacity: 1; }
-  .ul-armed .thanks img { -webkit-mask: none; mask: none; }
   .memory-orb { transition: none; }
+  .footer-glow > span { transition: none; }
+  .toc-sub, .toc-sub a, .toc.in-media .toc-sub a { transition: none; }
+  .about .socials a, .about .socials a:is(:hover, :focus-visible) { transition: none; transform: none; }
+  .footer-glow.is-glowing { animation: none; }
   .logo, .logo-mark, .media-tab, .media-tab .ic { transition: none; }
   .logo:hover .logo-mark { transform: none; }
   .memory-cap { transition: none; }

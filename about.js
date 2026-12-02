@@ -1,38 +1,31 @@
 // About → "my media gems": clicking Albums / Books / Movies / Dramas shows that shelf.
 // Arrow keys, Home and End move between tabs (WAI-ARIA tabs pattern).
 
-import { playIfReady } from "./sfx.js";
+import { glimmer } from "./header-glimmer.js";
 
 const tabs = [...document.querySelectorAll(".media-tab")];
 const panels = tabs.map((t) => document.getElementById(t.getAttribute("aria-controls")));
 
-// Hand-drawn underlines: each one draws itself on along its stroke once its heading is mostly on
-// screen (the nav's "about" draws as the page opens). "Thanks for visiting!" in the footer writes
-// itself on the same way when the footer comes up. With Reduce Motion on they simply show.
-if ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+// Hand-drawn underlines: each heading's line draws itself on along its stroke when you reach that
+// section (the moment it turns green in the side nav, below); the nav's "about" draws as the page
+// opens. "Thanks for visiting!" in the footer writes itself out letter by letter (writeThanks).
+// With Reduce Motion on they simply show.
+const armed = "IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+if (armed) {
   document.documentElement.classList.add("ul-armed");
-  const io = new IntersectionObserver((entries) => {
-    for (const e of entries) {
-      // draw once it is 60% on screen; one already above the window (jumped past) just shows
-      if (e.intersectionRatio < 0.6 && e.boundingClientRect.bottom > 0) continue;
-      e.target.classList.add(e.target.matches(".thanks") ? "is-written" : "is-drawn");
-      io.unobserve(e.target);
-    }
-  }, { threshold: [0, 0.6], rootMargin: "0px 0px -8% 0px" });
-  document.querySelectorAll(".hl-title, .thanks").forEach((t) => io.observe(t));
   const navLink = document.querySelector(".about-links a[aria-current]");
   requestAnimationFrame(() => requestAnimationFrame(() => navLink?.classList.add("is-drawn")));
 }
 
 // The side nav (Figma 684:3072) stays beside the content as you scroll (position: sticky) and
 // marks the section you're reading in green: the last one whose top has passed 40% of the way down
-// the window, or the last section once you reach the bottom of the page. Scrolling into a new
-// section plays the tap (tap_05.wav, sfx.js), unless the site is muted.
+// the window, or the last section once you reach the bottom of the page. Reaching a section draws
+// its heading's underline.
 {
-  const links = [...document.querySelectorAll(".toc a")];
+  const toc = document.querySelector(".toc");
+  const links = [...document.querySelectorAll(".toc > a")];
   const sections = links.map((a) => document.getElementById(a.hash.slice(1)));
   let current = -1, queued = false;
-  let gliding = 0; // while a side-nav click glides the page, the sections it passes stay quiet
   const update = () => {
     queued = false;
     const line = innerHeight * 0.4;
@@ -44,10 +37,19 @@ if ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: re
       if (sections[last].getBoundingClientRect().top < innerHeight) i = last;
     }
     if (i === current) return;
-    if (current !== -1 && !gliding) playIfReady("hover"); // not on page load
     current = i;
+    sections[i]?.querySelector(".hl-title")?.classList.add("is-drawn");
+    showShelves(sections[i]?.id === "media");
     links.forEach((a, j) => (j === i ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current")));
   };
+  // Media Gems' shelves (Albums, Books, Movies, Dramas) unfold under it while you're there, one by
+  // one, drifting in from blurred to sharp (about.css); they fold away again when you leave. The
+  // shelf that's showing is green; clicking one switches to it.
+  const subs = [...document.querySelectorAll(".toc-sub a")];
+  const calmNav = matchMedia("(prefers-reduced-motion: reduce)");
+  function showShelves(on) {
+    if (toc && toc.classList.contains("in-media") !== on) toc.classList.toggle("in-media", on);
+  }
   const queue = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
   addEventListener("scroll", queue, { passive: true });
   addEventListener("resize", queue);
@@ -58,12 +60,25 @@ if ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: re
     if (!s) return;
     e.preventDefault();
     const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    clearTimeout(gliding);
-    gliding = setTimeout(() => { gliding = 0; }, 1200); // a smooth scroll settles well within this
     s.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
     history.replaceState(null, "", a.hash);
   }));
+  subs.forEach((a) => a.addEventListener("click", (e) => {
+    e.preventDefault();
+    const i = +a.dataset.tab;
+    if (!tabs[i].classList.contains("is-active")) select(i);
+    const media = document.getElementById("media");
+    const r = media.getBoundingClientRect();
+    // bring the shelf into view if the covers aren't on screen yet
+    if (r.top > innerHeight * 0.4 || r.bottom < innerHeight * 0.5) media.scrollIntoView({ behavior: calmNav.matches ? "auto" : "smooth", block: "start" });
+  }));
 }
+
+// keep the side nav's shelves in step with the media tabs: the one showing is green
+function markShelf(i) {
+  document.querySelectorAll(".toc-sub a").forEach((a) => a.classList.toggle("is-on", +a.dataset.tab === i));
+}
+markShelf(Math.max(0, tabs.findIndex((t) => t.classList.contains("is-active"))));
 
 const stagger = (panel) => [...panel.children].forEach((el, i) => el.style.setProperty("--i", i));
 panels.forEach(stagger);
@@ -78,6 +93,7 @@ function select(i, focus) {
     panels[j].classList.remove("is-entering");
   });
   glide();
+  markShelf(i);
   void panels[i].offsetWidth; // restart the deal-in animation
   panels[i].classList.add("is-entering");
   if (focus) tabs[i].focus();
@@ -255,7 +271,8 @@ loadMe().catch((e) => console.warn("me photos", e));
   const SIZE = 256, TAU = Math.PI * 2;
   // the ring: a wide, flat oval tipped a few degrees. Its width is fitted (fit below) so the
   // outermost orbs just reach the field's edges, which sit on the page's 120px side padding.
-  const RY = 175, CY = 330;
+  const RY = 225, CY = 345;
+  const EDGE = 56; // px kept clear inside each side of the column (glow ≈ 30px + the hovered orb's growth)
   let RX = 480, CX = 600;
   // K scales the whole ring (orbs, ring and field together). Laptops draw it at full size in the
   // content column. Phones keep the laptop's proportions but draw the ring twice as wide as the
@@ -266,7 +283,9 @@ loadMe().catch((e) => console.warn("me photos", e));
   const TIP = (-7 * Math.PI) / 180, COS = Math.cos(TIP), SIN = Math.sin(TIP);
   // size by depth: every orb on the front half of the ring is the same size (none swells as it
   // passes the middle); along the back half they ease down to half that at the very back
-  const FRONT = 0.92, BACK = 0.48;
+  // Sized so orbs only ever overlap a little: at most about a quarter of a front orb is covered
+  // by another, and under a third of any orb (checked by simulating a full turn of the ring)
+  const FRONT = 0.84, BACK = 0.38;
   const sizeAt = (d) => { const k = Math.min(1, d / 0.5); return BACK + (FRONT - BACK) * k * k * (3 - 2 * k); };
   // how far the ring reaches from its centre (orb edges included, at full breath) for a given width
   const reach = (rx) => {
@@ -284,10 +303,13 @@ loadMe().catch((e) => console.warn("me photos", e));
     const half = phone ? w : w / 2; // phones: the ring is 2 × the screen, centred on its right edge
     K = phone ? (2 * w) / 1200 : 1; // the same proportions as the 1200px laptop ring
     field.style.setProperty("--k", K);
-    field.style.height = K !== 1 ? `${Math.round(660 * K)}px` : "";
+    field.style.height = K !== 1 ? `${Math.round(720 * K)}px` : "";
     CX = phone ? w : half;
-    RX = Math.max(0, half - 125 * K);
-    for (let i = 0; i < 4; i++) RX = Math.max(0, RX - (reach(RX) - half));
+    // laptops: the ring stays inside the content column with room to spare for each orb's glow
+    // and for the hovered orb growing (LIFT), so nothing reaches past the column's edges
+    const room = phone ? half : half - EDGE;
+    RX = Math.max(0, room - 125 * K);
+    for (let i = 0; i < 4; i++) RX = Math.max(0, RX - (reach(RX) - room));
   };
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   let focus = -1, t = 0, eff = 1, last = 0, raf = 0, onScreen = true;
@@ -344,6 +366,9 @@ loadMe().catch((e) => console.warn("me photos", e));
       if (phone) op *= 0.55 + 0.45 * d;
       set(o, st, "opacity", op.toFixed(2));
       set(o, st, "zIndex", String(on ? 200 : Math.round(10 + d * 100)));
+      // the caption scales with its orb, so the focused orb tells it how big it's drawn and the
+      // caption undoes that (about.css), staying at the page's text size
+      if (on) { const z = scale.toFixed(2); if (st.z !== z) { st.z = z; o.style.setProperty("--z", z); } }
       if (!LITE) {
         const sheen = Math.round(((t * SHIMMER * 90 + i * 47) % 360) / 4) * 4;
         if (st.sheen !== sheen) { st.sheen = sheen; o.style.setProperty("--sheen", `${sheen}deg`); }
@@ -421,3 +446,138 @@ loadMe().catch((e) => console.warn("me photos", e));
   }
 }
 
+
+// "Thanks for visiting!" writes itself out letter by letter, as if by pen, the first time the footer
+// comes into view. What shows is always the exact finished lettering (Figma Hand's letter shapes,
+// assets/about/thanks-for-visiting.svg), uncovered by a pen that traces each letter: the pen's
+// strokes are only a mask, a little wider than the letters, so the writing and the finished words
+// are the very same shapes and nothing changes when it's done. Each letter's outline starts at the
+// pen's starting point, so tracing it from both ends at once moves along the stroke like a pen.
+async function writeThanks(p) {
+  const img = p.querySelector("img");
+  const src = await (await fetch(img.src)).text();
+  const d = src.match(/\sd="([^"]+)"/)?.[1];
+  if (!d) return;
+  const NS = "http://www.w3.org/2000/svg";
+  const make = (tag, attrs) => { const n = document.createElementNS(NS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); return n; };
+  const svg = make("svg", { viewBox: "0 0 157 17", width: "157", height: "17", role: "img", "aria-label": img.alt });
+  const mask = make("mask", { id: "thanks-pen", maskUnits: "userSpaceOnUse", x: "-4", y: "-4", width: "165", height: "25" });
+  const strokes = (d.match(/M[^M]+/g) || []).map((sd) => make("path", { d: sd, class: "thanks-pen" }));
+  mask.append(...strokes);
+  const defs = make("defs", {});
+  defs.append(mask);
+  const words = make("path", { d, class: "thanks-ink", mask: "url(#thanks-pen)" });
+  svg.append(defs, words);
+  img.replaceWith(svg);
+
+  const SPEED = 520;  // px of outline per second (half that along the letter, as both ends grow)
+  const GAP = 0.045;  // a short lift of the pen between strokes (s)
+  let t = 0;
+  const plan = strokes.map((s) => {
+    const L = s.getTotalLength();
+    s.style.strokeDasharray = `0 ${L}`;
+    s.style.visibility = "hidden"; // a round pen tip would uncover a dot before the letter starts
+    const step = { s, L, at: t, dur: Math.max(0.06, L / SPEED) };
+    t += step.dur + GAP;
+    return step;
+  });
+  const total = t;
+  const ease = (x) => 1 - Math.pow(1 - x, 2);
+
+  await new Promise((go) => {
+    const io = new IntersectionObserver(([e]) => { if (e.intersectionRatio >= 0.6) { io.disconnect(); go(); } }, { threshold: [0, 0.6] });
+    io.observe(p);
+  });
+  await new Promise((r) => setTimeout(r, 250));
+  const t0 = performance.now();
+  const frame = (now) => {
+    const e = (now - t0) / 1000;
+    for (const st of plan) {
+      const k = ease(Math.min(1, Math.max(0, (e - st.at) / st.dur)));
+      if (k > 0) st.s.style.visibility = "";
+      const a = (k * st.L) / 2; // grown from both ends of the outline
+      st.s.style.strokeDasharray = k >= 1 ? "none" : `${a} ${Math.max(0, st.L - 2 * a)} ${a}`;
+    }
+    if (e < total) requestAnimationFrame(frame);
+    else words.removeAttribute("mask"); // all written: the plain lettering, exactly as before
+  };
+  requestAnimationFrame(frame);
+}
+{
+  const p = document.querySelector(".thanks");
+  if (p && armed) writeThanks(p).catch(() => {});
+}
+
+// Glimmers follow you down the page: every second or so a small group of tiny twinkles (the same
+// ones as Home's header, header-glimmer.js) appears somewhere in the part of the page you're
+// looking at, around the awards, the ring, the covers..., never on text or photos. Up to four
+// groups at once. None with Reduce Motion on, on phones, or while the tab is hidden.
+{
+  const page = document.querySelector(".page.about");
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
+  const narrow = matchMedia("(max-width: 800px)");
+  if (page && "animate" in Element.prototype) {
+    const G = { every: [0.55, 1.3], maxGroups: 4, perGroup: [2, 5], radius: 44, size: [6, 15], seconds: [1.2, 2.0], keepClear: 14 };
+    // what the twinkles stay off: text, photos, covers and the orbs
+    const AVOID = ".about-nav a, .toc a, .hl-title, .prose p, .award-list li > span, .award-row > span, .award-photo, " +
+      ".media-tab, .media-grid:not([hidden]) .cover img, .cover-cap, .memory-orb, .footer-row a, .footer-row img, .footer-row svg, .thanks";
+    const layer = document.createElement("div");
+    layer.className = "page-glimmers";
+    layer.setAttribute("aria-hidden", "true");
+    page.append(layer);
+    const rand = (a, b) => a + Math.random() * (b - a);
+    let live = 0;
+
+    const spawn = () => {
+      const L = layer.getBoundingClientRect();
+      const k = layer.offsetWidth / L.width || 1; // the page may be zoomed: work in its own px
+      const W = layer.offsetWidth, R = G.radius;
+      // the part of the page in the window right now
+      const top = Math.max(0, -L.top * k) + R, bottom = Math.min(layer.offsetHeight, (innerHeight - L.top) * k) - R;
+      if (bottom - top < 2 * R) return;
+      const rects = [];
+      for (const el of page.querySelectorAll(AVOID)) {
+        const r = el.getBoundingClientRect();
+        if (!r.width || !r.height || r.bottom < 0 || r.top > innerHeight) continue;
+        rects.push({ x0: (r.left - L.left) * k, y0: (r.top - L.top) * k, x1: (r.right - L.left) * k, y1: (r.bottom - L.top) * k });
+      }
+      const clear = (x, y, m) => rects.every((r) => x < r.x0 - m || x > r.x1 + m || y < r.y0 - m || y > r.y1 + m);
+      let cx, cy, tries = 0;
+      do { cx = rand(R + 20, W - R - 20); cy = rand(top, bottom); } while (!clear(cx, cy, G.keepClear + R * 0.4) && ++tries < 50);
+      if (tries >= 50) return;
+      const n = Math.round(rand(G.perGroup[0], G.perGroup[1]));
+      let done = 0;
+      live++;
+      const end = () => { if (++done === n) live--; };
+      for (let i = 0; i < n; i++) {
+        const a = rand(0, Math.PI * 2), dist = i === 0 ? 0 : rand(0.3, 1) * R;
+        const x = cx + Math.cos(a) * dist, y = cy + Math.sin(a) * dist;
+        if (i > 0 && !clear(x, y, G.keepClear)) { end(); continue; }
+        // the first sparkle is the group's biggest; the rest are smaller
+        const s = i === 0 ? G.size[1] : rand(G.size[0], G.size[1] * 0.75);
+        glimmer(layer, x, y, s, { delay: i === 0 ? 0 : rand(80, 700), seconds: rand(G.seconds[0], G.seconds[1]), peak: rand(0.7, 1) })
+          .addEventListener("finish", end);
+      }
+    };
+    const tick = () => {
+      if (!still.matches && !narrow.matches && !document.hidden && live < G.maxGroups) spawn();
+      setTimeout(tick, rand(G.every[0], G.every[1]) * 1000);
+    };
+    setTimeout(tick, 1200);
+  }
+}
+
+// The footer's colour glows up as you reach the end of the page: once the big name is mostly on
+// screen the glow grows in (about.css .is-glowing), and it resets once the footer is out of view,
+// so coming back down grows it again. With Reduce Motion on it's simply there.
+{
+  const glow = document.querySelector(".footer-glow");
+  const name = document.querySelector(".footer-name");
+  if (glow && name) {
+    if (!("IntersectionObserver" in window) || matchMedia("(prefers-reduced-motion: reduce)").matches) glow.classList.add("is-glowing");
+    else new IntersectionObserver(([e]) => {
+      if (e.intersectionRatio >= 0.5) glow.classList.add("is-glowing");
+      else if (!e.isIntersecting) glow.classList.remove("is-glowing");
+    }, { threshold: [0, 0.5] }).observe(name);
+  }
+}

@@ -77,12 +77,6 @@ export function play(name) {
   else ctx.resume().then(() => start(name));
 }
 
-// Plays a sound only if audio is already awake: for sounds that follow scrolling rather than a
-// click, so they never pile up and all fire at once on the visitor's first click.
-export function playIfReady(name) {
-  if (ctx && !muted && ctx.state === "running") start(name);
-}
-
 // One listener for the whole page, so covers added later (the media shelves load from Supabase)
 // play too. Some things lift on hover and can slip out from under a still cursor for a moment;
 // the short cooldown stops that from sounding like a double tap.
