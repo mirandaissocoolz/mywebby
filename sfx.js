@@ -18,7 +18,7 @@ const CLICK_SKIP = ".contact-toggle";
 
 // How loud each sound plays (1 = the file's own level). The Contact celebration is the loudest file,
 // so it's turned down the most.
-const VOLUME = { hover: 0.7, click: 0.7, celebrate: 0.4 };
+const VOLUME = { hover: 0.4, click: 0.4, celebrate: 0.25 };
 
 const Ctx = window.AudioContext || window.webkitAudioContext;
 const ctx = Ctx ? new Ctx() : null;

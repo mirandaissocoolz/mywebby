@@ -4,6 +4,9 @@
    in). The page fills any width: content keeps 120px side margins and the unicorn and its
    small icons stay pinned to the right edge (--off is half the extra width). */
 
+/* selected text is highlighted in the site's neon green */
+::selection { background: #b6ff00; color: #141419; }
+
 :root {
   --bg: #141419;
   --ink: #f4f1eb;
@@ -474,12 +477,17 @@ html.glimmer-cursor, html.glimmer-cursor * { cursor: url("assets/header/glimmer-
 .footer-mark img, .footer-mark svg { width: 102.85px; height: 74px; }
 /* footer-unicorn.js swaps the image for a live drawing; the diamonds burst out past its box */
 .footer-mark svg { display: block; overflow: visible; }
-/* the horn: clicking it makes the unicorn sparkle (a 44px target over the head) */
+/* the whole unicorn (star included) is one button: clicking anywhere on it makes the sparkles shoot
+   out of the horn. Hovering it grows and tilts the unicorn a little, a hint that it can be clicked
+   (and plays the hover tap, sfx.js). */
 .footer-horn {
-  position: absolute; left: -8px; top: 50%; translate: 0 -41px; width: 44px; height: 44px;
-  padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer;
+  position: absolute; inset: -6px;
+  padding: 0; border: 0; border-radius: 10px; background: none; cursor: pointer;
 }
 .footer-horn:focus-visible { outline: 2px solid var(--pink); outline-offset: 2px; }
+.footer-mark svg { transform-origin: 50% 70%; transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.footer-mark:hover svg, .footer-mark:has(.footer-horn:focus-visible) svg { transform: scale(1.15) rotate(-8deg); }
+@media (prefers-reduced-motion: reduce) { .footer-mark svg { transition: none; } }
 
 /* ---- phones and narrow windows (Figma "Home — Dark Mode" mobile 556:585, 402px frame) ----------
    index.html stops zooming at 800px and below; the page is laid out at the device width instead.
@@ -538,7 +546,6 @@ html.glimmer-cursor, html.glimmer-cursor * { cursor: url("assets/header/glimmer-
   .socials .x { width: 14.624px; height: 15.958px; }
   .footer-links { width: auto; height: 55px; }
   .footer-mark img, .footer-mark svg { width: 100%; height: auto; aspect-ratio: 107.009 / 77; }
-  .footer-horn { top: 0; translate: none; width: max(44px, 30%); height: auto; aspect-ratio: 1; }
 }
 
 @media (prefers-reduced-motion: reduce) {

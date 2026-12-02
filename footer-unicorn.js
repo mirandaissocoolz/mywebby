@@ -1,5 +1,5 @@
 // Footer unicorn sparkle (from "Unicorn motion playground.html", with the settings tuned there).
-// The unicorn itself never moves. Reaching the very bottom of the page, or clicking its horn, makes
+// The unicorn itself never moves. Reaching the very bottom of the page, or clicking anywhere on it (star included), makes
 // three diamonds burst from the horn while the little star beside it does one full turn, easing in
 // and out. Hovering the unicorn spins the star on its own. Everything is drawn in the footer mark's
 // CSS colour (orange on Home, muted on About); the glint at the horn uses --unicorn-glint.
@@ -48,7 +48,7 @@ if (mark && img) {
   const horn = document.createElement("button");
   horn.type = "button";
   horn.className = "footer-horn";
-  horn.setAttribute("aria-label", "Make the unicorn sparkle");
+  horn.setAttribute("aria-label", "Make the unicorn sparkle"); // covers the whole unicorn and star
   mark.append(horn);
 
   // a page can set its own burst on the mark: data-burst-size, -travel, -seconds, -stagger, -fade

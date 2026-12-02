@@ -1,6 +1,6 @@
 // About → awards: each open award shows a row of photos that scrolls sideways. While there are more
-// photos to the right, the row fades out on that side and a glass arrow there moves it on by one
-// photo. At the end the fade and arrow flip to the left side and move back the other way, until
+// photos to the right, the row fades out on that side and a glass arrow there moves it along
+// (two clicks to the end). At the end the fade and arrow flip to the left side and move back the other way, until
 // the start, where they flip back. Kept in its own file so nothing else on the page can stop it.
 
 const GAP = 25; // px between photos (about.css)
@@ -22,11 +22,18 @@ for (const strip of document.querySelectorAll(".award-strip")) {
     btn.setAttribute("aria-label", back ? "Previous photos" : "Next photos");
   };
 
+  // The row stops in three places: the start, a photo's left edge about halfway along, and the end.
+  // So it's two clicks to the end and the same two clicks back.
+  const stops = () => {
+    const step = photos[0].offsetWidth + GAP, m = max();
+    const mid = Math.max(1, Math.round(m / 2 / step)) * step;
+    return mid > 4 && mid < m - 4 ? [0, mid, m] : [0, m];
+  };
   btn.addEventListener("click", () => {
-    const step = photos[0].offsetWidth + GAP;
-    // land on a photo's left edge, one photo along
-    const at = Math.round(row.scrollLeft / step);
-    const to = Math.max(0, Math.min(max(), (at + (back ? -1 : 1)) * step));
+    const list = stops(), x = row.scrollLeft;
+    const to = back
+      ? [...list].reverse().find((p) => p < x - 4) ?? 0
+      : list.find((p) => p > x + 4) ?? list[list.length - 1];
     glide(to);
   });
 

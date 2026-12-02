@@ -65,9 +65,14 @@ body:has(.about) { overflow-x: clip; }
    687:3236, 713:464, 713:466). Each underline draws itself on along its stroke, in the direction it
    was drawn, the first time its heading comes into view (about.js adds .ul-armed to the page,
    then .is-drawn to the heading). Without JavaScript they just show. ---- */
-.hl-title { position: relative; display: inline-block; align-self: flex-start; font: 400 var(--fs-heading)/24px var(--font-mono); color: var(--ink); white-space: nowrap; }
+/* Each heading is an auto-layout column like Figma (724:109, 724:111, 724:113, 724:115): the text,
+   then --gap, then the underline's frame, whose drawing starts a set way in from the left. The svg
+   is Figma's export of that frame; its margins take off the stroke's overhang, so the line keeps
+   its place under the text at any width. */
+.hl-title { display: flex; flex-direction: column; align-items: flex-start; gap: var(--gap, 4px); align-self: flex-start; font: 400 var(--fs-heading)/24px var(--font-mono); color: var(--ink); white-space: nowrap; }
 .hl-text { position: relative; }
-.ul { position: absolute; overflow: visible; pointer-events: none; transform-origin: 50% 50%; }
+.ul { display: block; flex: none; overflow: visible; pointer-events: none; }
+.about-nav .ul { position: absolute; transform-origin: 50% 50%; }
 .ul-armed .ul path { stroke-dasharray: 1 2; stroke-dashoffset: 1; opacity: 0; }
 .ul-armed .is-drawn .ul path {
   stroke-dashoffset: 0; opacity: 1;
@@ -248,6 +253,9 @@ section { display: flex; flex-direction: column; gap: 25px; }
   display: block; width: 100%; height: 100%;
   background: url("assets/about/award-next-chevron.svg") center / 100% 100% no-repeat;
   transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  /* a ">" is centred by its box but looks left of centre (its weight is on the open side), so it's
+     nudged 3.5% (about 1.5px) towards its point to sit optically centred in the circle */
+  translate: 3.5% 0;
 }
 .award-next:hover { transform: scale(1.06); }
 /* shown whenever a row has more than the two photos that fit (no script needed) */
@@ -258,7 +266,7 @@ section { display: flex; flex-direction: column; gap: 25px; }
    the arrow points left */
 .award-strip.is-back .award-fade { right: auto; left: 0; background: linear-gradient(to right, var(--bg), rgba(20, 20, 25, 0)); }
 .award-strip.is-back .award-next { right: auto; left: 17px; }
-.award-strip.is-back .award-next > span { transform: scaleX(-1); } /* only the chevron turns, so the light stays upper left */
+.award-strip.is-back .award-next > span { transform: scaleX(-1); translate: -3.5% 0; } /* only the chevron turns, so the light stays upper left */
 
 /* ---- media gems: tabs switch which shelf is showing (Figma "media" 360:304) ---- */
 /* Figma "media nav" 567:1377: items sit 24px apart, where the selected tab's pill counts as the item
@@ -371,7 +379,6 @@ a.cover { cursor: pointer; }
    draws in currentColor); its burst is purple (data-burst-color in about.html) */
 .about .footer-mark { color: #292930; --unicorn-glint: #b5a9f5; } /* the glint at the horn is a light purple, like the burst */
 .about .footer-mark img, .about .footer-mark svg { width: 83.384px; height: 60px; }
-.about .footer-horn { translate: 0 -34px; }
 
 /* the name (Figma 713:599): Anonymous Pro 263.885px at 5% cream, "miranda" from the left edge and
    "su" running 30px past the right; the page ends 242px down, cutting the letters off */
@@ -448,7 +455,6 @@ a.cover { cursor: pointer; }
   .about .find { gap: 14px; }
   .about .footer-links { height: 60px; }
   .about .footer-mark img, .about .footer-mark svg { width: 83.384px; height: 60px; aspect-ratio: auto; }
-  .about .footer-horn { top: 50%; translate: 0 -34px; width: 44px; height: 44px; aspect-ratio: auto; }
   .footer-name { height: 32vw; margin-top: 0; font-size: 18vw; letter-spacing: 0.18vw; }
   .footer-name .n { top: 4vw; }
   .footer-name .n2 { right: -2vw; }
