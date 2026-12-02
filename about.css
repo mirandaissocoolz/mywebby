@@ -19,7 +19,7 @@ body:has(.about) { overflow-x: clip; }
 
 /* ---- top nav (Figma 713:462): 15px top and bottom, 50px sides, Anonymous Pro 14px ---- */
 .about-nav {
-  display: flex; justify-content: space-between; align-items: center; padding: 15px 50px; /* 50px sides, lined up with the side nav */
+  display: flex; justify-content: space-between; align-items: center; padding: 15px 20px; /* 20px sides; the page content below keeps its 50px */
   font: 400 14px/1.2 var(--font-mono); color: var(--ink);
 }
 .about-links { display: flex; align-items: center; gap: 20px; }
@@ -425,7 +425,7 @@ a.cover { cursor: pointer; }
 @media (max-width: 800px) {
   .about { --side: 30px; --fs-text: 12px; gap: 50px; } /* phones keep the 12px body text */
   .about-body { padding: 0 var(--side); }
-  .about-nav { padding: 15px var(--side); } /* in line with the page's 30px sides */
+  .about-nav { padding: 15px 20px; } /* 20px sides, like the desktop nav */
   .toc { display: none; }
   .about-main { gap: 100px; }
 
@@ -511,7 +511,8 @@ a.cover { cursor: pointer; }
 .memory-view[open] { display: flex; animation: mv-in 0.3s ease both; }
 .memory-view::backdrop { background: rgb(20 20 25 / 0.7); animation: mv-in 0.3s ease both; }
 .memory-view.is-closing, .memory-view.is-closing::backdrop { animation: mv-out 0.2s ease both; }
-.mv-figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 15px; animation: mv-rise 0.4s cubic-bezier(0.22, 1, 0.36, 1) both; }
+/* the photo and caption rise up from lower down as they fade in: quick and soft */
+.mv-figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 15px; animation: mv-rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
 .mv-photo {
   display: block; width: auto; height: auto; border-radius: 3.202px;
   max-width: min(640.483px, 100vw - 40px); max-height: min(640.483px, 100vh - 120px);
@@ -520,7 +521,7 @@ a.cover { cursor: pointer; }
 .mv-close { position: absolute; width: 1px; height: 1px; padding: 0; border: 0; opacity: 0; overflow: hidden; }
 @keyframes mv-in { from { opacity: 0; } }
 @keyframes mv-out { to { opacity: 0; } }
-@keyframes mv-rise { from { opacity: 0; transform: translateY(8px) scale(0.97); } }
+@keyframes mv-rise { from { opacity: 0; transform: translateY(60px); } }
 @media (prefers-reduced-motion: reduce) {
   .memory-view[open], .memory-view::backdrop, .mv-figure { animation: none; }
 }

@@ -267,12 +267,19 @@ loadMe().catch((e) => console.warn("me photos", e));
 // Core memories, opened: the photo whole, in its own proportions, with its caption below, over the
 // page dimmed to 70% (Figma 724:117). Click anywhere or press Esc to close.
 const viewer = document.querySelector(".memory-view");
-function openMemory(memory) {
+// The photo is loaded and decoded before the viewer opens, so it never shows the last photo first.
+let opening = 0;
+async function openMemory(memory) {
   if (!viewer || viewer.open) return;
   const img = memory.querySelector(".memory-photo");
   const cap = memory.querySelector(".memory-cap")?.textContent.trim() || "";
+  const ticket = ++opening; // a later click wins over one still loading
+  const next = new Image();
+  next.src = img.dataset.full || img.getAttribute("src"); // the whole photo, not the orb's square crop
+  try { await next.decode(); } catch {}
+  if (ticket !== opening || viewer.open) return;
   const photo = viewer.querySelector(".mv-photo");
-  photo.src = img.dataset.full || img.getAttribute("src"); // the whole photo, not the orb's square crop
+  photo.src = next.src;
   photo.alt = img.getAttribute("alt") || cap;
   viewer.querySelector(".mv-cap").textContent = cap;
   viewer.classList.remove("is-closing");
@@ -282,7 +289,7 @@ function closeMemory() {
   if (!viewer?.open || viewer.classList.contains("is-closing")) return;
   if (calm.matches) { viewer.close(); return; }
   viewer.classList.add("is-closing"); // fade out, then close
-  setTimeout(() => { viewer.close(); viewer.classList.remove("is-closing"); }, 200);
+  setTimeout(() => { viewer.close(); viewer.classList.remove("is-closing"); viewer.querySelector(".mv-photo").removeAttribute("src"); }, 200);
 }
 viewer?.addEventListener("click", closeMemory);
 viewer?.addEventListener("cancel", (e) => { e.preventDefault(); closeMemory(); });

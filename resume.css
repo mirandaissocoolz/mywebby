@@ -25,7 +25,7 @@ ul { list-style: none; }
    hand-drawn underline (Figma 724:330) centred under it, drawn on left to right on arrival ---- */
 .r-nav {
   box-sizing: border-box; width: 100%; zoom: var(--s, 1); /* shrinks with the window exactly like About's (resume.html) */
-  display: flex; justify-content: space-between; align-items: center; padding: 15px 50px;
+  display: flex; justify-content: space-between; align-items: center; padding: 15px 20px; /* 20px sides, like About */
   font: 400 14px/1.2 var(--font-mono);
 }
 .r-links { display: flex; align-items: center; gap: 20px; }
@@ -113,7 +113,7 @@ ul { list-style: none; }
 
 @media (max-width: 800px) {
   body { gap: 60px; }
-  .r-nav { padding: 15px 30px; } /* the same 30px sides as About on phones */
+  .r-nav { padding: 15px 20px; } /* 20px sides, like About */
   .r-main { padding: 0 20px 60px; }
 }
 @media (prefers-reduced-motion: reduce) {
