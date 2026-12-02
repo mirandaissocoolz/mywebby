@@ -1,15 +1,16 @@
 // Footer unicorn sparkle (from "Unicorn motion playground.html", with the settings tuned there).
 // The unicorn itself never moves. Reaching the very bottom of the page, or clicking its horn, makes
-// three orange diamonds burst from the horn while the little star beside it does one full turn,
-// easing in and out. With Reduce Motion on, nothing animates.
+// three diamonds burst from the horn while the little star beside it does one full turn, easing in
+// and out. Hovering the unicorn spins the star on its own. Everything is drawn in the footer mark's
+// CSS colour (orange on Home, muted on About); the glint at the horn uses --unicorn-glint.
+// With Reduce Motion on, nothing animates.
 
 const SETTINGS = {
   burst: { size: 0.55, travel: 270, seconds: 1.4, spinDeg: 270, staggerSeconds: 0.05, fade: 0.5 },
   star: { seconds: 1.2, turns: 1 },
 };
 
-const ORANGE = "#FE7814";
-const CREAM = "#FFF1E2";
+const INK = "currentColor";
 const SVG_NS = "http://www.w3.org/2000/svg";
 
 // The footer drawing (assets/footer-unicorn.svg) at its large size (assets/unicorn.svg), split into body + eye and star.
@@ -37,10 +38,11 @@ const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
 if (mark && img) {
   const el = (tag, attrs) => { const n = document.createElementNS(SVG_NS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); return n; };
   const svg = el("svg", { viewBox: "0 0 695.003 500.101", "aria-hidden": "true", focusable: "false" });
-  const star = el("path", { d: STAR_D, fill: ORANGE });
-  const glint = el("path", { d: GLINT, fill: CREAM, opacity: 0 });
-  const diamonds = DIRS.map(() => el("path", { d: DIAMOND, fill: ORANGE, opacity: 0 }));
-  svg.append(el("path", { d: BODY, fill: ORANGE }), star, glint, ...diamonds);
+  const star = el("path", { d: STAR_D, fill: INK });
+  const glint = el("path", { d: GLINT, opacity: 0 });
+  glint.style.fill = "var(--unicorn-glint, #FFF1E2)";
+  const diamonds = DIRS.map(() => el("path", { d: DIAMOND, fill: INK, opacity: 0 }));
+  svg.append(el("path", { d: BODY, fill: INK }), star, glint, ...diamonds);
   img.replaceWith(svg);
 
   const horn = document.createElement("button");
@@ -50,8 +52,9 @@ if (mark && img) {
   mark.append(horn);
 
   const B = SETTINGS.burst, S = SETTINGS.star;
-  const total = Math.max(S.seconds, LAUNCH + B.staggerSeconds * 2 + B.seconds);
-  let start = null, raf = 0;
+  const burstLen = LAUNCH + B.staggerSeconds * 2 + B.seconds;
+  // the star and the burst keep their own clocks, so the star can turn on its own (hover)
+  let starAt = null, burstAt = null, wantStar = false, wantBurst = false, raf = 0;
 
   function rest() {
     star.removeAttribute("transform");
@@ -61,13 +64,18 @@ if (mark && img) {
 
   function frame(ts) {
     const now = ts / 1000;
-    if (start == null) start = now;
-    const e = now - start;
-    if (e > total) { raf = 0; start = null; rest(); return; }
+    if (wantStar) { starAt = now; wantStar = false; }
+    if (wantBurst) { burstAt = now; wantBurst = false; }
+    if (starAt != null && now - starAt > S.seconds) { starAt = null; star.removeAttribute("transform"); }
+    if (burstAt != null && now - burstAt > burstLen) burstAt = null;
+    if (starAt == null && burstAt == null) { raf = 0; rest(); return; }
 
     // the star: one turn on its centre, easing in and out
-    const r = 360 * S.turns * easeInOut(e / S.seconds);
-    star.setAttribute("transform", `rotate(${f2(r)} ${STAR[0]} ${STAR[1]})`);
+    if (starAt != null) {
+      const r = 360 * S.turns * easeInOut((now - starAt) / S.seconds);
+      star.setAttribute("transform", `rotate(${f2(r)} ${STAR[0]} ${STAR[1]})`);
+    }
+    const e = burstAt == null ? -1 : now - burstAt;
 
     // the three diamonds pop out of the horn, drift apart and fade
     DIRS.forEach((dd, i) => {
@@ -96,13 +104,19 @@ if (mark && img) {
     raf = requestAnimationFrame(frame);
   }
 
+  const run = () => { if (!raf) raf = requestAnimationFrame(frame); };
+  // let a turn finish before the next one, so the star never jumps mid-turn
+  function spinStar() {
+    if (reduceMotion.matches || starAt != null || wantStar) return;
+    wantStar = true; run();
+  }
   function sparkle() {
-    if (reduceMotion.matches) return;
-    if (raf) return;   // let a sparkle finish before the next one, so the star never jumps mid-turn
-    raf = requestAnimationFrame(frame);
+    if (reduceMotion.matches || burstAt != null || wantBurst) return;
+    wantBurst = true; spinStar(); run();
   }
 
   horn.addEventListener("click", sparkle);
+  mark.addEventListener("mouseenter", spinStar);
 
   // reaching the very bottom of the page sets it off; scrolling back up a little re-arms it
   let armed = true;

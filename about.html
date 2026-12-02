@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="/tab-icon/unicorn-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Brawler&family=Instrument+Sans:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anonymous+Pro&family=Instrument+Sans:wght@400;500&display=swap">
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="about.css">
 <script>
@@ -34,26 +34,35 @@
 </script>
 </head>
 <body>
-<!-- About, from Figma "mirandaissocool.com (2.0)" → About — Dark Mode (504:593); media tabs from "media" (360:304) -->
+<!-- About, from Figma "mirandaissocool.com (2.0)" → about (684:3046); media tabs from "media" (360:304) -->
 <div class="page about">
 
-  <header class="top top--logo">
-    <a class="logo" href="/" aria-label="Home"><span class="logo-mark"></span></a>
-    <nav class="nav" aria-label="Main">
-      <a href="/#work" data-label="Work"><span>Work</span></a>
-      <a href="/about" aria-current="page" data-label="About"><span>About</span></a>
+  <!-- Figma "nav" 713:462: the name on the left, about (underlined, drawn on) and resume on the right -->
+  <header class="about-nav">
+    <a class="about-name" href="/">miranda su</a>
+    <nav class="about-links" aria-label="Main">
+      <a href="/about" aria-current="page"><span>about</span><svg class="ul" aria-hidden="true" width="38.8036" height="1.66787" viewBox="0 0 38.8036 1.66787" preserveAspectRatio="none" style="left:-0.5px;top:17.34px"><path pathLength="1" d="M38.3036 0.663091L38.2036 0.663388C37.2787 0.780194 36.5679 0.821508 36.0713 0.787329C35.5746 0.75315 35.0779 0.700064 34.5811 0.62807C34.0843 0.556076 33.5876 0.514621 33.0909 0.503707C32.5943 0.492792 32.0974 0.505981 31.6004 0.543274C31.1034 0.580567 30.6067 0.639638 30.1103 0.720487C29.6138 0.801336 29.1171 0.843305 28.6202 0.846394C28.1232 0.849483 27.6264 0.848126 27.1299 0.842322C26.6333 0.836519 26.1366 0.821979 25.6397 0.798703C25.1428 0.775426 24.6458 0.740465 24.1488 0.693819C23.6518 0.647174 23.1551 0.670312 22.6589 0.763233C22.1627 0.856154 21.6661 0.883302 21.169 0.844677C20.6719 0.806053 20.1749 0.788569 19.6781 0.792227C19.1812 0.795885 18.6845 0.799906 18.1881 0.804289C17.6916 0.808673 17.1947 0.799467 16.6974 0.776672C16.2 0.753877 15.7031 0.738818 15.2066 0.731497C14.7101 0.724175 14.2137 0.756937 13.7176 0.829785C13.2215 0.902633 12.7256 0.95231 12.23 0.978818C11.7344 1.00533 11.2376 0.987241 10.7396 0.924565C10.2415 0.861889 9.74335 0.816719 9.24499 0.789054C8.74664 0.761389 8.25207 0.812736 7.7613 0.943093C7.27053 1.07345 6.7752 1.09926 6.2753 1.02051C5.77539 0.941769 5.27741 0.895512 4.78134 0.881743C4.28527 0.867973 3.78895 0.918239 3.29236 1.03254C2.79578 1.14684 2.29903 1.18874 1.80211 1.15822C1.30519 1.12771 0.963944 1.0963 0.778366 1.06399L0.599996 1.01643L0.5 1.01552" stroke-linecap="round" stroke-linejoin="round" stroke="#F4F1EB"/></svg></a>
+      <a href="https://drive.google.com/file/d/1hLEvs0vdJF-g_T7MOOiomjKGoygqTLkB/view?usp=sharing" target="_blank" rel="noopener noreferrer">resume</a>
     </nav>
   </header>
+
+  <div class="about-body">
+  <!-- Figma "nav" 684:3072: the section list rides down the page beside the content (sticky);
+       the section you're reading is green (about.js) -->
+  <nav class="toc" aria-label="On this page">
+    <a href="#intro" aria-current="true">Introduction</a>
+    <a href="#memories">Core Memories</a>
+    <a href="#awards">Awards</a>
+    <a href="#experience">Experience</a>
+    <a href="#media">Media Gems</a>
+  </nav>
 
   <main class="about-main">
 
     <!-- intro text, centred (Figma "About — Dark Mode" 504:593) -->
-    <section class="intro">
+    <section class="intro" id="intro">
       <div class="intro-text">
-        <h1 class="hl-title">
-          <span class="hl" style="left:81px;top:14px;width:90px;height:9px"><span class="fill" style="inset:-122.01% -6.44% -105.3% -9.13%"><img src="assets/about/hl-miranda-dark.svg" alt=""></span></span>
-          <span class="hl-text">hi i’m miranda!</span>
-        </h1>
+        <h1 class="hl-title"><span class="hl-text">hi i’m miranda!</span><svg class="ul" aria-hidden="true" width="153.03" height="2.71221" viewBox="0 0 153.03 2.71221" preserveAspectRatio="none" style="left:39.49px;top:24.16px;transform:rotate(-1.13deg)"><path pathLength="1" d="M1 1.36214H1.1C3.02 1.51821 4.47667 1.5498 5.47 1.45689C6.46333 1.36398 7.45667 1.3825 8.45 1.51245C9.44333 1.64239 10.4367 1.69464 11.43 1.66919C12.4233 1.64375 13.4167 1.61478 14.41 1.5823C15.4033 1.54982 16.3967 1.47776 17.39 1.36613C18.3833 1.25449 19.3767 1.27216 20.37 1.41914C21.3633 1.56612 22.3567 1.65811 23.35 1.69511C24.3433 1.73211 25.3367 1.70908 26.33 1.62604C27.3233 1.54299 28.3167 1.44719 29.31 1.33863C30.3033 1.23007 31.2967 1.19421 32.29 1.23105C33.2833 1.26788 34.2767 1.35118 35.27 1.48094C36.2633 1.6107 37.2567 1.64998 38.25 1.59878C39.2433 1.54757 40.2367 1.5312 41.23 1.54968C42.2233 1.56815 43.2167 1.57952 44.21 1.58379C45.2033 1.58806 46.1967 1.5288 47.19 1.40601C48.1833 1.28323 49.1767 1.20457 50.17 1.17005C51.1633 1.13553 52.1567 1.14422 53.15 1.19613C54.1433 1.24804 55.1367 1.22363 56.13 1.1229C57.1233 1.02217 58.1167 1.08254 59.11 1.30402C60.1033 1.52549 61.0967 1.59565 62.09 1.5145C63.0833 1.43335 64.0767 1.33037 65.07 1.20557C66.0633 1.08076 67.0567 1.0399 68.05 1.08298C69.0433 1.12605 70.0367 1.1182 71.03 1.05942C72.0233 1.00064 73.0167 0.98547 74.01 1.01391C75.0033 1.04235 75.9967 1.12499 76.99 1.26183C77.9833 1.39867 78.9767 1.42629 79.97 1.34468C80.9633 1.26307 81.9567 1.18635 82.95 1.11451C83.9433 1.04268 84.9367 1.10665 85.93 1.30644C86.9233 1.50622 87.9167 1.60891 88.91 1.61451C89.9033 1.6201 90.8967 1.54152 91.89 1.37876C92.8833 1.21599 93.8767 1.15788 94.87 1.20441C95.8633 1.25094 96.8567 1.27776 97.85 1.28486C98.8433 1.29197 99.8367 1.31786 100.83 1.36255C101.823 1.40723 102.817 1.4596 103.81 1.51966C104.803 1.57972 105.797 1.61656 106.79 1.63018C107.783 1.64379 108.777 1.57579 109.77 1.42617C110.763 1.27655 111.757 1.24196 112.75 1.32241C113.743 1.40285 114.737 1.40363 115.73 1.32473C116.723 1.24583 117.717 1.19051 118.71 1.15876C119.703 1.12701 120.697 1.14873 121.69 1.22391C122.683 1.29908 123.677 1.3354 124.67 1.33285C125.663 1.3303 126.657 1.30125 127.65 1.24571C128.643 1.19017 129.637 1.23901 130.63 1.39222C131.623 1.54543 132.617 1.56186 133.61 1.44151C134.603 1.32116 135.597 1.31375 136.59 1.41928C137.583 1.52481 138.577 1.57339 139.57 1.56501C140.563 1.55663 141.557 1.47894 142.55 1.33195C143.543 1.18495 144.537 1.10846 145.53 1.10248C146.523 1.09649 147.517 1.13672 148.51 1.22315C149.503 1.30959 150.338 1.39067 151.015 1.46638C151.692 1.5421 152.03 1.54365 152.03 1.47105L151.93 1.36214H152.03" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#F4F1EB"/></svg></h1>
         <div class="intro-body">
           <div class="prose">
             <p>My love for design started in Grade 8, when my teacher asked me to make a video for a school-wide assembly. Time flew by every time I went onto iMovie.</p>
@@ -67,11 +76,8 @@
       </div>
     </section>
 
-    <section class="memories">
-      <h2 class="hl-title">
-        <span class="hl" style="left:42px;top:9px;width:50px;height:11px"><span class="fill" style="inset:-60.8% -12.85% -72.04% -15.14%"><img src="assets/about/hl-core-dark.svg" alt=""></span></span>
-        <span class="hl-text">my core memories</span>
-      </h2>
+    <section class="memories" id="memories">
+      <h2 class="hl-title"><span class="hl-text">my core memories</span><svg class="ul" aria-hidden="true" width="170" height="2.71221" viewBox="0 0 153.03 2.71221" preserveAspectRatio="none" style="left:40px;top:22.7px"><path pathLength="1" d="M1 1.36214H1.1C3.02 1.51821 4.47667 1.5498 5.47 1.45689C6.46333 1.36398 7.45667 1.3825 8.45 1.51245C9.44333 1.64239 10.4367 1.69464 11.43 1.66919C12.4233 1.64375 13.4167 1.61478 14.41 1.5823C15.4033 1.54982 16.3967 1.47776 17.39 1.36613C18.3833 1.25449 19.3767 1.27216 20.37 1.41914C21.3633 1.56612 22.3567 1.65811 23.35 1.69511C24.3433 1.73211 25.3367 1.70908 26.33 1.62604C27.3233 1.54299 28.3167 1.44719 29.31 1.33863C30.3033 1.23007 31.2967 1.19421 32.29 1.23105C33.2833 1.26788 34.2767 1.35118 35.27 1.48094C36.2633 1.6107 37.2567 1.64998 38.25 1.59878C39.2433 1.54757 40.2367 1.5312 41.23 1.54968C42.2233 1.56815 43.2167 1.57952 44.21 1.58379C45.2033 1.58806 46.1967 1.5288 47.19 1.40601C48.1833 1.28323 49.1767 1.20457 50.17 1.17005C51.1633 1.13553 52.1567 1.14422 53.15 1.19613C54.1433 1.24804 55.1367 1.22363 56.13 1.1229C57.1233 1.02217 58.1167 1.08254 59.11 1.30402C60.1033 1.52549 61.0967 1.59565 62.09 1.5145C63.0833 1.43335 64.0767 1.33037 65.07 1.20557C66.0633 1.08076 67.0567 1.0399 68.05 1.08298C69.0433 1.12605 70.0367 1.1182 71.03 1.05942C72.0233 1.00064 73.0167 0.98547 74.01 1.01391C75.0033 1.04235 75.9967 1.12499 76.99 1.26183C77.9833 1.39867 78.9767 1.42629 79.97 1.34468C80.9633 1.26307 81.9567 1.18635 82.95 1.11451C83.9433 1.04268 84.9367 1.10665 85.93 1.30644C86.9233 1.50622 87.9167 1.60891 88.91 1.61451C89.9033 1.6201 90.8967 1.54152 91.89 1.37876C92.8833 1.21599 93.8767 1.15788 94.87 1.20441C95.8633 1.25094 96.8567 1.27776 97.85 1.28486C98.8433 1.29197 99.8367 1.31786 100.83 1.36255C101.823 1.40723 102.817 1.4596 103.81 1.51966C104.803 1.57972 105.797 1.61656 106.79 1.63018C107.783 1.64379 108.777 1.57579 109.77 1.42617C110.763 1.27655 111.757 1.24196 112.75 1.32241C113.743 1.40285 114.737 1.40363 115.73 1.32473C116.723 1.24583 117.717 1.19051 118.71 1.15876C119.703 1.12701 120.697 1.14873 121.69 1.22391C122.683 1.29908 123.677 1.3354 124.67 1.33285C125.663 1.3303 126.657 1.30125 127.65 1.24571C128.643 1.19017 129.637 1.23901 130.63 1.39222C131.623 1.54543 132.617 1.56186 133.61 1.44151C134.603 1.32116 135.597 1.31375 136.59 1.41928C137.583 1.52481 138.577 1.57339 139.57 1.56501C140.563 1.55663 141.557 1.47894 142.55 1.33195C143.543 1.18495 144.537 1.10846 145.53 1.10248C146.523 1.09649 147.517 1.13672 148.51 1.22315C149.503 1.30959 150.338 1.39067 151.015 1.46638C151.692 1.5421 152.03 1.54365 152.03 1.47105L151.93 1.36214H152.03" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#F4F1EB"/></svg></h2>
       <div class="memory-field">
         <figure class="memory memory--tc" tabindex="0" style="left:0px;top:0px">
           <div class="memory-orb">
@@ -205,11 +211,8 @@
       </div>
     </section>
 
-    <section class="awards">
-      <h2 class="hl-title">
-        <span class="hl" style="left:46px;top:14px;width:81px;height:9px"><span class="fill" style="inset:-122.01% -7.13% -105.35% -10.16%"><img src="assets/about/hl-awards-dark.svg" alt=""></span></span>
-        <span class="hl-text">my awards</span>
-      </h2>
+    <section class="awards" id="awards">
+      <h2 class="hl-title"><span class="hl-text">my awards</span><svg class="ul" aria-hidden="true" width="63.8358" height="11.4022" viewBox="0 0 63.8358 11.4022" preserveAspectRatio="none" style="left:46.82px;top:22.65px"><path pathLength="1" d="M62.8358 1.34667H62.7358C60.8202 1.23392 59.3649 1.16524 58.3702 1.14063C57.3754 1.11603 56.3823 1.17015 55.3908 1.30301C54.3993 1.43586 53.4069 1.51216 52.4138 1.53191C51.4206 1.55165 50.427 1.51162 49.4331 1.41182C48.4392 1.31201 47.4456 1.28463 46.4524 1.32966C45.4592 1.3747 44.4657 1.33261 43.4718 1.20339C42.4779 1.07417 41.4841 1.00645 40.4903 1.00025C39.4966 0.994038 38.503 1.10525 37.5095 1.33388C36.5159 1.56251 35.5224 1.65747 34.5288 1.61875C33.5352 1.58003 32.5416 1.51252 31.5479 1.41621C30.5542 1.31989 29.5606 1.31284 28.5669 1.39505C27.5733 1.47726 26.5796 1.4588 25.5859 1.33968C24.5922 1.22055 23.5986 1.25732 22.605 1.45C21.6114 1.64267 20.6177 1.68746 19.624 1.58438C18.6303 1.48129 17.6366 1.47168 16.6429 1.55554C15.6493 1.6394 14.6561 1.59541 13.6633 1.42357C12.6705 1.25172 11.6767 1.14464 10.6818 1.10231C9.68698 1.05999 8.69271 1.04742 7.69902 1.06462C6.70533 1.08183 5.71191 1.11586 4.71877 1.16673C3.72563 1.2176 2.74233 1.31622 1.76887 1.4626C0.795413 1.60898 0.748097 1.78416 1.62692 1.98814C2.50575 2.19212 3.43661 2.36543 4.4195 2.50807C5.40239 2.6507 6.3736 2.86144 7.33312 3.14027C8.29265 3.41911 9.27182 3.5877 10.2706 3.64606C11.2695 3.70442 12.2668 3.77361 13.2627 3.85363C14.2586 3.93366 15.2405 4.08914 16.2082 4.32008C17.176 4.55101 18.1354 4.82527 19.0866 5.14285C20.0377 5.46043 21.0046 5.69409 21.9874 5.84382C22.9701 5.99356 23.9526 6.14558 24.9347 6.29988C25.9168 6.45418 26.9094 6.55331 27.9126 6.59725C28.9158 6.6412 29.8866 6.85456 30.8252 7.23732C31.7638 7.62008 32.733 7.84171 33.7328 7.90222C34.7326 7.96273 35.713 8.1238 36.6739 8.38545C37.6348 8.64709 38.6088 8.84198 39.596 8.9701C40.5831 9.09823 41.5563 9.30157 42.5155 9.58013C43.4748 9.85868 44.4617 9.96492 45.4765 9.89885C46.4912 9.83277 46.8215 9.87841 46.4673 10.0358C46.1132 10.1931 45.6088 10.303 44.9543 10.3655C44.2998 10.4279 43.979 10.4108 43.9917 10.3141L43.9855 10.0722L44.0109 10.1689" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#F4F1EB"/></svg></h2>
       <!-- hover an award → a caret slides in before its name; click it (or the name) and a row of
            photo boxes folds open under the line (Figma "hover" 577:1895). toggle.js does the opening. -->
       <ul class="award-list">
@@ -229,11 +232,8 @@
       </ul>
     </section>
 
-    <section class="awards experience">
-      <h2 class="hl-title">
-        <span class="hl" style="left:46px;top:12px;width:125px;height:11px"><span class="fill" style="inset:-110.05% -0.49% -103.09% -8.33%"><img src="assets/about/hl-experience-dark.svg" alt=""></span></span>
-        <span class="hl-text">my experience</span>
-      </h2>
+    <section class="awards experience" id="experience">
+      <h2 class="hl-title"><span class="hl-text">my experience</span><svg class="ul" aria-hidden="true" width="126.446" height="2.66078" viewBox="0 0 126.446 2.66078" preserveAspectRatio="none" style="left:40.0px;top:22.7px"><path pathLength="1" d="M1 1.28696H1.1C3.02 1.32514 4.47667 1.36469 5.47 1.40562C6.46333 1.44655 7.45667 1.41706 8.45 1.31715C9.44333 1.21724 10.4367 1.17645 11.43 1.19478C12.4233 1.21311 13.4167 1.23369 14.41 1.2565C15.4033 1.27932 16.3967 1.33092 17.39 1.4113C18.3833 1.49168 19.3767 1.53555 20.37 1.54291C21.3633 1.55027 22.3567 1.53802 23.35 1.50615C24.3433 1.47429 25.3367 1.46582 26.33 1.48076C27.3233 1.4957 28.3167 1.51207 29.31 1.52987C30.3033 1.54768 31.2967 1.45013 32.29 1.23722C33.2833 1.02432 34.2767 1.01354 35.27 1.2049C36.2633 1.39626 37.2567 1.46193 38.25 1.40191C39.2433 1.34189 40.2367 1.32346 41.23 1.34663C42.2233 1.3698 43.2167 1.33638 44.21 1.24637C45.2033 1.15636 46.1967 1.19115 47.19 1.35072C48.1833 1.5103 49.1767 1.53874 50.17 1.43605C51.1633 1.33336 52.1567 1.2495 53.15 1.18448C54.1433 1.11945 55.1367 1.06403 56.13 1.01823C57.1233 0.972423 58.1167 1.01294 59.11 1.13979C60.1033 1.26664 61.0967 1.29123 62.09 1.21357C63.0833 1.13592 64.0767 1.16772 65.07 1.309C66.0633 1.45027 67.0567 1.54714 68.05 1.5996C69.0433 1.65207 70.0367 1.67079 71.03 1.65576C72.0233 1.64073 73.0167 1.57845 74.01 1.46892C75.0033 1.35939 75.9967 1.26634 76.99 1.18977C77.9833 1.1132 78.9767 1.1635 79.97 1.34067C80.9633 1.51784 81.9567 1.53129 82.95 1.38102C83.9433 1.23075 84.9367 1.19998 85.93 1.28871C86.9233 1.37744 87.9167 1.45168 88.91 1.51145C89.9033 1.57121 90.8967 1.56666 91.89 1.49779C92.8833 1.42891 93.8767 1.37055 94.87 1.32268C95.8633 1.27482 96.8567 1.28561 97.85 1.35504C98.8433 1.42448 99.8367 1.43462 100.83 1.38548C101.823 1.33633 102.817 1.32276 103.81 1.34478C104.803 1.36679 105.797 1.37608 106.79 1.37265C107.783 1.36922 108.777 1.40739 109.77 1.48716C110.763 1.56693 111.757 1.51626 112.75 1.33515C113.743 1.15405 114.737 1.12136 115.73 1.23708C116.723 1.35281 117.717 1.43264 118.71 1.47658C119.703 1.52051 120.697 1.46717 121.69 1.31654C122.683 1.16591 123.558 1.11685 124.313 1.16935C125.068 1.22186 125.446 1.25458 125.446 1.26753L125.346 1.28696H125.446" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#F4F1EB"/></svg></h2>
       <ul class="award-list">
         <li><span>Design Executive, Hack the 6ix</span><span>Present</span></li>
         <li><span>Design Coordinator, GBDA Society</span><span>Present</span></li>
@@ -242,11 +242,8 @@
       </ul>
     </section>
 
-    <section class="media">
-      <h2 class="hl-title">
-        <span class="hl" style="left:50px;top:7px;width:118px;height:22px"><span class="fill" style="inset:-37.14% -0.57% -35.1% -7.69%"><img src="assets/about/hl-media-dark.svg" alt=""></span></span>
-        <span class="hl-text">my media gems</span>
-      </h2>
+    <section class="media" id="media">
+      <h2 class="hl-title"><span class="hl-text">my media gems</span><svg class="ul" aria-hidden="true" width="104.695" height="3.70232" viewBox="0 0 104.695 3.70232" preserveAspectRatio="none" style="left:60.0px;top:22.73px"><path pathLength="1" d="M103.695 1.2614L103.595 1.26162C101.68 1.18643 100.226 1.20082 99.2319 1.30478C98.2382 1.40875 97.2458 1.44832 96.2547 1.42349C95.2636 1.39866 94.2714 1.39775 93.2783 1.42076C92.2851 1.44377 91.2913 1.44574 90.2968 1.42666C89.3022 1.40758 88.3075 1.35589 87.3126 1.2716C86.3177 1.1873 85.3235 1.11159 84.3302 1.04446C83.3368 0.977325 82.344 0.986222 81.3516 1.07115C80.3592 1.15607 79.3668 1.28567 78.3743 1.45995C77.3818 1.63423 76.3885 1.70053 75.3945 1.65885C74.4004 1.61718 73.4061 1.491 72.4114 1.28032C71.4167 1.06964 70.4233 1.06282 69.4311 1.25985C68.439 1.45689 67.4457 1.50153 66.4512 1.39379C65.4567 1.28605 64.4633 1.30807 63.4708 1.45985C62.4784 1.61162 61.4848 1.58513 60.49 1.38037C59.4953 1.1756 58.5017 1.16003 57.5092 1.33367C56.5168 1.5073 55.5233 1.52927 54.5288 1.39956C53.5343 1.26986 52.5412 1.30441 51.5494 1.5032C50.5577 1.702 49.5638 1.68398 48.5679 1.44916C47.5719 1.21433 46.5781 1.17176 45.5865 1.32142C44.5949 1.47109 43.6025 1.58555 42.6095 1.66481C41.6165 1.74407 40.6229 1.77804 39.6287 1.7667C38.6346 1.75537 37.64 1.69289 36.645 1.57926C35.6501 1.46564 34.6564 1.43259 33.6641 1.48013C32.6718 1.52767 31.6781 1.51478 30.6832 1.44146C29.6882 1.36814 28.6961 1.44531 27.7066 1.67297C26.7172 1.90062 25.7255 1.99701 24.7315 1.96211C23.7376 1.92722 22.7455 1.96267 21.7554 2.06847C20.7653 2.17427 19.7744 2.25302 18.7827 2.30472C17.791 2.35642 16.7949 2.28534 15.7943 2.09149C14.7938 1.89763 13.7991 1.86678 12.8102 1.99893C11.8212 2.13109 10.8329 2.2703 9.84532 2.41656C8.8577 2.56283 7.86568 2.6128 6.86928 2.56648C5.87287 2.52017 4.8793 2.53264 3.88854 2.60389C2.89779 2.67514 2.16868 2.70771 1.70122 2.70161L1.09991 2.6877L1.00002 2.69244" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#F4F1EB"/></svg></h2>
 
       <div class="media-tabs" role="tablist" aria-label="Media">
         <span class="media-pill" aria-hidden="true"></span>
@@ -291,15 +288,17 @@
     </section>
 
   </main>
+  </div>
 
-  <footer class="footer">
+  <!-- Figma "FOOTER" 713:581: rule; "Thanks for visiting!" (written on, about.js) over the socials,
+       the links in the middle, the muted unicorn on the right (footer-unicorn.js: sparkle + spinning
+       star); then the big faint name running off the bottom of the page over soft colour -->
+  <footer class="footer about-footer">
+    <div class="footer-glow" aria-hidden="true"><span class="g1"></span><span class="g2"></span><span class="g3"></span><span class="g4"></span></div>
     <div class="footer-line" aria-hidden="true"></div>
     <div class="footer-row">
       <div class="find">
-        <p class="find-me">Thanks for visiting!</p>
-        <!-- click to copy (footer.js): hover shows "Copy email", a click shows "Copied!" -->
-        <button class="footer-email" type="button" data-email="m42su@uwaterloo.ca" aria-label="Copy email m42su@uwaterloo.ca"><span class="email-text">m42su@uwaterloo.ca</span><span class="email-hover" aria-hidden="true">Copy email</span><span class="email-copied" aria-hidden="true">Copied!</span></button>
-        <span class="visually-hidden" id="footer-email-status" role="status" aria-live="polite"></span>
+        <p class="thanks"><img src="assets/about/thanks-for-visiting.svg" width="157" height="17" alt="Thanks for visiting!"></p>
         <div class="socials">
           <a href="https://www.linkedin.com/in/miranda-suu/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn (opens in a new tab)"><span class="linkedin"></span></a>
           <a href="https://x.com/mirandaiscoolz" target="_blank" rel="noopener noreferrer" aria-label="X (opens in a new tab)"><span class="x"></span></a>
@@ -310,6 +309,9 @@
         <a href="/">Home</a><a href="/about">About</a><a href="https://drive.google.com/file/d/1hLEvs0vdJF-g_T7MOOiomjKGoygqTLkB/view?usp=sharing" target="_blank" rel="noopener noreferrer">Resume</a>
       </nav>
       <div class="footer-mark"><img src="assets/footer-unicorn.svg" alt=""></div>
+    </div>
+    <div class="footer-name" aria-hidden="true">
+      <span class="n n1">miranda</span><span class="n n2">su</span>
     </div>
   </footer>
 

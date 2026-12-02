@@ -470,7 +470,7 @@ html.glimmer-cursor, html.glimmer-cursor * { cursor: url("assets/header/glimmer-
 .footer-links a { transition: color 0.2s ease, filter 0.3s ease; }
 .footer-links a:hover, .footer-links a:focus-visible { color: var(--ink); }
 .footer-links:has(a:hover, a:focus-visible) a:not(:hover, :focus-visible) { filter: blur(2.5px); }
-.footer-mark { position: relative; display: flex; align-items: center; }
+.footer-mark { position: relative; display: flex; align-items: center; color: var(--orange); } /* footer-unicorn.js draws in currentColor */
 .footer-mark img, .footer-mark svg { width: 102.85px; height: 74px; }
 /* footer-unicorn.js swaps the image for a live drawing; the diamonds burst out past its box */
 .footer-mark svg { display: block; overflow: visible; }

@@ -9,13 +9,13 @@
 <feOffset/>
 <feGaussianBlur stdDeviation="20.3"/>
 <feComposite in2="hardAlpha" operator="out"/>
-<feColorMatrix type="matrix" values="0 0 0 0 1 0 0 0 0 0.8 0 0 0 0 0.910569 0 0 0 0.5 0"/>
+<feColorMatrix type="matrix" values="0 0 0 0 1 0 0 0 0 0.54902 0 0 0 0 0.784314 0 0 0 0.5 0"/>
 <feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_0_45"/>
 <feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_0_45" result="shape"/>
 </filter>
 <radialGradient id="paint0_radial_0_45" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(168.6 168.6) rotate(90) scale(128)">
-<stop offset="0.5" stop-color="#FFCCE8" stop-opacity="0.3"/>
-<stop offset="1" stop-color="#FC81C5" stop-opacity="0.8"/>
+<stop offset="0.5" stop-color="#FF9ACF" stop-opacity="0.3"/>
+<stop offset="1" stop-color="#FF2E9E" stop-opacity="0.8"/>
 </radialGradient>
 </defs>
 </svg>

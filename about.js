@@ -1,22 +1,68 @@
 // About → "my media gems": clicking Albums / Books / Movies / Dramas shows that shelf.
 // Arrow keys, Home and End move between tabs (WAI-ARIA tabs pattern).
 
+import { playIfReady } from "./sfx.js";
+
 const tabs = [...document.querySelectorAll(".media-tab")];
 const panels = tabs.map((t) => document.getElementById(t.getAttribute("aria-controls")));
 
-// Section highlights: each one draws itself on, left to right, once its heading is mostly on screen.
+// Hand-drawn underlines: each one draws itself on along its stroke once its heading is mostly on
+// screen (the nav's "about" draws as the page opens). "Thanks for visiting!" in the footer writes
+// itself on the same way when the footer comes up. With Reduce Motion on they simply show.
 if ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-  const titles = document.querySelectorAll(".hl-title");
-  document.documentElement.classList.add("hl-armed");
+  document.documentElement.classList.add("ul-armed");
   const io = new IntersectionObserver((entries) => {
     for (const e of entries) {
       // draw once it is 60% on screen; one already above the window (jumped past) just shows
       if (e.intersectionRatio < 0.6 && e.boundingClientRect.bottom > 0) continue;
-      e.target.classList.add("is-drawn");
+      e.target.classList.add(e.target.matches(".thanks") ? "is-written" : "is-drawn");
       io.unobserve(e.target);
     }
   }, { threshold: [0, 0.6], rootMargin: "0px 0px -8% 0px" });
-  titles.forEach((t) => io.observe(t));
+  document.querySelectorAll(".hl-title, .thanks").forEach((t) => io.observe(t));
+  const navLink = document.querySelector(".about-links a[aria-current]");
+  requestAnimationFrame(() => requestAnimationFrame(() => navLink?.classList.add("is-drawn")));
+}
+
+// The side nav (Figma 684:3072) stays beside the content as you scroll (position: sticky) and
+// marks the section you're reading in green: the last one whose top has passed 40% of the way down
+// the window, or the last section once you reach the bottom of the page. Scrolling into a new
+// section plays the tap (tap_05.wav, sfx.js), unless the site is muted.
+{
+  const links = [...document.querySelectorAll(".toc a")];
+  const sections = links.map((a) => document.getElementById(a.hash.slice(1)));
+  let current = -1, queued = false;
+  let gliding = 0; // while a side-nav click glides the page, the sections it passes stay quiet
+  const update = () => {
+    queued = false;
+    const line = innerHeight * 0.4;
+    let i = 0;
+    sections.forEach((s, j) => { if (s && s.getBoundingClientRect().top <= line) i = j; });
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) {
+      // at the very bottom, the last section counts once its heading is on screen
+      const last = sections.length - 1;
+      if (sections[last].getBoundingClientRect().top < innerHeight) i = last;
+    }
+    if (i === current) return;
+    if (current !== -1 && !gliding) playIfReady("hover"); // not on page load
+    current = i;
+    links.forEach((a, j) => (j === i ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current")));
+  };
+  const queue = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
+  addEventListener("scroll", queue, { passive: true });
+  addEventListener("resize", queue);
+  update();
+  // clicking a section glides to it (jumps with Reduce Motion) and marks it straight away
+  links.forEach((a, j) => a.addEventListener("click", (e) => {
+    const s = sections[j];
+    if (!s) return;
+    e.preventDefault();
+    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    clearTimeout(gliding);
+    gliding = setTimeout(() => { gliding = 0; }, 1200); // a smooth scroll settles well within this
+    s.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
+    history.replaceState(null, "", a.hash);
+  }));
 }
 
 const stagger = (panel) => [...panel.children].forEach((el, i) => el.style.setProperty("--i", i));
