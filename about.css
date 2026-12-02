@@ -500,22 +500,25 @@ a.cover { cursor: pointer; }
   .cover:hover img, .cover:focus-visible img { transform: none; }
 }
 
-/* ---- a core memory, opened (Figma "core memories open" 724:117): the photo in its own shape, at
-   most 640px either way (and never past the window), 3.2px corners, the caption 15px below in white,
-   all centred over the page dimmed to 70%. It fades and settles in; about.js fades it out. ---- */
+/* ---- a core memory, opened (Figma "core memories open" 724:117): the photo in its own shape, about
+   half the window (below), 3.2px corners, the caption 15px below in white,
+   all centred over the page dimmed to 80%. It fades and settles in; about.js fades it out. ---- */
 .memory-view {
   position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none;
   margin: 0; padding: 20px; box-sizing: border-box; border: 0; background: none; outline: none;
   display: none; align-items: center; justify-content: center; cursor: zoom-out;
 }
 .memory-view[open] { display: flex; animation: mv-in 0.3s ease both; }
-.memory-view::backdrop { background: rgb(20 20 25 / 0.7); animation: mv-in 0.3s ease both; }
+.memory-view::backdrop { background: rgb(20 20 25 / 0.8); animation: mv-in 0.3s ease both; }
 .memory-view.is-closing, .memory-view.is-closing::backdrop { animation: mv-out 0.2s ease both; }
 /* the photo and caption rise up from lower down as they fade in: quick and soft */
 .mv-figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 15px; animation: mv-rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
+/* Size: about half the window. The photos are prepared at two heights (landscapes 1090px,
+   portraits 1283px), and keep that relationship on screen: a portrait is 54% of the window's
+   height, a landscape 46% (--hf, set in about.js). Never wider than the window less 20px a side. */
 .mv-photo {
-  display: block; width: auto; height: auto; border-radius: 3.202px;
-  max-width: min(640.483px, 100vw - 40px); max-height: min(640.483px, 100vh - 120px);
+  display: block; height: auto; border-radius: 3.202px;
+  width: min(calc(var(--hf, 1) * 54vh * var(--ar, 1)), calc(100vw - 40px));
 }
 .mv-cap { font: 400 14px/normal var(--font-body); color: #fff; text-align: center; }
 .mv-close { position: absolute; width: 1px; height: 1px; padding: 0; border: 0; opacity: 0; overflow: hidden; }

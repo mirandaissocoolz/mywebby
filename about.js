@@ -265,7 +265,7 @@ async function loadMe() {
 loadMe().catch((e) => console.warn("me photos", e));
 
 // Core memories, opened: the photo whole, in its own proportions, with its caption below, over the
-// page dimmed to 70% (Figma 724:117). Click anywhere or press Esc to close.
+// page dimmed to 80% (Figma 724:117). Click anywhere or press Esc to close.
 const viewer = document.querySelector(".memory-view");
 // The photo is loaded and decoded before the viewer opens, so it never shows the last photo first.
 let opening = 0;
@@ -280,6 +280,9 @@ async function openMemory(memory) {
   if (ticket !== opening || viewer.open) return;
   const photo = viewer.querySelector(".mv-photo");
   photo.src = next.src;
+  // sized by the file's own height (landscapes are 1090px, portraits 1283px; see .mv-photo)
+  photo.style.setProperty("--hf", next.naturalHeight / 1283);
+  photo.style.setProperty("--ar", next.naturalWidth / next.naturalHeight);
   photo.alt = img.getAttribute("alt") || cap;
   viewer.querySelector(".mv-cap").textContent = cap;
   viewer.classList.remove("is-closing");
