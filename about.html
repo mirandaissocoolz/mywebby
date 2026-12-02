@@ -31,6 +31,11 @@
     fit();
     addEventListener("resize", fit);
   })();
+  // The hand-drawn underlines start hidden before the page first paints (about.js draws them on).
+  // Setting this here rather than in about.js keeps the nav's line from showing fully drawn for a
+  // moment when you arrive from Resume (the cross-fade snapshots the page before modules run).
+  if ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches)
+    document.documentElement.classList.add("ul-armed");
 </script>
 </head>
 <body>
@@ -39,10 +44,11 @@
 
   <!-- Figma "nav" 713:462: the name on the left, about (underlined, drawn on) and resume on the right -->
   <header class="about-nav">
-    <a class="about-name" href="/">miranda su</a>
+    <!-- Figma 722:775: "loves …" beside the name, rewritten every 10 seconds (loves.js) -->
+    <div class="nav-name"><a class="about-name" href="/">miranda su</a><span class="loves" role="img" aria-label="loves"></span></div>
     <nav class="about-links" aria-label="Main">
       <a href="/about" aria-current="page"><span>about</span><svg class="ul" aria-hidden="true" width="38.8036" height="1.66787" viewBox="0 0 38.8036 1.66787" preserveAspectRatio="none" style="left:-0.5px;top:17.34px"><path pathLength="1" d="M38.3036 0.663091L38.2036 0.663388C37.2787 0.780194 36.5679 0.821508 36.0713 0.787329C35.5746 0.75315 35.0779 0.700064 34.5811 0.62807C34.0843 0.556076 33.5876 0.514621 33.0909 0.503707C32.5943 0.492792 32.0974 0.505981 31.6004 0.543274C31.1034 0.580567 30.6067 0.639638 30.1103 0.720487C29.6138 0.801336 29.1171 0.843305 28.6202 0.846394C28.1232 0.849483 27.6264 0.848126 27.1299 0.842322C26.6333 0.836519 26.1366 0.821979 25.6397 0.798703C25.1428 0.775426 24.6458 0.740465 24.1488 0.693819C23.6518 0.647174 23.1551 0.670312 22.6589 0.763233C22.1627 0.856154 21.6661 0.883302 21.169 0.844677C20.6719 0.806053 20.1749 0.788569 19.6781 0.792227C19.1812 0.795885 18.6845 0.799906 18.1881 0.804289C17.6916 0.808673 17.1947 0.799467 16.6974 0.776672C16.2 0.753877 15.7031 0.738818 15.2066 0.731497C14.7101 0.724175 14.2137 0.756937 13.7176 0.829785C13.2215 0.902633 12.7256 0.95231 12.23 0.978818C11.7344 1.00533 11.2376 0.987241 10.7396 0.924565C10.2415 0.861889 9.74335 0.816719 9.24499 0.789054C8.74664 0.761389 8.25207 0.812736 7.7613 0.943093C7.27053 1.07345 6.7752 1.09926 6.2753 1.02051C5.77539 0.941769 5.27741 0.895512 4.78134 0.881743C4.28527 0.867973 3.78895 0.918239 3.29236 1.03254C2.79578 1.14684 2.29903 1.18874 1.80211 1.15822C1.30519 1.12771 0.963944 1.0963 0.778366 1.06399L0.599996 1.01643L0.5 1.01552" stroke-linecap="round" stroke-linejoin="round" stroke="#F4F1EB"/></svg></a>
-      <a href="https://drive.google.com/file/d/1hLEvs0vdJF-g_T7MOOiomjKGoygqTLkB/view?usp=sharing" target="_blank" rel="noopener noreferrer">resume</a>
+      <a href="/resume">resume</a>
     </nav>
   </header>
 
@@ -92,7 +98,7 @@
         <figure class="memory memory--tc" tabindex="0" style="left:0px;top:0px">
           <div class="memory-orb">
             <div class="memory-clip">
-              <img data-me="tc-digital-media" class="memory-photo" src="assets/about/memories/grid/tc.jpg" alt="Friends making heart hands at TC Media" style="left:-59.59px;top:-1.049px;width:377.344px;height:283.008px">
+              <img data-me="tc-digital-media" data-full="assets/about/memories/full/tc-digital-media.webp" class="memory-photo" src="assets/about/memories/grid/tc.jpg" alt="Friends making heart hands at TC Media" style="left:-59.59px;top:-1.049px;width:377.344px;height:283.008px">
               <span class="v" style="left:96.5px;top:172px;width:151px;height:98px"><span class="fill" style="inset:-30.61% -19.87%"><img src="assets/about/memories/grid/tc-v1.svg" alt=""></span></span>
               <span class="v" style="left:15.002px;top:10px;width:129.5px;height:85px"><span class="fill" style="inset:-58.82% -38.61%"><img src="assets/about/memories/grid/tc-v2.svg" alt=""></span></span>
               <img class="memory-ring" src="assets/about/memories/grid/ring-tc.svg" alt="">
@@ -104,7 +110,7 @@
         <figure class="memory memory--cottage" tabindex="0" style="left:321px;top:0px">
           <div class="memory-orb">
             <div class="memory-clip">
-              <img data-me="annual-cottage-trip" class="memory-photo" src="assets/about/memories/grid/cottage.jpg" alt="The annual cottage trip" style="left:-80.914px;top:0.006px;width:404.54px;height:268.008px">
+              <img data-me="annual-cottage-trip" data-full="assets/about/memories/full/annual-cottage-trip.webp" class="memory-photo" src="assets/about/memories/grid/cottage.jpg" alt="The annual cottage trip" style="left:-80.914px;top:0.006px;width:404.54px;height:268.008px">
               <span class="v" style="left:6px;top:12px;width:81.5px;height:79.5px"><span class="fill" style="inset:-37.74% -36.81%"><img src="assets/about/memories/grid/cottage-v1.svg" alt=""></span></span>
               <span class="v v--rot" style="left:111px;top:149px;width:158.711px;height:155.145px"><span style="width:131px;height:126px"><span class="fill" style="inset:-23.81% -22.9%"><img src="assets/about/memories/grid/cottage-v2.svg" alt=""></span></span></span>
               <img class="memory-ring" src="assets/about/memories/grid/ring-cottage.svg" alt="">
@@ -116,7 +122,7 @@
         <figure class="memory memory--deca" tabindex="0" style="left:623px;top:0px">
           <div class="memory-orb">
             <div class="memory-clip">
-              <img data-me="deca" class="memory-photo" src="assets/about/memories/grid/deca.jpg" alt="Competing in DECA" style="left:-72.156px;top:-26.742px;width:459.374px;height:307.924px">
+              <img data-me="deca" data-full="assets/about/memories/full/deca.webp" class="memory-photo" src="assets/about/memories/grid/deca.jpg" alt="Competing in DECA" style="left:-72.156px;top:-26.742px;width:459.374px;height:307.924px">
               <span class="v" style="left:43.156px;top:6.949px;width:59.611px;height:58.149px"><span class="fill" style="inset:-37.74% -36.81%"><img src="assets/about/memories/grid/deca-v1.svg" alt=""></span></span>
               <span class="v v--rot" style="left:173.46px;top:129.04px;width:116.086px;height:113.477px"><span style="width:95.817px;height:92.16px"><span class="fill" style="inset:-23.81% -22.9%"><img src="assets/about/memories/grid/deca-v2.svg" alt=""></span></span></span>
               <img class="memory-ring" src="assets/about/memories/grid/ring-deca.svg" alt="">
@@ -128,7 +134,7 @@
         <figure class="memory memory--china" tabindex="0" style="left:925px;top:0px">
           <div class="memory-orb">
             <div class="memory-clip">
-              <img data-me="revisiting-china" class="memory-photo" src="assets/about/memories/grid/china.jpg" alt="Revisiting China" style="left:-7.961px;top:-57.375px;width:278.008px;height:370.677px">
+              <img data-me="revisiting-china" data-full="assets/about/memories/full/revisiting-china.webp" class="memory-photo" src="assets/about/memories/grid/china.jpg" alt="Revisiting China" style="left:-7.961px;top:-57.375px;width:278.008px;height:370.677px">
               <span class="v" style="left:15px;top:10px;width:129.5px;height:85px"><span class="fill" style="inset:-55.51% -36.43%"><img src="assets/about/memories/grid/china-v1.svg" alt=""></span></span>
               <img class="memory-ring" src="assets/about/memories/grid/ring-china.svg" alt="">
               <span class="memory-shade" aria-hidden="true"></span><span class="memory-light" aria-hidden="true"></span>
@@ -139,7 +145,7 @@
         <figure class="memory memory--dorm" tabindex="0" style="left:0px;top:375px">
           <div class="memory-orb">
             <div class="memory-clip">
-              <img data-me="my-first-year-dorm" class="memory-photo" src="assets/about/memories/grid/dorm.jpg" alt="The view from my first-year dorm" style="left:-15.742px;top:-59.943px;width:288.922px;height:385.23px">
+              <img data-me="my-first-year-dorm" data-full="assets/about/memories/full/my-first-year-dorm.webp" class="memory-photo" src="assets/about/memories/grid/dorm.jpg" alt="The view from my first-year dorm" style="left:-15.742px;top:-59.943px;width:288.922px;height:385.23px">
               <span class="v" style="left:43.154px;top:6.948px;width:59.611px;height:58.149px"><span class="fill" style="inset:-85.99% -83.88%"><img src="assets/about/memories/grid/dorm-v1.svg" alt=""></span></span>
               <span class="v v--rot" style="left:126.74px;top:116.66px;width:175.352px;height:153.68px"><span style="width:149.908px;height:119.519px"><span class="fill" style="inset:-41.83% -33.35%"><img src="assets/about/memories/grid/dorm-v2.svg" alt=""></span></span></span>
               <img class="memory-ring" src="assets/about/memories/grid/ring-dorm.svg" alt="">
@@ -151,7 +157,7 @@
         <figure class="memory memory--cottage" tabindex="0" style="left:321px;top:375px">
           <div class="memory-orb">
             <div class="memory-clip">
-              <img data-me="hanging-out-with-my-sisters" class="memory-photo" src="assets/about/memories/grid/img2406.jpg" alt="Two friends pulling faces in a selfie" style="left:-15px;top:-119px;width:382.914px;height:510.552px">
+              <img data-me="hanging-out-with-my-sisters" data-full="assets/about/memories/full/hanging-out-with-my-sisters.webp" class="memory-photo" src="assets/about/memories/grid/img2406.jpg" alt="Two friends pulling faces in a selfie" style="left:-15px;top:-119px;width:382.914px;height:510.552px">
               <span class="v" style="left:6px;top:12px;width:81.5px;height:79.5px"><span class="fill" style="inset:-37.74% -36.81%"><img src="assets/about/memories/grid/cottage-v1.svg" alt=""></span></span>
               <span class="v v--rot" style="left:111px;top:149px;width:158.711px;height:155.145px"><span style="width:131px;height:126px"><span class="fill" style="inset:-23.81% -22.9%"><img src="assets/about/memories/grid/cottage-v2.svg" alt=""></span></span></span>
               <img class="memory-ring" src="assets/about/memories/grid/ring-cottage.svg" alt="">
@@ -163,7 +169,7 @@
         <figure class="memory memory--china" tabindex="0" style="left:623px;top:375px">
           <div class="memory-orb">
             <div class="memory-clip">
-              <img data-me="family-trip-to-vancouver" class="memory-photo" src="assets/about/memories/grid/img2944.jpg" alt="Five friends standing together outdoors" style="left:-74px;top:-47px;width:404px;height:303px">
+              <img data-me="family-trip-to-vancouver" data-full="assets/about/memories/full/family-trip-to-vancouver.webp" class="memory-photo" src="assets/about/memories/grid/img2944.jpg" alt="Five friends standing together outdoors" style="left:-74px;top:-47px;width:404px;height:303px">
               <span class="v" style="left:15px;top:10px;width:129.5px;height:85px"><span class="fill" style="inset:-55.51% -36.43%"><img src="assets/about/memories/grid/china-v1.svg" alt=""></span></span>
               <img class="memory-ring" src="assets/about/memories/grid/ring-china.svg" alt="">
               <span class="memory-shade" aria-hidden="true"></span><span class="memory-light" aria-hidden="true"></span>
@@ -174,7 +180,7 @@
         <figure class="memory memory--cottage" tabindex="0" style="left:0px;top:713px">
           <div class="memory-orb">
             <div class="memory-clip">
-              <img data-me="trip-to-banff" class="memory-photo" src="assets/about/memories/grid/img7161.jpg" alt="Me by a mountain lake" style="left:-90px;top:-26px;width:435.106px;height:290px">
+              <img data-me="trip-to-banff" data-full="assets/about/memories/full/trip-to-banff.webp" class="memory-photo" src="assets/about/memories/grid/img7161.jpg" alt="Me by a mountain lake" style="left:-90px;top:-26px;width:435.106px;height:290px">
               <span class="v" style="left:6px;top:12px;width:81.5px;height:79.5px"><span class="fill" style="inset:-37.74% -36.81%"><img src="assets/about/memories/grid/cottage-v1.svg" alt=""></span></span>
               <span class="v v--rot" style="left:111px;top:149px;width:158.711px;height:155.145px"><span style="width:131px;height:126px"><span class="fill" style="inset:-23.81% -22.9%"><img src="assets/about/memories/grid/cottage-v2.svg" alt=""></span></span></span>
               <img class="memory-ring" src="assets/about/memories/grid/ring-cottage.svg" alt="">
@@ -186,7 +192,7 @@
         <figure class="memory memory--china" tabindex="0" style="left:321px;top:713px">
           <div class="memory-orb">
             <div class="memory-clip">
-              <img data-me="stu(dying)-at-dc" class="memory-photo" src="assets/about/memories/grid/img4103.jpg" alt="Friends taking a selfie around a table" style="left:-33px;top:-105px;width:335.25px;height:447px">
+              <img data-me="stu(dying)-at-dc" data-full="assets/about/memories/full/studying-at-dc.webp" class="memory-photo" src="assets/about/memories/grid/img4103.jpg" alt="Friends taking a selfie around a table" style="left:-33px;top:-105px;width:335.25px;height:447px">
               <span class="v" style="left:15px;top:10px;width:129.5px;height:85px"><span class="fill" style="inset:-55.51% -36.43%"><img src="assets/about/memories/grid/china-v1.svg" alt=""></span></span>
               <img class="memory-ring" src="assets/about/memories/grid/ring-china.svg" alt="">
               <span class="memory-shade" aria-hidden="true"></span><span class="memory-light" aria-hidden="true"></span>
@@ -197,7 +203,7 @@
         <figure class="memory memory--deca" tabindex="0" style="left:623px;top:713px">
           <div class="memory-orb">
             <div class="memory-clip">
-              <img data-me="shad!" class="memory-photo" src="assets/about/memories/grid/img0248.jpg" alt="A selfie with a friend" style="left:-27.313px;top:-1px;width:342.834px;height:257px">
+              <img data-me="shad!" data-full="assets/about/memories/full/shad.webp" class="memory-photo" src="assets/about/memories/grid/img0248.jpg" alt="A selfie with a friend" style="left:-27.313px;top:-1px;width:342.834px;height:257px">
               <span class="v" style="left:43.156px;top:6.949px;width:59.611px;height:58.149px"><span class="fill" style="inset:-37.74% -36.81%"><img src="assets/about/memories/grid/deca-v1.svg" alt=""></span></span>
               <span class="v v--rot" style="left:173.46px;top:129.04px;width:116.086px;height:113.477px"><span style="width:95.817px;height:92.16px"><span class="fill" style="inset:-23.81% -22.9%"><img src="assets/about/memories/grid/deca-v2.svg" alt=""></span></span></span>
               <img class="memory-ring" src="assets/about/memories/grid/ring-deca.svg" alt="">
@@ -209,7 +215,7 @@
         <figure class="memory memory--cottage" tabindex="0" style="left:925px;top:713px">
           <div class="memory-orb">
             <div class="memory-clip">
-              <img data-me="senior-sunset" class="memory-photo" src="assets/about/memories/grid/img5924.jpg" alt="Two friends making a heart with their arms by the sea" style="left:-33px;top:-230px;width:288.623px;height:514px">
+              <img data-me="senior-sunset" data-full="assets/about/memories/full/senior-sunset.webp" class="memory-photo" src="assets/about/memories/grid/img5924.jpg" alt="Two friends making a heart with their arms by the sea" style="left:-33px;top:-230px;width:288.623px;height:514px">
               <span class="v" style="left:6px;top:12px;width:81.5px;height:79.5px"><span class="fill" style="inset:-37.74% -36.81%"><img src="assets/about/memories/grid/cottage-v1.svg" alt=""></span></span>
               <span class="v v--rot" style="left:111px;top:149px;width:158.711px;height:155.145px"><span style="width:131px;height:126px"><span class="fill" style="inset:-23.81% -22.9%"><img src="assets/about/memories/grid/cottage-v2.svg" alt=""></span></span></span>
               <img class="memory-ring" src="assets/about/memories/grid/ring-cottage.svg" alt="">
@@ -316,7 +322,7 @@
         </div>
       </div>
       <nav class="footer-links" aria-label="Footer">
-        <a href="/">Home</a><a href="/about">About</a><a href="https://drive.google.com/file/d/1hLEvs0vdJF-g_T7MOOiomjKGoygqTLkB/view?usp=sharing" target="_blank" rel="noopener noreferrer">Resume</a>
+        <a href="/">Home</a><a href="/about">About</a><a href="/resume">Resume</a>
       </nav>
       <!-- the burst travels further and lasts longer here than on Home, in the core-memories purple at
            three strengths (footer-unicorn.js) -->
@@ -328,10 +334,18 @@
   </footer>
 
 </div>
+<!-- Figma "core memories open" 724:117: clicking an orb opens its photo, whole and in its own shape,
+     over the page dimmed to 80%, with the caption below (about.js). Outside .page so the zoom
+     doesn't shrink it. Click anywhere or press Esc to close. -->
+<dialog class="memory-view" aria-label="Core memory">
+  <figure class="mv-figure"><img class="mv-photo" alt=""><figcaption class="mv-cap"></figcaption></figure>
+  <button class="mv-close" type="button" aria-label="Close photo"></button>
+</dialog>
 <script type="module" src="sfx.js"></script>
 <script type="module" src="footer.js"></script>
 <script type="module" src="header.js"></script>
 <script type="module" src="about.js"></script>
+<script type="module" src="loves.js"></script>
 <script type="module" src="awards.js"></script>
 <script type="module" src="toggle.js"></script>
 </body>

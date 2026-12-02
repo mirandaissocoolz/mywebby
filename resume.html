@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>miranda su | resume</title>
+<link rel="icon" type="image/svg+xml" href="/tab-icon/unicorn.svg">
+<link rel="icon" type="image/png" sizes="64x64" href="/tab-icon/unicorn-64.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/tab-icon/unicorn-32.png">
+<link rel="apple-touch-icon" href="/tab-icon/unicorn-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anonymous+Pro&family=Instrument+Sans:wght@400;500;700&family=Mulish&display=swap">
+<link rel="stylesheet" href="resume.css">
+<script>
+  // The resume sheet shows at 1.3× (about 800px wide) so it reads easily, smaller only when the
+  // window is too narrow. The nav zooms out with the window exactly like About's (--s), so it
+  // doesn't jump when you switch pages.
+  (function () {
+    var MIN = 1330, FLOOR = 0.6, BIG = 1.3;
+    function fit() {
+      var w = document.documentElement.clientWidth, r = document.documentElement.style;
+      r.setProperty("--k", Math.min(BIG, (w - 40) / 612));
+      r.setProperty("--s", w <= 800 ? 1 : Math.max(FLOOR, Math.min(1, w / MIN)));
+    }
+    fit(); addEventListener("resize", fit);
+  })();
+</script>
+</head>
+<body>
+<!-- Resume, from Figma "mirandaissocool.com (2.0)" → 724:174. A light page: the same nav as About
+     (resume underlined, drawn on left to right), then the resume sheet centred with Download PDF
+     above its right edge. assets/resume/miranda-su-resume.pdf is printed from this page. -->
+<header class="r-nav">
+  <div class="nav-name"><a class="r-name" href="/">miranda su</a><span class="loves" role="img" aria-label="loves"></span></div>
+  <nav class="r-links" aria-label="Main">
+    <a href="/about">about</a>
+    <a href="/resume" aria-current="page"><span>resume</span><svg class="ul" aria-hidden="true" width="42.5359" height="1.44235" viewBox="0 0 42.5359 1.44235" preserveAspectRatio="none"><path pathLength="1" d="M42.0359 0.686875L41.9359 0.687142C41.0096 0.644431 40.2985 0.646533 39.8027 0.693449C39.3069 0.740366 38.8102 0.745896 38.3126 0.71004C37.815 0.674184 37.318 0.653144 36.8217 0.646919C36.3255 0.640694 35.8294 0.657352 35.3335 0.696893C34.8375 0.736434 34.3412 0.754693 33.8444 0.751671C33.3476 0.74865 32.8508 0.770576 32.354 0.81745C31.8573 0.864324 31.3605 0.871165 30.8636 0.837972C30.3667 0.80478 29.8698 0.745566 29.3727 0.660329C28.8756 0.575093 28.3787 0.575172 27.882 0.660568C27.3853 0.745963 26.8886 0.811895 26.3918 0.858364C25.895 0.904833 25.3982 0.90204 24.9015 0.849986C24.4047 0.797933 23.9079 0.756624 23.411 0.726061C22.9141 0.695498 22.4174 0.695163 21.9207 0.725056C21.424 0.754949 20.9273 0.740389 20.4305 0.681375C19.9337 0.622361 19.437 0.651441 18.9403 0.768615C18.4437 0.885789 17.9468 0.896813 17.4496 0.801688C16.9524 0.706563 16.4555 0.689427 15.9588 0.75028C15.4622 0.811132 14.9655 0.835713 14.4686 0.824023C13.9717 0.812332 13.4749 0.829639 12.9782 0.875944C12.4815 0.922249 11.985 0.939552 11.4887 0.927853C10.9925 0.916154 10.4958 0.918507 9.99865 0.934912C9.50153 0.951317 9.00466 0.940587 8.50803 0.902722C8.01139 0.864857 7.51478 0.83866 7.01818 0.82413C6.52159 0.8096 6.02505 0.794784 5.52858 0.77968C5.03211 0.764577 4.5356 0.73259 4.03905 0.683721C3.5425 0.634851 3.04647 0.624112 2.55097 0.651505C2.05546 0.678897 1.58952 0.660455 1.15314 0.59618C0.716757 0.531904 0.498809 0.499809 0.499295 0.499896L0.599721 0.507815L0.500025 0.500025" stroke-linecap="round" stroke-linejoin="round" stroke="#141419"/></svg></a>
+  </nav>
+</header>
+
+<main class="r-main">
+  <a class="download" href="assets/resume/miranda-su-resume.pdf" download="Miranda Su Resume.pdf"><svg class="dl-icon" aria-hidden="true" width="14.8262" height="14.8262" viewBox="0 0 14.8262 14.8262" fill="none">
+<g id="FileArrowDown">
+<path id="Vector" d="M11.5826 12.9732H3.24286C3.11998 12.9732 3.00213 12.9244 2.91524 12.8375C2.82835 12.7507 2.77954 12.6328 2.77954 12.5099V2.31688C2.77954 2.194 2.82835 2.07616 2.91524 1.98927C3.00213 1.90238 3.11998 1.85356 3.24286 1.85356H8.8027L12.0459 5.0968V12.5099C12.0459 12.6328 11.9971 12.7507 11.9102 12.8375C11.8233 12.9244 11.7055 12.9732 11.5826 12.9732Z" stroke-width="0.69498" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/>
+<path id="Vector_2" d="M8.80268 1.85356V5.0968H12.0459" stroke-width="0.69498" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/>
+<path id="Vector_3" d="M7.41313 6.95012V10.6567" stroke-width="0.69498" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/>
+<path id="Vector_4" d="M6.02622 9.2667L7.41618 10.6567L8.80614 9.2667" stroke-width="0.69498" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/>
+</g>
+</svg>
+<span>Download PDF</span></a>
+  <div class="sheet-fit">
+    <article class="sheet" aria-label="Resume">
+      <header class="s-head">
+        <div class="s-name"><h1>Miranda Su</h1><p>Visual and Product Designer</p></div>
+        <div class="s-links">
+          <a href="https://mirandaissoocool.com" target="_blank" rel="noopener">mirandasuissoocool.com</a>
+          <a href="mailto:m42su@uwaterloo.ca" target="_blank" rel="noopener">m42su@uwaterloo.ca</a>
+          <a href="https://www.linkedin.com/in/miranda-suu" target="_blank" rel="noopener">/in/miranda-suu</a>
+        </div>
+        <img class="s-unicorn" src="assets/resume/unicorn.svg" alt="" width="69.8158" height="50">
+      </header>
+
+      <section class="s-row">
+        <h2>Experience</h2>
+        <div class="s-col jobs">
+            <div class="job">
+              <div class="job-head"><div><p class="b">Design Executive</p><p>Hack the 6ix</p></div><p class="dim">10/26 - Present</p></div>
+              <ul><li>Defined the creative direction, visual identity, and typography for the 13th hackathon iteration</li><li>Designed web interfaces for the official hackathon website and supporting micro sites</li><li>Created branded digital assets and social media graphics, ensuring cross-platform visual consistency</li></ul>
+            </div>
+            <div class="job">
+              <div class="job-head"><div><p class="b">Podcast Coordinator</p><p>UW/UX</p></div><p class="dim">08/26 - Present</p></div>
+              <ul><li>Led end-to-end podcast production and guest coordination, contributing to a 739.2% increase in consumption time</li><li>Edited long-form episodes and promotional Instagram teasers using Adobe Premiere Pro</li></ul>
+            </div>
+            <div class="job">
+              <div class="job-head"><div><p class="b">Vice President of Communications</p><p>Campus Housing, University of Waterloo</p></div><p class="dim">09/25 - 04/26</p></div>
+              <ul><li>Designed eye-catching promotional materials and event posters to capture students’ attention and encourage event participation</li></ul>
+            </div>
+            <div class="job">
+              <div class="job-head"><div><p class="b">Design Coordinator</p><p>GBDA Society</p></div><p class="dim">10/26 - Present</p></div>
+              <ul><li>Designed engaging Instagram posts and merchandise to promote society events and foster student engagement.</li></ul>
+            </div>
+        </div>
+      </section>
+
+      <section class="s-row">
+        <h2>Awards</h2>
+        <ul class="s-col awards"><li><span class="m">2nd Place, Uoft Design Club</span><span class="dim">10/26</span></li><li><span class="m">1st Place, Figma Waterloo x SFU Surge</span><span class="dim">05/26</span></li><li><span class="m">Organizer Choice, UW/UX Waterloo x UW Blueprint</span><span class="dim">03/26</span></li><li><span class="m">1st Place, GBDA Society Designathon</span><span class="dim">02/26</span></li></ul>
+      </section>
+
+      <section class="s-row">
+        <h2>Other<br>Experiences</h2>
+        <p class="s-col dim"><span class="ink">Marketing Assistant</span> @ Eatable INC. <span class="ink">Media Coordinator</span> @ DECA Inc. <span class="ink">Digital Media Volunteer</span> @ AFC In Canada. <span class="ink">SHAD Fellow</span> @ Western University. <span class="ink">Chief Executive Officer</span> @ Marketyze. <span class="ink">Front Desk Assistant</span> @ University of Waterloo.</p>
+      </section>
+
+      <section class="s-row">
+        <h2>Software</h2>
+        <p class="s-col ink">Figma, Adobe Illustrator, Adobe Photoshop, Adobe Lightroom, Adobe Premiere Pro, Claude</p>
+      </section>
+
+      <section class="s-row">
+        <h2>Education</h2>
+        <div class="s-col edu"><div><p class="b">University of Waterloo</p><p>Bachelor of Global Business and Digital Arts</p></div><p class="dim">Expected 2030</p></div>
+      </section>
+
+      <p class="s-thanks">Thank you for your time <img src="assets/resume/smiley.svg" alt="" width="12.8" height="12.8"></p>
+    </article>
+  </div>
+</main>
+
+<script type="module" src="sfx.js"></script>
+<script type="module" src="loves.js"></script>
+<script>
+  // draw the underline under "resume" once the page is up
+  requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.add("ul-drawn")));
+</script>
+</body>
+</html>

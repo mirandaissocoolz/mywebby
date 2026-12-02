@@ -13,7 +13,7 @@ const SOUNDS = {
 // card), only the outer one counts, so moving within it stays quiet.
 const HOVER_TARGETS = "a, button, [role='tab'], .cover, .memory, .card";
 // Anything clickable plays the toggle-off click when pressed. Contact plays the celebration instead.
-const CLICK_TARGETS = "a[href], button, [role='tab'], summary, label, input, select";
+const CLICK_TARGETS = "a[href], button, [role='tab'], summary, label, input, select, .memory";
 const CLICK_SKIP = ".contact-toggle";
 
 // How loud each sound plays (1 = the file's own level). The Contact celebration is the loudest file,

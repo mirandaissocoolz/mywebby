@@ -14,12 +14,21 @@
    from sticking; clip trims the same overflow without that */
 body:has(.about) { overflow-x: clip; }
 
+/* switching between About and Resume cross-fades (Chrome, Safari) */
+@view-transition { navigation: auto; }
+
 /* ---- top nav (Figma 713:462): 15px top and bottom, 50px sides, Anonymous Pro 14px ---- */
 .about-nav {
-  display: flex; justify-content: space-between; align-items: center; padding: 15px 50px; /* 50px sides, lined up with the side nav */
+  display: flex; justify-content: space-between; align-items: center; padding: 15px 20px; /* 20px sides; the page content below keeps its 50px */
   font: 400 14px/1.2 var(--font-mono); color: var(--ink);
 }
 .about-links { display: flex; align-items: center; gap: 20px; }
+/* "miranda su" then, 9px on, "loves …" in Figma Hand at 50% (Figma 733:2192; loves.js) */
+.nav-name { display: flex; align-items: center; gap: 9px; white-space: nowrap; }
+.loves { display: block; height: 16px; color: rgba(244, 241, 235, 0.5); pointer-events: none; }
+.loves svg { display: block; overflow: visible; }
+.loves-ink { fill: currentColor; }
+.loves-pen { fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .about-nav a { position: relative; display: inline-block; transition: opacity 0.2s ease, filter 0.3s ease; }
 .about-links a > span { display: block; }
 .about-nav a:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; border-radius: 2px; }
@@ -74,7 +83,8 @@ body:has(.about) { overflow-x: clip; }
 .ul { display: block; flex: none; overflow: visible; pointer-events: none; }
 .about-nav .ul { position: absolute; transform-origin: 50% 50%; }
 .ul-armed .ul path { stroke-dasharray: 1 2; stroke-dashoffset: 1; opacity: 0; }
-.ul-armed .is-drawn .ul path {
+.ul-armed .ul.ul-rev path { stroke-dashoffset: -1; } /* drawn from its right end: grow from the left one */
+.ul-armed .is-drawn .ul path, .ul-armed .is-drawn .ul.ul-rev path {
   stroke-dashoffset: 0; opacity: 1;
   transition: stroke-dashoffset var(--draw, 0.9s) cubic-bezier(0.55, 0.1, 0.35, 1) var(--draw-delay, 0.15s), opacity 0s var(--draw-delay, 0.15s);
 }
@@ -421,7 +431,7 @@ a.cover { cursor: pointer; }
 @media (max-width: 800px) {
   .about { --side: 30px; --fs-text: 12px; gap: 50px; } /* phones keep the 12px body text */
   .about-body { padding: 0 var(--side); }
-  .about-nav { padding: 15px var(--side); } /* in line with the page's 30px sides */
+  .about-nav { padding: 15px 20px; } /* 20px sides, like the desktop nav */
   .toc { display: none; }
   .about-main { gap: 100px; }
 
@@ -494,4 +504,33 @@ a.cover { cursor: pointer; }
   .award-caret, .award-caret > span, .award, .award-plain, .award-next, .award-next > span, .award-fade { transition: none; }
   .award-photos { scroll-behavior: auto; }
   .cover:hover img, .cover:focus-visible img { transform: none; }
+}
+
+/* ---- a core memory, opened (Figma "core memories open" 724:117): the photo in its own shape, about
+   half the window (below), 3.2px corners, the caption 15px below in white,
+   all centred over the page dimmed to 80%. It fades and settles in; about.js fades it out. ---- */
+.memory-view {
+  position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none;
+  margin: 0; padding: 20px; box-sizing: border-box; border: 0; background: none; outline: none;
+  display: none; align-items: center; justify-content: center; cursor: zoom-out;
+}
+.memory-view[open] { display: flex; animation: mv-in 0.3s ease both; }
+.memory-view::backdrop { background: rgb(20 20 25 / 0.8); animation: mv-in 0.3s ease both; }
+.memory-view.is-closing, .memory-view.is-closing::backdrop { animation: mv-out 0.2s ease both; }
+/* the photo and caption rise up from lower down as they fade in: quick and soft */
+.mv-figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 15px; animation: mv-rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
+/* Size: about half the window. The photos are prepared at two heights (landscapes 1090px,
+   portraits 1283px), and keep that relationship on screen: a portrait is 54% of the window's
+   height, a landscape 46% (--hf, set in about.js). Never wider than the window less 20px a side. */
+.mv-photo {
+  display: block; height: auto; border-radius: 3.202px;
+  width: min(calc(var(--hf, 1) * 54vh * var(--ar, 1)), calc(100vw - 40px));
+}
+.mv-cap { font: 400 14px/normal var(--font-body); color: #fff; text-align: center; }
+.mv-close { position: absolute; width: 1px; height: 1px; padding: 0; border: 0; opacity: 0; overflow: hidden; }
+@keyframes mv-in { from { opacity: 0; } }
+@keyframes mv-out { to { opacity: 0; } }
+@keyframes mv-rise { from { opacity: 0; transform: translateY(60px); } }
+@media (prefers-reduced-motion: reduce) {
+  .memory-view[open], .memory-view::backdrop, .mv-figure { animation: none; }
 }
