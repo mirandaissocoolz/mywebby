@@ -19,9 +19,14 @@ photos/package-lock.json
 *.blend
 *.blend1
 Miranda.png
+Miranda.mp4
+Glitter Unicorn-html.zip
 assets/shader-still.png
 
 # Claude local settings (private)
 .claude/settings.local.json
 **/.claude/settings.local.json
 webphotos/
+
+# headless Chrome profile left by local screenshot tests
+cdp-prof/
