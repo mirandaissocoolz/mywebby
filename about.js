@@ -12,6 +12,12 @@ const panels = tabs.map((t) => document.getElementById(t.getAttribute("aria-cont
 // With Reduce Motion on they simply show.
 const armed = "IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches;
 if (armed) {
+  // every line draws left to right: a path that was drawn from its right end starts its dash
+  // from the far end instead (.ul-rev)
+  for (const p of document.querySelectorAll(".ul path")) {
+    const n = p.getTotalLength();
+    if (p.getPointAtLength(0).x > p.getPointAtLength(n).x) p.closest(".ul").classList.add("ul-rev");
+  }
   document.documentElement.classList.add("ul-armed");
   const navLink = document.querySelector(".about-links a[aria-current]");
   requestAnimationFrame(() => requestAnimationFrame(() => navLink?.classList.add("is-drawn")));
@@ -232,7 +238,8 @@ async function loadMe() {
     const file = clean(row.file_name);
     const img = file && document.querySelector(`[data-me="${CSS.escape(file.replace(/\.[^.]+$/, ""))}"]`);
     if (!img) continue;
-    img.src = coverSrc("me", file);
+    img.dataset.full ||= img.getAttribute("src"); // the whole photo (about.html), for opening it
+    img.src = coverSrc("me", file); // the orb shows Supabase's small square crop
     const memory = img.closest(".memory");
     if (!memory) continue;
     img.removeAttribute("style");
@@ -256,6 +263,29 @@ async function loadMe() {
   }
 }
 loadMe().catch((e) => console.warn("me photos", e));
+
+// Core memories, opened: the photo whole, in its own proportions, with its caption below, over the
+// page dimmed to 70% (Figma 724:117). Click anywhere or press Esc to close.
+const viewer = document.querySelector(".memory-view");
+function openMemory(memory) {
+  if (!viewer || viewer.open) return;
+  const img = memory.querySelector(".memory-photo");
+  const cap = memory.querySelector(".memory-cap")?.textContent.trim() || "";
+  const photo = viewer.querySelector(".mv-photo");
+  photo.src = img.dataset.full || img.getAttribute("src"); // the whole photo, not the orb's square crop
+  photo.alt = img.getAttribute("alt") || cap;
+  viewer.querySelector(".mv-cap").textContent = cap;
+  viewer.classList.remove("is-closing");
+  viewer.showModal();
+}
+function closeMemory() {
+  if (!viewer?.open || viewer.classList.contains("is-closing")) return;
+  if (calm.matches) { viewer.close(); return; }
+  viewer.classList.add("is-closing"); // fade out, then close
+  setTimeout(() => { viewer.close(); viewer.classList.remove("is-closing"); }, 200);
+}
+viewer?.addEventListener("click", closeMemory);
+viewer?.addEventListener("cancel", (e) => { e.preventDefault(); closeMemory(); });
 
 // Core memories: a carousel. All the orbs ride one big tilted ring, so the ones at the back shrink
 // and fade while the front ones come forward, and each breathes a little, out of step with the
@@ -414,13 +444,20 @@ loadMe().catch((e) => console.warn("me photos", e));
   };
   addEventListener("pointerup", endDrag);
   addEventListener("pointercancel", endDrag);
-  orbs.forEach((o, i) => o.addEventListener("click", (e) => {
-    if (matchMedia("(hover: hover)").matches) return; // mouse: hover already does this
-    e.preventDefault();
-    if (swiped) return;
-    setFocus(tapFrom === i ? -1 : i);
-    if (still) place(1);
-  }));
+  // Clicking an orb opens its photo (Figma 724:117). With a mouse, hover has already brought it
+  // forward; on a touch screen the first tap brings it forward and a second tap opens it.
+  orbs.forEach((o, i) => {
+    o.addEventListener("click", (e) => {
+      e.preventDefault();
+      if (swiped) return;
+      if (matchMedia("(hover: hover)").matches || tapFrom === i) { openMemory(o); return; }
+      setFocus(i);
+      if (still) place(1);
+    });
+    o.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openMemory(o); }
+    });
+  });
   document.addEventListener("pointerdown", (e) => {
     if (e.pointerType !== "mouse" && focus >= 0 && !e.target.closest?.(".memory")) { setFocus(-1); if (still) place(1); }
   });

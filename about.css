@@ -14,6 +14,9 @@
    from sticking; clip trims the same overflow without that */
 body:has(.about) { overflow-x: clip; }
 
+/* switching between About and Resume cross-fades (Chrome, Safari) */
+@view-transition { navigation: auto; }
+
 /* ---- top nav (Figma 713:462): 15px top and bottom, 50px sides, Anonymous Pro 14px ---- */
 .about-nav {
   display: flex; justify-content: space-between; align-items: center; padding: 15px 50px; /* 50px sides, lined up with the side nav */
@@ -74,7 +77,8 @@ body:has(.about) { overflow-x: clip; }
 .ul { display: block; flex: none; overflow: visible; pointer-events: none; }
 .about-nav .ul { position: absolute; transform-origin: 50% 50%; }
 .ul-armed .ul path { stroke-dasharray: 1 2; stroke-dashoffset: 1; opacity: 0; }
-.ul-armed .is-drawn .ul path {
+.ul-armed .ul.ul-rev path { stroke-dashoffset: -1; } /* drawn from its right end: grow from the left one */
+.ul-armed .is-drawn .ul path, .ul-armed .is-drawn .ul.ul-rev path {
   stroke-dashoffset: 0; opacity: 1;
   transition: stroke-dashoffset var(--draw, 0.9s) cubic-bezier(0.55, 0.1, 0.35, 1) var(--draw-delay, 0.15s), opacity 0s var(--draw-delay, 0.15s);
 }
@@ -494,4 +498,29 @@ a.cover { cursor: pointer; }
   .award-caret, .award-caret > span, .award, .award-plain, .award-next, .award-next > span, .award-fade { transition: none; }
   .award-photos { scroll-behavior: auto; }
   .cover:hover img, .cover:focus-visible img { transform: none; }
+}
+
+/* ---- a core memory, opened (Figma "core memories open" 724:117): the photo in its own shape, at
+   most 640px either way (and never past the window), 3.2px corners, the caption 15px below in white,
+   all centred over the page dimmed to 70%. It fades and settles in; about.js fades it out. ---- */
+.memory-view {
+  position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none;
+  margin: 0; padding: 20px; box-sizing: border-box; border: 0; background: none; outline: none;
+  display: none; align-items: center; justify-content: center; cursor: zoom-out;
+}
+.memory-view[open] { display: flex; animation: mv-in 0.3s ease both; }
+.memory-view::backdrop { background: rgb(20 20 25 / 0.7); animation: mv-in 0.3s ease both; }
+.memory-view.is-closing, .memory-view.is-closing::backdrop { animation: mv-out 0.2s ease both; }
+.mv-figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 15px; animation: mv-rise 0.4s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.mv-photo {
+  display: block; width: auto; height: auto; border-radius: 3.202px;
+  max-width: min(640.483px, 100vw - 40px); max-height: min(640.483px, 100vh - 120px);
+}
+.mv-cap { font: 400 14px/normal var(--font-body); color: #fff; text-align: center; }
+.mv-close { position: absolute; width: 1px; height: 1px; padding: 0; border: 0; opacity: 0; overflow: hidden; }
+@keyframes mv-in { from { opacity: 0; } }
+@keyframes mv-out { to { opacity: 0; } }
+@keyframes mv-rise { from { opacity: 0; transform: translateY(8px) scale(0.97); } }
+@media (prefers-reduced-motion: reduce) {
+  .memory-view[open], .memory-view::backdrop, .mv-figure { animation: none; }
 }
