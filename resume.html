@@ -32,7 +32,7 @@
      (resume underlined, drawn on left to right), then the resume sheet centred with Download PDF
      above its right edge. assets/resume/miranda-su-resume.pdf is printed from this page. -->
 <header class="r-nav">
-  <a class="r-name" href="/">miranda su</a>
+  <div class="nav-name"><a class="r-name" href="/">miranda su</a><span class="loves" role="img" aria-label="loves"></span></div>
   <nav class="r-links" aria-label="Main">
     <a href="/about">about</a>
     <a href="/resume" aria-current="page"><span>resume</span><svg class="ul" aria-hidden="true" width="42.5359" height="1.44235" viewBox="0 0 42.5359 1.44235" preserveAspectRatio="none"><path pathLength="1" d="M42.0359 0.686875L41.9359 0.687142C41.0096 0.644431 40.2985 0.646533 39.8027 0.693449C39.3069 0.740366 38.8102 0.745896 38.3126 0.71004C37.815 0.674184 37.318 0.653144 36.8217 0.646919C36.3255 0.640694 35.8294 0.657352 35.3335 0.696893C34.8375 0.736434 34.3412 0.754693 33.8444 0.751671C33.3476 0.74865 32.8508 0.770576 32.354 0.81745C31.8573 0.864324 31.3605 0.871165 30.8636 0.837972C30.3667 0.80478 29.8698 0.745566 29.3727 0.660329C28.8756 0.575093 28.3787 0.575172 27.882 0.660568C27.3853 0.745963 26.8886 0.811895 26.3918 0.858364C25.895 0.904833 25.3982 0.90204 24.9015 0.849986C24.4047 0.797933 23.9079 0.756624 23.411 0.726061C22.9141 0.695498 22.4174 0.695163 21.9207 0.725056C21.424 0.754949 20.9273 0.740389 20.4305 0.681375C19.9337 0.622361 19.437 0.651441 18.9403 0.768615C18.4437 0.885789 17.9468 0.896813 17.4496 0.801688C16.9524 0.706563 16.4555 0.689427 15.9588 0.75028C15.4622 0.811132 14.9655 0.835713 14.4686 0.824023C13.9717 0.812332 13.4749 0.829639 12.9782 0.875944C12.4815 0.922249 11.985 0.939552 11.4887 0.927853C10.9925 0.916154 10.4958 0.918507 9.99865 0.934912C9.50153 0.951317 9.00466 0.940587 8.50803 0.902722C8.01139 0.864857 7.51478 0.83866 7.01818 0.82413C6.52159 0.8096 6.02505 0.794784 5.52858 0.77968C5.03211 0.764577 4.5356 0.73259 4.03905 0.683721C3.5425 0.634851 3.04647 0.624112 2.55097 0.651505C2.05546 0.678897 1.58952 0.660455 1.15314 0.59618C0.716757 0.531904 0.498809 0.499809 0.499295 0.499896L0.599721 0.507815L0.500025 0.500025" stroke-linecap="round" stroke-linejoin="round" stroke="#141419"/></svg></a>
@@ -54,9 +54,9 @@
       <header class="s-head">
         <div class="s-name"><h1>Miranda Su</h1><p>Visual and Product Designer</p></div>
         <div class="s-links">
-          <a href="https://mirandaissoocool.com">mirandasuissoocool.com</a>
-          <a href="mailto:m42su@uwaterloo.ca">m42su@uwaterloo.ca</a>
-          <a href="https://www.linkedin.com/in/miranda-suu">/in/miranda-suu</a>
+          <a href="https://mirandaissoocool.com" target="_blank" rel="noopener">mirandasuissoocool.com</a>
+          <a href="mailto:m42su@uwaterloo.ca" target="_blank" rel="noopener">m42su@uwaterloo.ca</a>
+          <a href="https://www.linkedin.com/in/miranda-suu" target="_blank" rel="noopener">/in/miranda-suu</a>
         </div>
         <img class="s-unicorn" src="assets/resume/unicorn.svg" alt="" width="69.8158" height="50">
       </header>
@@ -109,6 +109,7 @@
 </main>
 
 <script type="module" src="sfx.js"></script>
+<script type="module" src="loves.js"></script>
 <script>
   // draw the underline under "resume" once the page is up
   requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.add("ul-drawn")));

@@ -41,8 +41,9 @@ if (mark && img) {
   const star = el("path", { d: STAR_D, fill: INK });
   const glint = el("path", { d: GLINT, opacity: 0 });
   glint.style.fill = "var(--unicorn-glint, #FFF1E2)";
-  const diamonds = DIRS.map(() => el("path", { d: DIAMOND, fill: INK, opacity: 0 }));
-  svg.append(el("path", { d: BODY, fill: INK }), star, glint, ...diamonds);
+  // each burst gets its own three diamonds, so a new click can shoot more while earlier ones fly
+  const layer = el("g", {});
+  svg.append(el("path", { d: BODY, fill: INK }), star, glint, layer);
   img.replaceWith(svg);
 
   const horn = document.createElement("button");
@@ -62,36 +63,42 @@ if (mark && img) {
     staggerSeconds: num(ds.burstStagger, SETTINGS.burst.staggerSeconds),
     fade: num(ds.burstFade, SETTINGS.burst.fade),
   };
-  if (ds.burstColor) diamonds.forEach((d) => d.setAttribute("fill", ds.burstColor));
+  const burstFill = ds.burstColor || INK;
   const S = SETTINGS.star;
   const burstLen = LAUNCH + B.staggerSeconds * 2 + B.seconds;
   // the star and the burst keep their own clocks, so the star can turn on its own (hover)
-  let starAt = null, burstAt = null, wantStar = false, wantBurst = false, raf = 0;
+  let starAt = null, wantStar = false, wantBurst = 0, raf = 0;
+  let bursts = []; // { at, diamonds }
 
   function rest() {
     star.removeAttribute("transform");
     glint.setAttribute("opacity", 0);
-    diamonds.forEach((d) => d.setAttribute("opacity", 0));
+    bursts.forEach((b) => b.diamonds.forEach((d) => d.remove()));
+    bursts = [];
   }
 
   function frame(ts) {
     const now = ts / 1000;
     if (wantStar) { starAt = now; wantStar = false; }
-    if (wantBurst) { burstAt = now; wantBurst = false; }
+    for (; wantBurst > 0; wantBurst--) {
+      const diamonds = DIRS.map(() => el("path", { d: DIAMOND, fill: burstFill, opacity: 0 }));
+      layer.append(...diamonds);
+      bursts.push({ at: now, diamonds });
+    }
     if (starAt != null && now - starAt > S.seconds) { starAt = null; star.removeAttribute("transform"); }
-    if (burstAt != null && now - burstAt > burstLen) burstAt = null;
-    if (starAt == null && burstAt == null) { raf = 0; rest(); return; }
+    bursts = bursts.filter((b) => { if (now - b.at <= burstLen) return true; b.diamonds.forEach((d) => d.remove()); return false; });
+    if (starAt == null && !bursts.length) { raf = 0; rest(); return; }
 
     // the star: one turn on its centre, easing in and out
     if (starAt != null) {
       const r = 360 * S.turns * easeInOut((now - starAt) / S.seconds);
       star.setAttribute("transform", `rotate(${f2(r)} ${STAR[0]} ${STAR[1]})`);
     }
-    const e = burstAt == null ? -1 : now - burstAt;
-
-    // the three diamonds pop out of the horn, drift apart and fade
+    // each burst: three diamonds pop out of the horn, drift apart and fade
+    for (const b of bursts) {
+    const e = now - b.at;
     DIRS.forEach((dd, i) => {
-      const d = diamonds[i];
+      const d = b.diamonds[i];
       const t = (e - LAUNCH - i * B.staggerSeconds) / B.seconds;
       if (t <= 0 || t >= 1) { d.setAttribute("opacity", 0); return; }
       const a = dd.a * Math.PI / 180;
@@ -105,9 +112,11 @@ if (mark && img) {
       d.setAttribute("transform", `translate(${f2(x)} ${f2(y)}) rotate(${f2(spin)}) scale(${f2(Math.max(0, s))})`);
       d.setAttribute("opacity", f2(o));
     });
+    }
 
-    // a quick glint at the horn tip as they launch
-    const gt = (e - LAUNCH + 0.06) / 0.32;
+    // a quick glint at the horn tip as the newest burst launches
+    const latest = bursts[bursts.length - 1];
+    const gt = latest ? (now - latest.at - LAUNCH + 0.06) / 0.32 : -1;
     if (gt > 0 && gt < 1) {
       glint.setAttribute("transform", `translate(${HORN[0]} ${HORN[1]}) rotate(${f2(45 * gt)}) scale(${f2(3.2 * Math.sin(Math.PI * gt))})`);
       glint.setAttribute("opacity", 1);
@@ -122,9 +131,10 @@ if (mark && img) {
     if (reduceMotion.matches || starAt != null || wantStar) return;
     wantStar = true; run();
   }
+  // every click shoots a new burst, even while earlier ones are still flying
   function sparkle() {
-    if (reduceMotion.matches || burstAt != null || wantBurst) return;
-    wantBurst = true; spinStar(); run();
+    if (reduceMotion.matches) return;
+    wantBurst++; spinStar(); run();
   }
 
   horn.addEventListener("click", sparkle);

@@ -29,6 +29,12 @@ ul { list-style: none; }
   font: 400 14px/1.2 var(--font-mono);
 }
 .r-links { display: flex; align-items: center; gap: 20px; }
+/* "miranda su" then "loves …" in Figma Hand at 50%, as on About (loves.js) */
+.nav-name { display: flex; align-items: center; gap: 9px; white-space: nowrap; }
+.loves { display: block; height: 16px; color: rgba(20, 20, 25, 0.5); pointer-events: none; }
+.loves svg { display: block; overflow: visible; }
+.loves-ink { fill: currentColor; }
+.loves-pen { fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .r-nav a { position: relative; display: inline-block; transition: opacity 0.2s ease, filter 0.3s ease; }
 .r-nav a:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 2px; }
 .r-links:has(a:hover, a:focus-visible) a:not(:hover, :focus-visible) { filter: blur(2px); opacity: 0.6; }
