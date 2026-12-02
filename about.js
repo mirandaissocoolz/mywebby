@@ -271,7 +271,7 @@ loadMe().catch((e) => console.warn("me photos", e));
   const SIZE = 256, TAU = Math.PI * 2;
   // the ring: a wide, flat oval tipped a few degrees. Its width is fitted (fit below) so the
   // outermost orbs just reach the field's edges, which sit on the page's 120px side padding.
-  const RY = 225, CY = 345;
+  const RY = 205, CY = 335;
   const EDGE = 56; // px kept clear inside each side of the column (glow ≈ 30px + the hovered orb's growth)
   let RX = 480, CX = 600;
   // K scales the whole ring (orbs, ring and field together). Laptops draw it at full size in the
@@ -283,9 +283,9 @@ loadMe().catch((e) => console.warn("me photos", e));
   const TIP = (-7 * Math.PI) / 180, COS = Math.cos(TIP), SIN = Math.sin(TIP);
   // size by depth: every orb on the front half of the ring is the same size (none swells as it
   // passes the middle); along the back half they ease down to half that at the very back
-  // Sized so orbs only ever overlap a little: at most about a quarter of a front orb is covered
-  // by another, and under a third of any orb (checked by simulating a full turn of the ring)
-  const FRONT = 0.84, BACK = 0.38;
+  // Sized so orbs only ever overlap a little: at most about a sixth of a front orb is covered
+  // by another, and about a fifth of any orb (checked by simulating a full turn of the ring)
+  const FRONT = 0.7, BACK = 0.35;
   const sizeAt = (d) => { const k = Math.min(1, d / 0.5); return BACK + (FRONT - BACK) * k * k * (3 - 2 * k); };
   // how far the ring reaches from its centre (orb edges included, at full breath) for a given width
   const reach = (rx) => {
@@ -303,7 +303,7 @@ loadMe().catch((e) => console.warn("me photos", e));
     const half = phone ? w : w / 2; // phones: the ring is 2 × the screen, centred on its right edge
     K = phone ? (2 * w) / 1200 : 1; // the same proportions as the 1200px laptop ring
     field.style.setProperty("--k", K);
-    field.style.height = K !== 1 ? `${Math.round(720 * K)}px` : "";
+    field.style.height = K !== 1 ? `${Math.round(680 * K)}px` : "";
     CX = phone ? w : half;
     // laptops: the ring stays inside the content column with room to spare for each orb's glow
     // and for the hovered orb growing (LIFT), so nothing reaches past the column's edges
