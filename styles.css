@@ -6,6 +6,9 @@
 
 /* selected text is highlighted in the site's neon green */
 ::selection { background: #b6ff00; color: #141419; }
+/* the hand-drawn underlines follow suit when their text is highlighted (header.js) */
+svg.ul.is-selected { background: #b6ff00; }
+svg.ul.is-selected path { stroke: #141419; }
 
 :root {
   --bg: #141419;

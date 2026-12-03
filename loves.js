@@ -11,7 +11,8 @@
 // row), so a visit doesn't always start with the same one.
 //
 // Moving between pages carries on where it was (sessionStorage): the thing already written stays
-// written, and the swap comes when its 10 seconds are up. With Reduce Motion on, it just swaps.
+// written, shown from the new page's very first frame (its shapes are kept too, and the pages wait
+// for this script before showing: blocking="render"), and the swap comes when its 10 seconds are up. With Reduce Motion on, it just swaps.
 
 const THINGS = [
   ["pinterest-memes", "pinterest memes"],
@@ -40,12 +41,20 @@ const NS = "http://www.w3.org/2000/svg";
 const make = (tag, attrs = {}) => { const n = document.createElementNS(NS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); return n; };
 const still = matchMedia("(prefers-reduced-motion: reduce)");
 const cache = new Map();
+// The shapes are kept for the rest of the visit (sessionStorage), so the next page draws "loves …"
+// straight away, with no fetch: switching pages doesn't blank it for a moment
 const outline = (name) => {
   if (!cache.has(name)) {
-    cache.set(name, fetch(`/assets/loves/${name}.svg`).then((r) => r.text()).then((src) => ({
-      w: parseFloat(src.match(/viewBox="0 0 ([\d.]+)/)?.[1]) || 0,
-      ds: [...src.matchAll(/\sd="([^"]+)"/g)].map((m) => m[1]),
-    })));
+    let kept = null;
+    try { kept = JSON.parse(sessionStorage.getItem(`loves-shape:${name}`)); } catch {}
+    cache.set(name, kept ? Promise.resolve(kept) : fetch(`/assets/loves/${name}.svg`).then((r) => r.text()).then((src) => {
+      const shape = {
+        w: parseFloat(src.match(/viewBox="0 0 ([\d.]+)/)?.[1]) || 0,
+        ds: [...src.matchAll(/\sd="([^"]+)"/g)].map((m) => m[1]),
+      };
+      try { sessionStorage.setItem(`loves-shape:${name}`, JSON.stringify(shape)); } catch {}
+      return shape;
+    }));
   }
   return cache.get(name);
 };

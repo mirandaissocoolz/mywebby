@@ -191,10 +191,10 @@ body:has(.home) { overflow-x: clip; }
 @keyframes ribbon-paint { to { stroke-dashoffset: 0; } }
 @keyframes ribbon-settle { to { opacity: 1; } }
 
-/* ---- fun features (Figma 760:527): a 147.84px green card, drawn at 115% (--k), 50px in, sitting on the header's bottom
+/* ---- fun features (Figma 760:527): a 147.84px green card, drawn at 103.5% (--k: the 115% it was, less 10%), 50px in, sitting on the header's bottom
    edge. Only "fun features", its dotted line and the gap under it show at first; the icon row and the
    padding under it wait below the edge. Hovering lifts the card to show them (main.js adds .is-open) ---- */
-.hd-settings { --k: 1.15; position: relative; z-index: 4; padding: 0 50px; } /* --k: the card's scale */
+.hd-settings { --k: 1.035; position: relative; z-index: 4; padding: 0 50px; } /* --k: the card's scale */
 .settings {
   --hide: calc(33.32px * var(--k)); /* the 21px icon row and the 12.32px padding under it: the title, its line and the
                      9.24px gap under the line peek up above the edge */

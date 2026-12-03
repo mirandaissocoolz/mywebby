@@ -89,6 +89,10 @@ body:has(.about) { overflow-x: clip; }
   transition: stroke-dashoffset var(--draw, 0.9s) cubic-bezier(0.55, 0.1, 0.35, 1) var(--draw-delay, 0.15s), opacity 0s var(--draw-delay, 0.15s);
 }
 .about-nav .ul { --draw: 0.6s; --draw-delay: 0.35s; }
+/* a line made of two strokes (my awards: a line along the top, then one sloping down under it) is
+   split into two paths, each drawn left to right: the top one first, then the lower one */
+.ul-two path { --draw: 0.5s; }
+.ul-armed .is-drawn .ul-two path + path { transition-delay: calc(var(--draw-delay, 0.15s) + 0.45s); }
 .about .dim { color: var(--ink-soft); }
 section { display: flex; flex-direction: column; gap: 25px; }
 
