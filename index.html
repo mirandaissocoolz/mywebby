@@ -10,21 +10,23 @@
 <link rel="apple-touch-icon" href="/tab-icon/unicorn-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Brawler&family=Newsreader:ital,opsz,wght@0,6..72,200;1,6..72,800&family=Instrument+Sans:wdth,wght@75..100,400..700&family=Mulish&family=TikTok+Sans:wght@500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anonymous+Pro&family=Brawler&family=Newsreader:ital,opsz,wght@0,6..72,200;1,6..72,800&family=Instrument+Sans:wdth,wght@75..100,400..700&family=Mulish&family=TikTok+Sans:wght@500&display=swap">
 <link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="home.css">
+<link rel="stylesheet" href="site-footer.css">
 <script>
   // Laid out on the Figma frame's 1440px grid and zoomed out (never in) by --s so that:
-  //   - the whole unicorn fits in the first screen: its bottom is FOLD px down the page,
-  //     plus a little breathing room;
-  //   - the layout is at least MIN px wide (120px side margins can give back 55px each).
+  //   - the whole header (771px: nav, headline, the unicorn, the settings tab) fits in the
+  //     first screen;
+  //   - the layout is at least MIN px wide.
   // --page-w is the layout width at that zoom, and --off is how far it differs from 1440 on
-  // each side. Wider layouts fill the window (120px side margins, unicorn flush right).
+  // each side. Wider layouts fill the window.
   (function () {
-    var MIN = 1330, FOLD = 653 + 40, FLOOR = 0.6; // unicorn bottom: 44 top + 118 header + 57 + 435 hero − 1
+    var MIN = 1330, FOLD = 771, FLOOR = 0.6;
     function fit() {
       var de = document.documentElement, r = de.style;
       var w = de.clientWidth, h = innerHeight;
-      // phones and narrow windows get the mobile layout (styles.css, max-width: 800px) unzoomed
+      // phones and narrow windows get the mobile layout (max-width: 800px) unzoomed
       if (w <= 800) { r.setProperty("--s", 1); r.removeProperty("--page-w"); r.setProperty("--off", "0px"); return; }
       var s = Math.max(FLOOR, Math.min(1, w / MIN, h / FOLD));
       var layout = Math.max(w / s, MIN);
@@ -35,131 +37,185 @@
     fit();
     addEventListener("resize", fit);
   })();
+  // The hand-drawn underlines start hidden before the page first paints (main.js draws them on),
+  // so arriving from About or Resume never shows them fully drawn for a moment.
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("ul-armed");
 </script>
 </head>
 <body>
 <div class="page home">
 
-  <header class="top">
-    <a class="logo" href="/" aria-label="Home"><span class="logo-mark"></span></a>
-    <div class="hello">
-      <h1>Designing the magical, fun and delightful :)</h1>
+  <!-- Home header, Figma "mirandaissocool.com (2.0)" → home (722:775) → header (722:1102): 771px
+       tall, the nav at the top, the headline in the middle, the settings tab at the bottom, the
+       chrome glass unicorn (glass-unicorn.js) bleeding off the right, the ribbons over it all -->
+  <header class="hd">
+    <!-- the unicorn (Figma 722:1103): one glass shape, #292930 at 20%, lit by Figma's Glass effect
+         (the Figma frame stacks two copies; the site shows one). The effect is drawn here as SVG:
+         the tint, a bright 1px rim on the edges
+         facing left and down (where Figma's light catches them), a faint rim on the rest -->
+    <div class="hd-unicorn-box" aria-hidden="true">
+      <svg class="hd-unicorn" viewBox="0 0 1076.56 771" width="1076.56" height="771" preserveAspectRatio="none">
+        <defs>
+          <path id="uni-shape" d="M215.212 145.097L296.911 83.4922C306.458 76.3193 324.707 76.8995 331.089 89.6631L452.028 332.019C469.328 366.723 492.43 386.291 529.455 398.369L659.731 440.88C683.255 448.527 711.525 436.239 723.709 416.302L781.989 320.784C795.07 299.318 818.014 275.161 841.643 265.456C897.497 242.46 956.411 275.003 978.353 328.854C1012.64 412.979 971.18 505.965 1001.4 615.724C1012.53 656.23 1039.06 681.336 1076.56 693.52H1076.51C935.156 691.463 827.191 610.555 833.836 466.988C834.258 457.6 826.083 441.143 819.543 436.08C792.222 414.825 748.445 461.134 737.105 509.71L866.801 770.524L633.254 770.999C629.878 681.336 560.574 616.357 477.346 615.407C394.117 614.458 322.597 681.389 319.169 770.735H162.574L236.784 325.53C237.417 321.838 236.625 311.976 234.938 309.075C226.393 294.518 88.3121 310.288 13.9971 300.003C61.624 256.384 104.452 228.008 155.349 190.191L17.8467 0L215.212 145.097ZM87.0957 402.237L120.443 392.84L109.749 425.794L139.975 442.729L109.11 458.47L118.508 491.816L85.5537 481.122L68.6191 511.348L52.8789 480.483L19.5312 489.882L30.2256 456.927L0 439.992L30.8643 424.252L21.4668 390.905L54.4209 401.599L71.3555 371.374L87.0957 402.237ZM168.688 238.117C159.366 238.117 151.81 245.674 151.81 254.995C151.81 264.316 159.366 271.873 168.688 271.873C178.009 271.873 185.565 264.317 185.565 254.995C185.565 245.674 178.009 238.117 168.688 238.117Z"/>
+          <filter id="uni-rim" filterUnits="userSpaceOnUse" x="-10" y="-10" width="1100" height="795" color-interpolation-filters="sRGB">
+            <!-- the faint rim all round: the shape less itself shrunk by 0.6 -->
+            <feMorphology in="SourceAlpha" operator="erode" radius="0.6" result="in"/>
+            <feComposite in="SourceAlpha" in2="in" operator="out" result="ring"/>
+            <!-- the lit rim: the part of the shape that its copy, nudged up and right, no longer covers -->
+            <feOffset in="SourceAlpha" dx="1.3" dy="-0.6" result="nudged"/>
+            <feComposite in="SourceAlpha" in2="nudged" operator="out" result="lit"/>
+            <feFlood flood-color="#f4f1eb" flood-opacity="0.1"/>
+            <feComposite in2="lit" operator="in" result="litC"/>
+            <feFlood flood-color="#f4f1eb" flood-opacity="0.03"/>
+            <feComposite in2="ring" operator="in" result="ringC"/>
+            <feMerge><feMergeNode in="ringC"/><feMergeNode in="litC"/></feMerge>
+          </filter>
+        </defs>
+        <use href="#uni-shape" fill="#292930" fill-opacity="0.2"/>
+        <use href="#uni-shape" fill="#fff" filter="url(#uni-rim)"/>
+      </svg>
+      <!-- the colourful glass (Figma 755:503): soft strokes of light inside the shape, white, purple and
+      orange. The light follows the mouse (unicorn-light.js): the glows nearest it stay bright, the rest
+      dim, and the glass edges and rim around it light up -->
+      <div class="uni-colour">
+        <span class="uni-body"><span class="uni-follow"><i class="b1"></i><i class="b2"></i><i class="b3"></i><i class="b4"></i></span><span class="uni-frost"><span class="uni-follow"><i class="b1"></i><i class="b2"></i><i class="b3"></i><i class="b4"></i></span></span></span>
+        <div class="uni-glow-wrap">
+          <svg class="hd-unicorn uni-glows" viewBox="0 0 1076.56 771" width="1076.56" height="771" preserveAspectRatio="none" fill="none">
+            <defs><clipPath id="uni-clip"><use href="#uni-shape"/></clipPath><filter id="ug0" filterUnits="userSpaceOnUse" x="-155.36" y="-159.68" width="513.22" height="470.89"><feGaussianBlur stdDeviation="50"/></filter><filter id="ug1" filterUnits="userSpaceOnUse" x="-123.9" y="-110.92" width="313.46" height="668.76"><feGaussianBlur stdDeviation="35.5"/></filter><filter id="ug2" filterUnits="userSpaceOnUse" x="-117.06" y="-110.5" width="371.51" height="307.26"><feGaussianBlur stdDeviation="35.5"/></filter><filter id="ug3" filterUnits="userSpaceOnUse" x="-110.5" y="-110.5" width="258.29" height="510.29"><feGaussianBlur stdDeviation="35.5"/></filter><filter id="ug4" filterUnits="userSpaceOnUse" x="-111.09" y="-110.5" width="350.37" height="262.26"><feGaussianBlur stdDeviation="35.5"/></filter><filter id="ug5" filterUnits="userSpaceOnUse" x="-110.5" y="-110.5" width="329.73" height="321.6"><feGaussianBlur stdDeviation="35.5"/></filter><filter id="ug6" filterUnits="userSpaceOnUse" x="-110.95" y="-110.5" width="252.6" height="268.96"><feGaussianBlur stdDeviation="35.5"/></filter><filter id="ug7" filterUnits="userSpaceOnUse" x="-66.88" y="-69.25" width="259.6" height="256.01"><feGaussianBlur stdDeviation="20.5"/></filter><filter id="ug8" filterUnits="userSpaceOnUse" x="-83.25" y="-73.86" width="192" height="286.63"><feGaussianBlur stdDeviation="16"/></filter><filter id="ug9" filterUnits="userSpaceOnUse" x="-79.18" y="-69.8" width="418.33" height="293.75"><feGaussianBlur stdDeviation="15"/></filter><filter id="ug10" filterUnits="userSpaceOnUse" x="-69.59" y="-70.61" width="300.41" height="286.43"><feGaussianBlur stdDeviation="15"/></filter><filter id="ug11" filterUnits="userSpaceOnUse" x="-74.59" y="-72.59" width="268.92" height="443.13"><feGaussianBlur stdDeviation="15"/></filter><filter id="ug12" filterUnits="userSpaceOnUse" x="-129.83" y="-123.32" width="374.48" height="303.99"><feGaussianBlur stdDeviation="32.5"/></filter><filter id="ug13" filterUnits="userSpaceOnUse" x="-121.5" y="-121.5" width="330.29" height="320.38"><feGaussianBlur stdDeviation="32.5"/></filter><filter id="ug14" filterUnits="userSpaceOnUse" x="-126.2" y="-121.5" width="340.13" height="292.65"><feGaussianBlur stdDeviation="32.5"/></filter><filter id="ug15" filterUnits="userSpaceOnUse" x="-115.04" y="-105.75" width="295.25" height="292.55"><feGaussianBlur stdDeviation="27"/></filter></defs>
+            <g clip-path="url(#uni-clip)"><g transform="scale(1.026498)" opacity="0.66">
+              <path transform="translate(406.9 261.94)" d="M 32.77 41.38 C 32.77 41.66 32.77 50.72 33.63 65.88 C 35.07 90.91 68.72 112.95 83.79 123.08 C 88.77 126.42 117.74 134.35 158.94 145.77 C 180.65 151.79 188.38 155.45 191.84 156.71 C 193.09 157.17 161.49 142.74 115.75 119.66 C 96.99 110.19 87.79 104.16 75.39 95.28 C 47.35 75.2 26.59 56.24 16.76 44.38 C 2.35 26.98 2.55 11.44 0.2 1.15 C -1.36 -5.68 5.82 18.62 30.43 56.08 C 43.5 75.98 60.24 90.07 73.2 103.25 C 90.29 120.62 105.01 130.02 125.66 137.27 C 157.55 146.3 188.29 155.05 193.17 155.62 C 195.5 155.87 197.53 156.05 203.86 157.2" stroke="#f4f1eb" stroke-opacity="0.51" stroke-width="4" stroke-linejoin="round" filter="url(#ug0)"/>
+              <path transform="translate(155.53 288.9)" d="M 42.93 4.12 C 48.46 4.12 61.26 4.94 64.95 6.76 C 66.74 7.64 68.1 8.89 68.91 11.81 C 74.03 30.26 68.88 49.31 66.14 56.85 C 65.5 58.63 64.49 60.31 64.45 59.15 C 63.81 42.04 63.14 20.43 57.06 12.25 C 52.61 6.26 37.94 3.51 20.07 0.52 C 14.45 -0.42 6.68 0.15 3.67 0.42 C -13.4 1.96 59.26 5.52 69.49 14.74 C 76.29 20.86 74.92 36.42 65.83 92.49 C 63.7 105.6 58.21 126.97 50.89 163.84 C 47.46 181.1 46.39 195.76 46.15 201.77 C 46.02 204.91 51.3 184.88 57.12 152.03 C 62.52 121.5 66.79 93.57 71.86 73.2 C 75.42 58.9 77.6 51.87 78.67 48.03 C 79.06 46.64 75.76 62.46 65.86 124.69 C 57.7 175.93 46.1 267.54 39.6 313.76 C 33.09 359.97 32.79 358.13 34.13 337.79 C 35.47 317.46 38.48 278.69 42.38 246.91 C 49.22 191.27 56.59 164.92 57.87 162.45 C 58.8 160.67 59.14 170.42 53.07 216.63 C 47.55 258.73 35.27 338.43 28.97 380.39 C 22.67 422.35 22.27 424.08 22.02 423.83 C 21.76 423.59 21.66 421.31 24.02 396.91 C 26.37 372.51 31.18 326.06 33.52 303.12 C 35.86 280.17 35.58 282.13 30.36 307.73 C 25.15 333.33 15.01 382.51 9.5 408.73 C 3.98 434.96 3.41 436.74 2.64 438.79 C 1.88 440.84 0.94 443.11 0 447.34" stroke="#f4f1eb" stroke-opacity="0.51" stroke-width="4" stroke-linejoin="round" filter="url(#ug1)"/>
+              <path transform="translate(707.85 671.8)" d="M 91.3 0 C 91.3 4.11 92.54 17.36 103.72 42.42 C 113.27 63.84 120.21 68.65 123.23 73.58 C 129.77 84.26 99.03 50.41 95.69 46.44 C 94.84 45.43 107.71 53.62 120.15 64.05 C 124.17 67.43 121.82 68.72 100.76 71.83 C 79.71 74.95 39.57 80.31 17.7 83.08 C -4.17 85.86 -6.56 85.88 14.93 85.98 C 36.42 86.08 81.85 86.26 93.73 84.12 C 82.54 77.5 52.75 72.53 60.95 71.87 C 75.18 71.59 109.85 71.4 143.95 70.08" stroke="#f4f1eb" stroke-opacity="0.51" stroke-width="4" stroke-linejoin="round" filter="url(#ug2)"/>
+              <path transform="translate(937.86 319.52)" d="M 0 0 C 3.38 7.64 12.35 31.34 16.01 62.12 C 18.73 85.02 18.42 123.15 18.86 155.37 C 19.29 187.59 19.26 212.87 20.47 232.51 C 22.5 265.52 27.53 281.61 29.48 286.14 C 30.36 288.18 31.79 289.29 32.34 289 C 37.29 286.44 23.73 259.81 12.23 217.24 C 6.33 195.4 4.42 172.04 2.76 140.19 C 1.09 108.35 0.78 68.46 1.49 46.4 C 2.19 24.35 3.93 21.33 7.95 15.7" stroke="#f4f1eb" stroke-opacity="0.51" stroke-width="4" stroke-linejoin="round" filter="url(#ug3)"/>
+              <path transform="translate(921.74 637.79)" d="M 65.23 0 C 66.56 1.81 78.45 15.76 97 31.73 C 108.07 41.26 120.86 40.28 127.95 39.76 C 128.79 39.7 123.3 38.18 103.24 36.2 C 83.18 34.22 48.53 31.35 29.22 29.43 C 6.92 27.2 2.19 24.82 0.17 22.96 C -0.59 22.27 1.33 20.85 3 20.32 C 6.58 19.87 36.3 24.3 79.36 31.1 C 94.67 33.55 96.71 34 98.8 34.45" stroke="#f4f1eb" stroke-opacity="0.51" stroke-width="4" stroke-linejoin="round" filter="url(#ug4)"/>
+              <path transform="translate(-4.6 -16.44)" d="M 84.55 89.37 C 84.15 86.83 77.9 71.31 47.61 27.42 C 41.28 18.26 38.25 15.78 36.9 15.33 C 35.54 14.87 35.6 16.78 36.07 18.57 C 36.54 20.36 37.42 21.97 49.88 35.71 C 62.33 49.45 86.32 75.27 97.53 87.93 C 108.73 100.6 106.43 99.33 90.26 83.09 C 74.09 66.85 44.13 35.68 29.74 20.41 C 15.36 5.14 17.46 6.71 30.09 18.86 C 66.05 53.43 88.97 75.42 86.81 71.62 C 82.87 66.68 76.36 60.42 59.46 46.92 C 46.59 36.86 24.99 20.3 0 0" stroke="#f4f1eb" stroke-opacity="0.51" stroke-width="4" stroke-linejoin="round" filter="url(#ug5)"/>
+              <path transform="translate(129.88 225.26)" d="M 22.93 0 C 20.54 1.5 10.88 10.02 4.21 18.68 C 1.41 22.32 0.59 26.57 0.07 30.2 C -0.45 33.8 2.01 37.77 5.62 41.35 C 11.49 47.19 18.98 47.42 22.01 47.56 C 31.15 47.96 12.2 26.65 10.9 19.13 C 10.06 14.3 11.22 9.2 11.17 6.28 C 11.15 5.44 9.11 6.65 8.12 8.16 C 7.13 9.66 6.73 11.6 6.53 14.09 C 6.32 16.59 6.32 19.58 8.9 26.13" stroke="#f4f1eb" stroke-opacity="0.51" stroke-width="4" stroke-linejoin="round" filter="url(#ug6)"/>
+              <path transform="translate(-3.2 374.78)" d="M 126.35 48.27 C 126.35 54.64 124.61 74.73 119.92 85.56 C 114.68 97.64 103.53 102.4 87.77 109.83 C 63.53 121.26 48.01 115 47.3 114.13 C 46.62 113.3 50.89 113.11 57.17 112.32 C 68.49 110.88 81.23 106.55 92.92 101.73 C 114.25 92.94 121.8 83.96 125.2 79.31 C 126.57 77.44 127.1 75.17 127.19 73.56 C 127.22 72.96 126.07 73 125.31 73.33 C 123.75 74.01 119.8 77.4 108.55 83.42 C 100.97 87.46 88.78 91.85 78.12 95.33 C 67.46 98.82 58.48 100.84 50.65 101.99 C 36.5 104.08 28.76 103.33 26.76 102.73 C 22.49 101.43 13.79 92.45 7.03 83.92 C 2.87 78.68 1.07 72.04 0 68.76 C -0.21 68.11 12.29 78.02 28.13 90.29 C 33.14 94.17 32.16 93.15 26.14 84.8 C 20.12 76.45 9.12 60.76 3.87 52.99 C -1.38 45.22 -0.55 45.84 2.79 53.87 C 6.12 61.9 11.93 77.31 15.26 85.84 C 18.58 94.36 19.24 95.54 19.74 95.52 C 20.23 95.5 20.55 94.24 18.56 82.45 C 16.57 70.65 12.27 48.35 10 36.21 C 7.49 22.8 7.22 19.57 6.54 17.11 C 6.3 16.24 5.11 24.92 8.1 47.93 C 10.21 64.19 17.18 89.17 20.57 102.77 C 23.96 116.37 24.5 117.68 25.07 117.62 C 26.98 117.41 26.67 110.62 23.79 86.6 C 21.38 66.48 15.78 30.41 13.04 13.33 C 10.29 -3.75 10.24 -0.7 10.45 2.45 C 10.67 5.59 11.14 8.74 15.86 24.46 C 20.58 40.18 29.52 68.38 34.34 83.33 C 39.15 98.27 39.56 99.11 40.85 99.82" stroke="#f4f1eb" stroke-opacity="0.51" stroke-width="4" stroke-linejoin="round" filter="url(#ug7)"/>
+              <path transform="translate(193.37 292.29)" d="M 36.75 14.57 C 36.75 14.66 35.7 29.63 33.56 55.06 C 32.19 71.29 30.01 79.53 27.69 93.78 C 25.77 105.53 21.51 126.32 19.81 129.25 C 18.1 132.18 18.88 116.58 21.36 96.16 C 23.84 75.73 28 50.95 30.18 35.91 C 33.01 16.42 32.06 9.98 30.5 6.97 C 28.82 3.7 15.58 2.23 3.06 0.33 C -11.25 -1.86 29.08 7.47 32.25 11.6 C 32.95 14.07 33.02 24.11 30.58 53.54 C 28.27 74.26 23.81 106.72 19.22 140.78" stroke="#fe7814" stroke-opacity="0.15" stroke-width="24" stroke-linejoin="round" filter="url(#ug8)"/>
+              <path transform="translate(231.75 598.62)" d="M 270.15 4.92 C 266.45 4.53 243.28 1.55 223.87 0.31 C 206.36 -0.8 189.42 1.13 176.3 4.73 C 159.54 9.32 142.67 19.35 125.47 31.26 C 105.23 45.27 94.69 58.85 91.06 64.26 C 87.31 69.86 84.31 79.64 78.81 97.05 C 64.52 142.2 67.16 147.53 67.19 148.75 C 67.23 150.52 69.51 144.3 71.53 136.89 C 75.87 120.95 82.34 100.66 92.08 81.88 C 101.51 63.7 112.99 51.57 120.14 44.27 C 124.36 39.95 129.62 35.99 136.01 30.66 C 141.11 26.42 157.53 20.14 177.15 12.7 C 181.17 11.17 165.96 16.04 142.29 26.87 C 121.24 36.51 110.12 47.41 103.53 53.89 C 95.1 62.18 86.59 76.84 77.84 96.69 C 61.95 132.68 64.8 139.65 63.18 149.52 C 62.37 154.42 21.5 150.79 1.66 153.4 C -10.18 154.95 44.8 153.22 60.91 151.46 C 77.02 149.69 77.1 146.68 80.49 132.01 C 83.89 117.34 90.6 91.11 94.37 76.97 C 98.14 62.84 98.78 61.6 99.73 60.57" stroke="#d94eff" stroke-opacity="0.19" stroke-width="24" stroke-linejoin="round" filter="url(#ug9)"/>
+              <path transform="translate(402.39 258.34)" d="M 16.69 39.73 C 17.23 44.02 22.37 57.15 36.53 76.07 C 43.48 85.35 60.01 96.65 68.11 103.38 C 76.86 110.66 81.5 113.58 89 118.38 C 95.87 122.77 104.6 126.22 115.95 129.99 C 129.38 134.44 137.91 136.11 137.86 136.13 C 134.42 137.2 122.49 132.97 104.26 126.1 C 94.9 122.57 85.81 117.75 78.29 113.43 C 64.86 105.7 54.59 96.8 46.27 89.42 C 42.77 86.32 41.11 84.14 36.18 75.91 C 31.25 67.68 23.2 53.36 16.75 40.15 C 10.31 26.94 5.71 15.27 3.22 8.85 C 0.73 2.42 0.5 1.59 0.17 0.57 C -0.17 -0.44 -0.59 -1.61 5.26 11.46 C 11.1 24.54 23.24 51.89 30.47 67.54 C 39.24 86.52 42.54 90.4 50.23 95.78 C 56.94 100.47 69.89 108.41 79.66 113.79 C 89.44 119.18 95.78 121.59 101.86 123.55 C 107.94 125.51 113.56 126.96 120.27 129.54 C 126.98 132.13 134.62 135.81 141.99 138.83 C 149.36 141.85 156.23 144.1 161.82 146.81" stroke="#d94eff" stroke-opacity="0.19" stroke-width="24" stroke-linejoin="round" filter="url(#ug10)"/>
+              <path transform="translate(911.68 370.64)" d="M 125.33 301.54 C 125.22 301.54 125.11 301.54 102.86 301.25 C 80.61 300.96 36.23 300.39 15.32 299.62 C -5.59 298.84 -1.69 297.88 7.02 296.99 C 29.08 294.72 45.01 294.11 59.56 293.68 C 94.8 292.64 120.07 294.51 121.52 294.93 C 121.83 295.03 118.71 294.55 100.57 289.98 C 82.43 285.41 48.71 276.68 32.01 271.9 C 15.31 267.13 16.66 266.57 18.26 266.29 C 25.31 265.04 35.28 268.82 75.84 286.7 C 85.47 290.95 90.8 291.98 80.84 281.62 C 70.88 271.26 45.59 249.19 33.65 237.6 C 21.7 226.01 23.88 225.57 26.75 226.71 C 33.7 229.46 53.18 250.57 77.55 275.73 C 85.38 283.81 84.5 281.92 79.88 275.58 C 67.25 258.24 54.19 237.95 47.08 221.71 C 44.08 214.87 43.56 210.34 43.06 195.88 C 41.7 157.02 42.87 126.71 44 125.54 C 46.79 122.66 44.88 142.78 47.34 160.68 C 49.8 178.59 54.34 200.73 57.87 215.58 C 63.08 237.5 66.68 245.83 65.67 243.84 C 63.99 240.54 60.86 232.16 57.03 218.12 C 53.2 204.08 49.01 184.54 46.85 163.41 C 44.68 142.28 44.67 120.16 46.02 100.92 C 47.37 81.68 50.08 66 51.89 48.8 C 55.6 13.46 54.98 -3.59 54.3 0.63 C 53.46 5.86 51.17 29.67 47.35 68.99 C 45.56 87.47 45.95 103.11 47.12 119.63 C 49.51 153.23 54.18 174.14 56.41 181.42 C 63.99 197.5 72.13 208.38 75.75 211.58 C 77.4 212.94 78.66 213.76 79.97 214.61" stroke="#d94eff" stroke-opacity="0.19" stroke-width="24" stroke-linejoin="round" filter="url(#ug11)"/>
+              <path transform="translate(7.99 241.68)" d="M 76.25 0.38 C 76.25 0.26 73.99 0.42 61.58 5.42 C 32.4 17.19 6.53 34.99 1.12 43.78 C -8.33 59.17 44.31 44.61 67.35 41.19 C 80.15 39.29 95.53 39.84 102.51 39.95 C 107.7 40.04 75.63 42.11 34.22 43.36 C 18.89 43.82 68.81 27.9 74.67 23.04 C 76.2 21.77 52.81 25.53 29.1 29.44 C 22.36 30.55 54.23 7.97 64.41 0.13 C 66.95 -1.82 46.49 18.76 38.89 27.44 C 31.3 36.12 32.68 36.97 39.37 38.92 C 77.15 49.92 97.35 49.81 103.11 49.57 C 123.15 48.73 48.23 50.3 40.22 51.76 C 35.13 53.08 56.76 53.29 77.95 52.32 C 75.68 51.78 46.97 51.14 17.39 50.47" stroke="#d94eff" stroke-opacity="0.19" stroke-width="24" stroke-linejoin="round" filter="url(#ug12)"/>
+              <path transform="translate(21.83 3.1)" d="M 0 0 C 0 0.11 0.66 1.48 12.63 18.13 C 23.74 33.61 45.83 62.8 52.31 68.71 C 61.83 77.38 32.04 27.8 19.54 12.15 C 14.51 5.84 11.43 3.4 10.32 2.82 C 9.21 2.23 9.97 3.74 21.72 15.13 C 33.47 26.53 56.17 47.78 69.21 59.66 C 82.24 71.55 84.91 73.43 85.93 73.62 C 87.29 73.88 74.54 62.41 50.71 45.87 C 38.15 37.15 23.4 29.58 17.08 25.5 C 12.98 21.52 39.26 36.84 61.45 49.16 C 59.65 46.27 31.35 24.81 1.43 2.69" stroke="#d94eff" stroke-opacity="0.19" stroke-width="24" stroke-linejoin="round" filter="url(#ug13)"/>
+              <path transform="translate(80.29 243.12)" d="M 24.19 49.65 C 24.75 49.65 58.7 49.65 84.53 48.51 C 92.43 48.16 26.35 45.1 16.11 43.7 C 5.87 42.3 37.26 41.84 52.41 41.04 C 67.55 40.24 65.5 39.12 50.39 37 C 35.27 34.89 7.16 31.81 1.23 27.16 C -4.7 22.52 12.4 16.38 18.03 13.29 C 20.7 11.82 8.07 10.81 6.28 10.54 C 11.73 8.34 20.02 4.69 24.64 1.52 C 25.66 0.38 23.99 0.19 18.92 0" stroke="#d94eff" stroke-opacity="0.19" stroke-width="24" stroke-linejoin="round" filter="url(#ug14)"/>
+              <path transform="translate(-0.24 423.36)" d="M 1.44 11.19 C 4.47 11.32 16.29 12.98 20.05 11.17 C 24.03 9.25 4 0.09 2.97 0.03 C -10.04 -0.75 23.95 16.01 22.4 16.27 C 21.78 16.37 22.14 17.71 22.73 18.69 C 26.31 24.66 35.75 28.04 39.9 29.6 C 40.78 29.93 35.3 41.38 30.24 56.26 C 28.71 60.74 30.35 59.29 32.61 56.68 C 38.01 50.44 42.43 45.63 42 45.83 C 40.11 46.73 35.6 50.52 33.71 52.6 C 31.82 54.68 32.88 55.26 36.32 54.46 C 39.76 53.65 45.55 51.42 48.77 50.97 C 51.99 50.52 52.47 51.91 52.98 54.83 C 54.26 62.1 55.92 71.14 58.15 78.31 C 59 81.02 59.36 81.8 59.03 77.2 C 58.7 72.6 57.68 62.57 57.17 58.61 C 56.66 54.64 56.7 57.05 56.95 58.92 C 57.2 60.8 57.67 62.07 58.2 63.05 C 58.73 64.02 59.32 64.65 61.18 63.03 C 63.04 61.41 66.16 57.52 67.5 56.38 C 72.71 51.95 66.77 71.82 67.36 71.57 C 67.54 71.49 66.56 72.58 66.7 72.99 C 70.61 72.52 74.56 70.43 75.21 69.73 C 75.18 69.54 74.41 69.69 73.62 69.84" stroke="#fe7814" stroke-opacity="0.34" stroke-width="24" stroke-linejoin="round" filter="url(#ug15)"/>
+            </g></g>
+          </svg>
+        </div>
+        <span class="uni-light"></span>
+        <span class="uni-disp d1"></span>
+        <span class="uni-disp d2"></span>
+        <span class="uni-rimlight"></span>
+      </div>
     </div>
-    <!-- Figma "Header Update" 681:1627: Work and About are now one icon (component 681:1974),
-         a round user icon that opens into an "About" pill on hover -->
-    <nav class="nav" aria-label="Main">
-      <a class="about-pill" href="/about" aria-label="About"><img src="assets/header/user.svg" alt="" width="23.3333" height="23.3333"><span class="about-label" aria-hidden="true">About</span></a>
+
+    <!-- the same nav as About and Resume (Figma 722:1109); here "miranda su" is the page you're on,
+         underlined. "loves …" is rewritten every 10 seconds (loves.js) -->
+    <nav class="hd-nav" aria-label="Main">
+      <div class="nav-name"><a class="hd-name" href="/" aria-current="page"><span>miranda su</span><svg class="ul" aria-hidden="true" width="75.0885" height="2.43496" viewBox="0 0 75.0885 2.43496" preserveAspectRatio="none"><path pathLength="1" d="M74.5885 1.79947L74.4885 1.7991C73.5639 1.85756 72.853 1.87674 72.3559 1.85664C71.8588 1.83654 71.3623 1.788 70.8664 1.71102C70.3705 1.63404 69.8746 1.61306 69.3787 1.64809C68.8827 1.68312 68.3863 1.7342 67.8893 1.80131C67.3923 1.86842 66.8957 1.91133 66.3995 1.93003C65.9032 1.94873 65.4062 1.91428 64.9085 1.82669C64.4108 1.7391 63.914 1.73515 63.4182 1.81483C62.9225 1.89452 62.4254 1.91348 61.927 1.87172C61.4287 1.82996 60.9317 1.7895 60.4362 1.75036C59.9407 1.71122 59.4447 1.70056 58.9483 1.71839C58.4519 1.73622 57.9552 1.73714 57.4583 1.72115C56.9614 1.70516 56.4643 1.70304 55.9671 1.7148C55.4699 1.72656 54.9728 1.70373 54.4759 1.64632C53.9789 1.58891 53.4819 1.57408 52.9848 1.60184C52.4876 1.62959 51.9908 1.64946 51.4942 1.66144C50.9977 1.67341 50.501 1.71251 50.0041 1.77872C49.5073 1.84494 49.0106 1.8445 48.5142 1.77743C48.0178 1.71035 47.5212 1.69133 47.0243 1.72037C46.5275 1.7494 46.0307 1.76792 45.5339 1.77593C45.0371 1.78393 44.5403 1.78942 44.0435 1.7924C43.5467 1.79537 43.0499 1.79669 42.5531 1.79636C42.0563 1.79602 41.5597 1.76424 41.0632 1.701C40.5667 1.63776 40.0699 1.62218 39.5729 1.65426C39.076 1.68633 38.5791 1.70092 38.0823 1.69803C37.5854 1.69515 37.0887 1.66905 36.5921 1.61974C36.0955 1.57044 35.5986 1.59239 35.1012 1.68559C34.6039 1.77879 34.1069 1.80999 33.6102 1.77919C33.1135 1.74839 32.617 1.70409 32.1205 1.64627C31.6241 1.58846 31.1275 1.57051 30.6308 1.59243C30.1341 1.61434 29.6377 1.61749 29.1417 1.60186C28.6456 1.58623 28.1491 1.57955 27.6523 1.58183C27.1555 1.5841 26.6582 1.57736 26.1605 1.5616C25.6628 1.54584 25.1654 1.56816 24.6682 1.62857C24.171 1.68897 23.6747 1.70676 23.1793 1.68195C22.684 1.65714 22.1875 1.60711 21.69 1.53188C21.1924 1.45665 20.6952 1.45119 20.1983 1.51549C19.7015 1.5798 19.2049 1.62127 18.7086 1.63992C18.2124 1.65856 17.7156 1.669 17.2182 1.67124C16.7209 1.67347 16.2242 1.66077 15.7284 1.63315C15.2325 1.60552 14.7364 1.584 14.2402 1.56859C13.7441 1.55318 13.248 1.52886 12.7521 1.49563C12.2562 1.46241 11.7598 1.43834 11.2629 1.42343C10.7659 1.40852 10.2718 1.35608 9.78051 1.2661C9.28924 1.17613 8.79493 1.12464 8.29757 1.11164C7.80021 1.09864 7.30548 1.05158 6.81338 0.970469C6.32128 0.889357 5.82782 0.827158 5.33301 0.783873C4.8382 0.740588 4.33887 0.758702 3.83499 0.838215C3.33112 0.917729 2.83431 0.903914 2.34456 0.796771C1.8548 0.689629 1.42688 0.607006 1.06078 0.548904C0.694691 0.490802 0.509708 0.484499 0.505835 0.529997L0.599723 0.60601L0.500025 0.598243" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></a><span class="loves" role="img" aria-label="loves"></span></div>
+      <div class="hd-links"><a href="/about">about</a><a href="/resume">resume</a></div>
     </nav>
+
+    <div class="hd-text">
+      <h1>Designing the <span class="hd-magical">magical,<svg class="ul" aria-hidden="true" width="118.533" height="7.58794" viewBox="0 0 118.533 7.58794" preserveAspectRatio="none"><path pathLength="1" d="M117.533 1C117.506 1 117.478 1 102.993 1.37558C88.508 1.75116 59.5662 2.50233 41.283 3.36426C22.9998 4.2262 16.2521 5.17615 11.8151 5.71865C7.37814 6.26114 5.45626 6.3674 4.05764 6.44047C2.65902 6.51353 1.8419 6.55017 1.00002 6.58792" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></span> fun and delightful :)</h1>
+      <p>Hi I’m Miranda, a visual and product designer at the University of Waterloo.</p>
+    </div>
+
+    <!-- fun features (Figma 760:527): a green card peeking up from the header's bottom edge, only
+         "fun features" and its dotted line showing. Hovering (or pressing, on touch screens and
+         keyboards) lifts it to show three switches, each drawn from its Figma component's variants:
+         the default variant at half strength until hovered, at full strength on hover, and the
+         second variant once switched on. Sound (sfx.js: the speaker crossed out = muted), the star
+         cursor (glimmer-cursor.js: the star filled = on) and my inspiration (the folder opens; what
+         it shows is still to come) -->
+    <div class="hd-settings">
+      <div class="settings">
+        <button class="settings-tab" type="button" aria-expanded="false" aria-controls="settings-icons">fun features</button>
+        <span class="settings-line" aria-hidden="true"></span>
+        <div class="settings-icons" id="settings-icons" inert>
+          <button class="sound" type="button" aria-label="Mute sounds" aria-pressed="false"><svg viewBox="0 0 32 32" width="16" height="16" aria-hidden="true"><g class="v-def"><path d="M10 21H4C3.73478 21 3.48043 20.8946 3.29289 20.7071C3.10536 20.5196 3 20.2652 3 20V12C3 11.7348 3.10536 11.4804 3.29289 11.2929C3.48043 11.1054 3.73478 11 4 11H10L19 4V28L10 21Z"/><path d="M10 11V21"/><path d="M24 13.3564C24.6433 14.0869 24.9982 15.0268 24.9982 16.0002C24.9982 16.9735 24.6433 17.9135 24 18.6439"/><path d="M27.709 10C29.1848 11.6501 30.0008 13.7862 30.0008 16C30.0008 18.2138 29.1848 20.3499 27.709 22"/></g><g class="v-alt"><path d="M6 5L26 27"/><path d="M10 11V21"/><path d="M24 13.3589C24.6433 14.0893 24.9982 15.0293 24.9982 16.0026C24.9982 16.976 24.6433 17.9159 24 18.6464"/><path d="M19 19.2999V27.9999L10 20.9999H4C3.73478 20.9999 3.48043 20.8945 3.29289 20.707C3.10536 20.5195 3 20.2651 3 19.9999V11.9999C3 11.7347 3.10536 11.4803 3.29289 11.2928C3.48043 11.1053 3.73478 10.9999 4 10.9999H10L10.8525 10.3374"/><path d="M14.0186 7.87375L18.9998 4V13.3538"/><path d="M27.709 10C29.1848 11.6501 30.0008 13.7862 30.0008 16C30.0008 18.2138 29.1848 20.3499 27.709 22"/></g></svg></button>
+          <button class="shooting-star" type="button" aria-label="Glimmer cursor" aria-pressed="false"><svg viewBox="0 0 32 32" width="16" height="16" aria-hidden="true"><g class="v-def"><path d="M20.5002 16.2074L24.9727 18.8986C25.0872 18.9692 25.2199 19.0044 25.3544 18.9999C25.4888 18.9953 25.6188 18.9511 25.7282 18.8728C25.8375 18.7945 25.9214 18.6857 25.9691 18.56C26.0168 18.4343 26.0264 18.2973 25.9965 18.1661L24.7802 13.1424L28.7602 9.78238C28.8625 9.69618 28.9368 9.58144 28.9735 9.45282C29.0102 9.32421 29.0078 9.18756 28.9664 9.06034C28.9251 8.93313 28.8468 8.82113 28.7415 8.73866C28.6362 8.65619 28.5086 8.607 28.3752 8.59738L23.1515 8.18363L21.139 3.41613C21.0857 3.29257 20.9974 3.18731 20.885 3.11336C20.7726 3.03941 20.641 3 20.5065 3C20.3719 3 20.2403 3.03941 20.1279 3.11336C20.0155 3.18731 19.9272 3.29257 19.874 3.41613L17.8615 8.18363L12.6377 8.59738C12.5038 8.60588 12.3755 8.65426 12.2693 8.73629C12.163 8.81832 12.0838 8.93025 12.0417 9.05769C11.9996 9.18513 11.9967 9.32224 12.0331 9.45138C12.0696 9.58053 12.1439 9.69581 12.2465 9.78238L16.2265 13.1424L15.0002 18.1661C14.9704 18.2973 14.9799 18.4343 15.0276 18.56C15.0753 18.6857 15.1592 18.7945 15.2685 18.8728C15.3779 18.9511 15.5079 18.9953 15.6423 18.9999C15.7768 19.0044 15.9095 18.9692 16.024 18.8986L20.5002 16.2074Z"/><path d="M10.3062 14.6938L3 22.0001"/><path d="M11.6575 22.3423L5 28.9998"/><path d="M20.785 22.2148L14 28.9998"/></g><g class="v-alt"><path class="fill" d="M29.4046 10.5476L25.8971 13.5076L26.9671 17.9314C27.0447 18.2516 27.0257 18.5877 26.9125 18.8972C26.7992 19.2066 26.5968 19.4756 26.3308 19.6701C26.0617 19.8679 25.74 19.9816 25.4064 19.997C25.0727 20.0123 24.742 19.9286 24.4558 19.7564L20.4996 17.3751L16.5433 19.7576C16.2573 19.9303 15.9265 20.0143 15.5927 19.999C15.259 19.9836 14.9373 19.8696 14.6683 19.6714C14.4019 19.4772 14.199 19.2083 14.0855 18.8988C13.972 18.5893 13.953 18.253 14.0308 17.9326L15.1008 13.5089L11.5946 10.5476C11.3407 10.333 11.1564 10.0476 11.0653 9.72784C10.9743 9.40808 10.9805 9.06844 11.0832 8.75223C11.1859 8.43602 11.3805 8.15756 11.6421 7.95237C11.9037 7.74718 12.2205 7.62455 12.5521 7.60012L17.1696 7.23512L18.9458 3.02762C19.0756 2.72293 19.292 2.46311 19.5683 2.28048C19.8446 2.09786 20.1684 2.00049 20.4996 2.00049C20.8307 2.00049 21.1546 2.09786 21.4309 2.28048C21.7071 2.46311 21.9236 2.72293 22.0533 3.02762L23.8296 7.23512L28.4471 7.60012C28.7787 7.62455 29.0954 7.74718 29.3571 7.95237C29.6187 8.15756 29.8132 8.43602 29.916 8.75223C30.0187 9.06844 30.0249 9.40808 29.9338 9.72784C29.8427 10.0476 29.6585 10.333 29.4046 10.5476ZM11.0133 13.9864C10.9205 13.8934 10.8102 13.8196 10.6888 13.7693C10.5674 13.719 10.4372 13.6931 10.3058 13.6931C10.1744 13.6931 10.0443 13.719 9.92289 13.7693C9.80149 13.8196 9.6912 13.8934 9.59833 13.9864L2.29208 21.2926C2.10444 21.4803 1.99902 21.7348 1.99902 22.0001C1.99902 22.2655 2.10444 22.52 2.29208 22.7076C2.47972 22.8953 2.73422 23.0007 2.99958 23.0007C3.26494 23.0007 3.51944 22.8953 3.70708 22.7076L11.0133 15.4014C11.1063 15.3085 11.1801 15.1982 11.2304 15.0768C11.2807 14.9554 11.3066 14.8253 11.3066 14.6939C11.3066 14.5625 11.2807 14.4323 11.2304 14.3109C11.1801 14.1895 11.1063 14.0792 11.0133 13.9864ZM10.9508 21.6351L4.29208 28.2926C4.19917 28.3855 4.12547 28.4958 4.07519 28.6172C4.0249 28.7386 3.99902 28.8687 3.99902 29.0001C3.99902 29.1315 4.0249 29.2616 4.07519 29.383C4.12547 29.5044 4.19917 29.6147 4.29208 29.7076C4.47972 29.8953 4.73422 30.0007 4.99958 30.0007C5.13097 30.0007 5.26108 29.9748 5.38248 29.9245C5.50387 29.8742 5.61417 29.8005 5.70708 29.7076L12.3646 23.0489C12.5442 22.8598 12.6429 22.6081 12.6395 22.3473C12.6362 22.0865 12.5311 21.8374 12.3467 21.653C12.1623 21.4686 11.9132 21.3635 11.6524 21.3602C11.3916 21.3568 11.1399 21.4555 10.9508 21.6351ZM20.0758 21.5101L13.2896 28.2951C13.1967 28.388 13.123 28.4983 13.0727 28.6197C13.0224 28.7411 12.9965 28.8712 12.9965 29.0026C12.9965 29.134 13.0224 29.2641 13.0727 29.3855C13.123 29.5069 13.1967 29.6172 13.2896 29.7101C13.4772 29.8978 13.7317 30.0032 13.9971 30.0032C14.1285 30.0032 14.2586 29.9773 14.38 29.927C14.5014 29.8767 14.6117 29.803 14.7046 29.7101L21.4896 22.9251C21.6772 22.7376 21.7827 22.4833 21.7828 22.2181C21.7829 21.9528 21.6777 21.6984 21.4902 21.5107C21.3027 21.3231 21.0484 21.2176 20.7831 21.2175C20.5179 21.2174 20.2635 21.3226 20.0758 21.5101Z"/></g></svg></button>
+          <button class="inspo" type="button" aria-label="My inspiration" aria-pressed="false"><svg viewBox="0 0 32 32" width="16" height="16" aria-hidden="true"><g class="v-def"><path class="fill" d="M29 11V25.1112C28.9993 25.612 28.8001 26.092 28.4461 26.4461C28.092 26.8001 27.612 26.9993 27.1112 27H5C4.46957 27 3.96086 26.7893 3.58579 26.4142C3.21071 26.0391 3 25.5304 3 25V8C3 7.46957 3.21071 6.96086 3.58579 6.58579C3.96086 6.21071 4.46957 6 5 6H11.6663C12.0988 6.00107 12.5196 6.14132 12.8663 6.4L16.3337 9H27C27.5304 9 28.0391 9.21071 28.4142 9.58579C28.7893 9.96086 29 10.4696 29 11Z"/></g><g class="v-alt"><path class="fill" d="M30.625 13.83C30.4394 13.5727 30.1952 13.3632 29.9127 13.2189C29.6301 13.0746 29.3173 12.9995 29 13H27V11C27 10.4696 26.7893 9.96086 26.4142 9.58579C26.0391 9.21071 25.5304 9 25 9H16.3337L12.8675 6.4C12.5207 6.14148 12.1 6.00125 11.6675 6H5C4.46957 6 3.96086 6.21071 3.58579 6.58579C3.21071 6.96086 3 7.46957 3 8V26C3 26.2652 3.10536 26.5196 3.29289 26.7071C3.48043 26.8946 3.73478 27 4 27H26.3875C26.5974 27 26.802 26.934 26.9722 26.8113C27.1425 26.6886 27.2699 26.5154 27.3363 26.3162L30.8975 15.6325C30.9976 15.3319 31.0252 15.0118 30.9778 14.6985C30.9304 14.3852 30.8095 14.0876 30.625 13.83ZM11.6675 8L15.4 10.8C15.5731 10.9298 15.7836 11 16 11H25V13H8.72125C8.30147 13 7.89232 13.132 7.55176 13.3775C7.2112 13.6229 6.95651 13.9693 6.82375 14.3675L5 19.8375V8H11.6675Z"/></g></svg></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- the ribbons (Figma 722:1131): orange, then pink, then purple, each painted on slowly along
+         its own length by a soft brush (home.css), then left to glow -->
+    <span class="hd-gradient" aria-hidden="true"><svg width="1917.36" height="902.034" viewBox="0 0 1917.36 902.034" preserveAspectRatio="none" fill="none" overflow="visible">
+      <defs><filter id="ribbon-feather" filterUnits="userSpaceOnUse" x="-400" y="-400" width="2717.36" height="1702.03"><feGaussianBlur stdDeviation="40"/></filter><mask id="brush-r1" maskUnits="userSpaceOnUse" x="-200" y="-200" width="2317.36" height="1302.03"><path class="brush" d="M44 423 L101 404 L119 398 L137 391 L155 384 L173 374 L191 368 L209 361 L227 354 L245 346 L263 338 L281 332 L299 325 L317 319 L335 312 L353 304 L371 298 L389 294 L407 288 L425 283 L443 280 L461 276 L479 272 L497 271 L515 270 L533 268 L551 266 L569 268 L587 268 L605 268 L623 270 L641 272 L659 277 L677 280 L695 283 L713 289 L731 296 L749 304 L767 312 L785 324 L803 336 L821 354 L839 385 L857 416 L875 445 L893 470 L911 494 L929 516 L947 535 L965 553 L983 572 L1001 590 L1019 606 L1037 622 L1055 638 L1073 656 L1091 673 L1109 691 L1127 708 L1145 724 L1163 739 L1181 754 L1199 768 L1217 780 L1235 790 L1253 800 L1271 810 L1289 816 L1307 822 L1325 826 L1331 826 L1411 826" pathLength="100" fill="none" stroke="#fff" stroke-width="430" stroke-linecap="round" stroke-linejoin="round" filter="url(#ribbon-feather)"/><rect class="settle" x="-200" y="-200" width="2317.36" height="1302.03" fill="#fff"/></mask><mask id="brush-r2" maskUnits="userSpaceOnUse" x="-200" y="-200" width="2317.36" height="1302.03"><path class="brush" d="M62 417 L116 390 L134 381 L152 370 L170 362 L188 352 L206 344 L224 336 L242 327 L260 318 L278 310 L296 303 L314 296 L332 288 L350 280 L368 273 L386 266 L404 258 L422 250 L440 244 L458 237 L476 231 L494 225 L512 219 L530 212 L548 207 L566 201 L584 195 L602 190 L620 186 L638 183 L656 180 L674 180 L692 177 L710 176 L728 176 L746 176 L764 176 L782 177 L800 180 L818 183 L836 186 L854 190 L872 198 L890 206 L908 214 L926 228 L944 244 L962 268 L980 298 L998 327 L1016 352 L1034 374 L1052 394 L1070 416 L1088 435 L1106 456 L1124 476 L1142 495 L1160 514 L1178 537 L1196 560 L1214 584 L1232 610 L1250 638 L1268 662 L1286 680 L1304 693 L1322 705 L1340 716 L1358 724 L1376 732 L1394 740 L1412 746 L1430 752 L1448 758 L1466 762 L1484 768 L1502 772 L1520 777 L1538 780 L1556 784 L1574 788 L1592 792 L1610 795 L1628 798 L1646 801 L1664 804 L1682 807 L1700 808 L1718 812 L1797 825" pathLength="100" fill="none" stroke="#fff" stroke-width="430" stroke-linecap="round" stroke-linejoin="round" filter="url(#ribbon-feather)"/><rect class="settle" x="-200" y="-200" width="2317.36" height="1302.03" fill="#fff"/></mask><mask id="brush-r3" maskUnits="userSpaceOnUse" x="-200" y="-200" width="2317.36" height="1302.03"><path class="brush" d="M74 403 L129 380 L147 372 L165 364 L183 354 L201 347 L219 338 L237 330 L255 322 L273 314 L291 305 L309 298 L327 288 L345 282 L363 274 L381 266 L399 257 L417 251 L435 244 L453 234 L471 228 L489 221 L507 214 L525 206 L543 200 L561 192 L579 185 L597 178 L615 172 L633 166 L651 160 L669 152 L687 146 L705 140 L723 134 L741 128 L759 122 L777 118 L795 113 L813 108 L831 102 L849 100 L867 95 L885 92 L903 89 L921 86 L939 84 L957 83 L975 83 L993 84 L1011 88 L1029 94 L1047 102 L1065 116 L1083 134 L1101 154 L1119 176 L1137 200 L1155 226 L1173 252 L1191 282 L1209 312 L1227 346 L1245 378 L1263 413 L1281 446 L1299 479 L1317 510 L1335 538 L1353 564 L1371 588 L1389 610 L1407 629 L1425 647 L1443 662 L1461 677 L1479 689 L1497 701 L1515 710 L1533 720 L1551 728 L1569 737 L1587 743 L1605 749 L1623 755 L1641 760 L1659 766 L1677 770 L1695 773 L1713 778 L1731 780 L1749 782 L1767 785 L1785 788 L1803 790 L1821 791 L1839 792 L1857 794 L1937 801" pathLength="100" fill="none" stroke="#fff" stroke-width="430" stroke-linecap="round" stroke-linejoin="round" filter="url(#ribbon-feather)"/><rect class="settle" x="-200" y="-200" width="2317.36" height="1302.03" fill="#fff"/></mask><filter id="filter0_f_0_12" x="20.8229" y="131.358" width="1394.08" height="770.676" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feGaussianBlur stdDeviation="37.1842" result="effect1_foregroundBlur_0_12"/>
+</filter>
+<filter id="filter1_f_0_12" x="52.0579" y="-4.76837e-07" width="1865.31" height="883.455" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feGaussianBlur stdDeviation="29.7474" result="effect1_foregroundBlur_0_12"/>
+</filter>
+<filter id="filter2_f_0_12" x="33.9119" y="35.2697" width="1751.51" height="856.974" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feGaussianBlur stdDeviation="32.1272" result="effect1_foregroundBlur_0_12"/>
+</filter>
+<linearGradient id="paint0_linear_0_12" x1="95.1914" y1="322.01" x2="1340.54" y2="711.381" gradientUnits="userSpaceOnUse">
+<stop offset="0.1" stop-color="#FE7814"/>
+<stop offset="1" stop-color="#FE7814" stop-opacity="0"/>
+</linearGradient>
+<linearGradient id="paint1_linear_0_12" x1="214.181" y1="326.947" x2="1836.9" y2="794.724" gradientUnits="userSpaceOnUse">
+<stop offset="0.1" stop-color="#D94EFF"/>
+<stop offset="1" stop-color="#D94EFF" stop-opacity="0"/>
+</linearGradient>
+<linearGradient id="paint2_linear_0_12" x1="317.947" y1="95.6603" x2="1541.55" y2="827.989" gradientUnits="userSpaceOnUse">
+<stop offset="0.1" stop-color="#FF2E9E"/>
+<stop offset="1" stop-color="#FF2E9E" stop-opacity="0"/>
+</linearGradient></defs>
+      <g class="ribbon r1" mask="url(#brush-r1)"><g filter="url(#filter0_f_0_12)"><path d="M860.278 230.98C752.168 166.114 483.972 241.376 363.387 287.114L95.1913 403.541C109.745 418.094 153.404 378.27 363.387 314.143C563.083 253.157 736.921 364.653 804.144 461.754C834.216 505.193 820.776 511.651 870.673 638.473C920.57 765.294 960.072 786.777 993.336 827.665H1340.54C1219.95 806.875 1099.37 530.363 1053.63 447.201C1007.89 364.039 995.415 312.063 860.278 230.98Z" fill="url(#paint0_linear_0_12)" fill-opacity="0.15"/></g></g>
+      <g class="ribbon r2" mask="url(#brush-r2)"><g filter="url(#filter2_f_0_12)"><path d="M1016.56 135.495C821.128 3.05289 309.481 269.34 98.1662 400.571C220.917 332.734 503.079 242.498 608.736 224.328C854.239 216.252 937.191 345.464 960.031 422.184C1038.77 686.664 1160.58 753.289 1248.74 827.989H1721.17V797.705C1354.53 700.796 1281.91 540.755 1257.57 470.477C1184.84 260.525 1063 158.376 1016.56 135.495Z" fill="url(#paint2_linear_0_12)" fill-opacity="0.15"/></g></g>
+      <g class="ribbon r3" mask="url(#brush-r3)"><g filter="url(#filter1_f_0_12)"><path d="M1062.95 74.9757C937.997 -4.49728 384.162 240.512 111.553 389.416C723.665 123.68 952.858 68.527 1030.88 125.373C1108.9 182.219 1209.56 388.818 1255.38 471.29C1301.2 553.761 1363 697.592 1484.46 766.808C1605.92 836.024 1806.71 822.984 1857.87 822.984V766.808C1542.65 713.661 1397.41 560.634 1326.4 450.672C1255.38 340.711 1187.9 154.449 1062.95 74.9757Z" fill="url(#paint1_linear_0_12)" fill-opacity="0.15"/></g></g>
+    </svg></span>
   </header>
 
-  <section class="hero">
-    <div class="welcome">
-      <div class="small-things">
-        <!-- the speaker (component 640:5568) and shooting star (681:1990); each shows its other
-             variant on hover -->
-        <button class="sound" type="button" aria-label="Mute sounds" aria-pressed="false">
-          <img class="icon-default" src="assets/header/speaker.svg" alt="" width="32" height="32">
-          <img class="icon-alt" src="assets/header/speaker-slash.svg" alt="" width="32" height="32">
-        </button>
-        <button class="shooting-star" type="button" aria-label="Glimmer cursor" aria-pressed="false">
-          <img class="icon-default" src="assets/header/shooting-star.svg" alt="" width="30" height="30">
-          <img class="icon-alt" src="assets/header/shooting-star-filled.svg" alt="" width="30" height="30">
-        </button>
-      </div>
-      <div class="welcome-text">
-        <p>Hi I’m Miranda, a visual and product designer at the University of Waterloo</p>
-        <p>Explore my creations below</p>
-      </div>
-    </div>
-    <span class="gradient" aria-hidden="true"><img src="assets/gradient/gradient.svg" alt=""></span>
-    <div class="unicorn"><canvas class="unicorn-bloom" role="img" aria-label="A pixelated orange and pink unicorn, gently shimmering"></canvas><canvas class="unicorn-fx" aria-hidden="true"></canvas><button class="unicorn-horn" type="button" aria-label="Sparkle the unicorn's horn"></button></div>
-  </section>
-
+  <!-- projects (Figma 722:1199): the list on the left stays beside the cards as you scroll, the
+       part you're looking at in green (main.js); the cards are one wide, then two side by side,
+       each the plain #292930 of Figma until it has a cover. Each card's glass tag shows only on
+       hover, as its thumbnail shrinks a little -->
   <section class="projects">
-    <!-- Work and Play open and close like Notion toggles (Figma "Work" / "Play": Default and Closed);
-         toggle.js flips aria-expanded and the gallery folds away -->
-    <div class="work" id="work">
-      <h2 class="section-title"><button class="section-toggle" type="button" aria-expanded="true" aria-controls="work-gallery"><span class="caret"><span></span></span>Work</button></h2>
-      <div class="fold" id="work-gallery">
-        <div class="fold-inner">
-          <!-- project cards (Figma 577:3173), drawn from their Figma layers -->
-          <div class="gallery">
-            <div class="card card--guide" role="img" aria-label="guide: an “Ask anything” search bar"><div class="art">
-              <div class="guide-pill"><img loading="lazy" decoding="async" src="assets/work/paperclip.svg" alt=""><span>Ask anything</span></div>
-            </div><span class="card-caption" aria-hidden="true">Explaining the Project · Tag</span></div>
-            <div class="card card--rideshare" role="img" aria-label="rideshare: two phone screens on a sunset gradient"><div class="art">
-              <img loading="lazy" decoding="async" class="phone-a fit" src="assets/work/rideshare-phone-2.webp" alt="">
-              <img loading="lazy" decoding="async" class="phone-b fit" src="assets/work/rideshare-phone-3.webp" alt="">
-            </div><span class="card-caption" aria-hidden="true">Explaining the Project · Tag</span></div>
-            <div class="card card--commonground" role="img" aria-label="Common Ground"><div class="art">
-              <img loading="lazy" decoding="async" class="cg-a" src="assets/work/cg-union.svg" alt="">
-              <img loading="lazy" decoding="async" class="cg-b" src="assets/work/cg-union-2.svg" alt="">
-              <img loading="lazy" decoding="async" class="cg-word" src="assets/work/cg-wordmark.svg" alt="">
-            </div><span class="card-caption" aria-hidden="true">Explaining the Project · Tag</span></div>
-            <div class="card card--tiktok" role="img" aria-label="TikTok Effect House: Don’t just watch it. Play it."><div class="art">
-              <img loading="lazy" decoding="async" class="tt-image" src="assets/work/tiktok-image.webp" alt="">
-              <img loading="lazy" decoding="async" class="tt-logo fit" src="assets/work/tiktok-logo.webp" alt="">
-              <span class="tt-glow"></span><span class="tt-glow"></span><span class="tt-glow"></span><span class="tt-glow"></span>
-              <img loading="lazy" decoding="async" class="tt-phone fit" src="assets/work/tiktok-phone.webp" alt="">
-              <p class="tt-line">Don’t just watch it.<br>Play it.</p>
-            </div><span class="card-caption" aria-hidden="true">Explaining the Project · Tag</span></div>
-            <div class="card card--zinnia" role="img" aria-label="Zinnia: a mood dashboard on a phone"><div class="art">
-              <div class="z-phone" aria-hidden="true">
-                <p class="z-title">Dashboard</p>
-                <div class="z-days">
-                  <span class="z-day"><i>Mon</i><b>19</b><img loading="lazy" decoding="async" src="assets/work/zinnia-dot.svg" alt=""></span>
-                  <span class="z-day"><i>Tue</i><b>20</b><img loading="lazy" decoding="async" src="assets/work/zinnia-dot.svg" alt=""></span>
-                  <span class="z-day"><i>Wed</i><b>21</b><img loading="lazy" decoding="async" src="assets/work/zinnia-dot.svg" alt=""></span>
-                  <span class="z-day"><i>Thu</i><b>22</b><img loading="lazy" decoding="async" src="assets/work/zinnia-dot.svg" alt=""></span>
-                  <span class="z-day"><i>Fri</i><b>23</b><img loading="lazy" decoding="async" class="flower" src="assets/work/zinnia-flower.svg" alt=""></span>
-                  <span class="z-day"><i>Sat</i><b>24</b><img loading="lazy" decoding="async" class="flower-2" src="assets/work/zinnia-flower-2.svg" alt=""></span>
-                  <span class="z-day"><i>Sun</i><b>25</b><img loading="lazy" decoding="async" src="assets/work/zinnia-dot.svg" alt=""></span>
-                </div>
-                <div class="z-log">
-                  <span class="z-time">11:15AM</span>
-                  <div class="z-card">
-                    <img loading="lazy" decoding="async" src="assets/work/zinnia-repeat.svg" alt="">
-                    <p class="z-feel">Today, you feel <em>indifferent.</em></p>
-                    <div class="z-sliders">
-                      <div class="z-slider"><p><span>Drained</span><span>Energized</span></p><div class="z-track z-track--a"><span></span><i></i></div></div>
-                      <div class="z-slider"><p><span>Overwhelmed</span><span>Calmed</span></p><div class="z-track z-track--b"><span></span><i></i></div></div>
-                      <div class="z-chips">
-                        <p>Participated in <b>Meeting</b></p>
-                        <p>Felt <b>Manageable</b> with <b>One short break</b></p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <img loading="lazy" decoding="async" class="z-bloom" src="assets/work/zinnia-bloom.svg" alt="">
-            </div><span class="card-caption" aria-hidden="true">Explaining the Project · Tag</span></div>
-            <a class="card card--photos" href="/photos" aria-label="Photos"><div class="art"></div><span class="card-caption" aria-hidden="true">Explaining the Project · Tag</span></a>
-          </div>
-        </div>
+    <nav class="proj-nav" aria-label="Projects">
+      <p>Projects</p>
+      <div class="proj-sub">
+        <a href="#p-photos" aria-current="true">Photos</a>
+        <a href="#p-guide">Guide / Rideshare</a>
+        <a href="#p-commonground">Common Ground</a>
       </div>
-    </div>
-    <div class="work" id="play">
-      <h2 class="section-title"><button class="section-toggle" type="button" aria-expanded="false" aria-controls="play-gallery"><span class="caret"><span></span></span>Play</button></h2>
-      <div class="fold" id="play-gallery" inert>
-        <div class="fold-inner">
-          <div class="gallery">
-            <div class="card"></div><div class="card"></div>
-            <div class="card"></div><div class="card"></div>
-            <div class="card"></div><div class="card"></div>
-          </div>
-        </div>
+      <p>Experiments</p>
+      <div class="proj-sub proj-sub--soon">
+        <span>Recents</span><span>1st Year</span><span>Posters</span><span>Other</span>
+      </div>
+    </nav>
+    <div class="proj-list">
+      <div class="proj-row" id="p-photos">
+        <a class="card card--photos" href="/photos"><div class="thumb"></div><span class="tag"><span>Photos</span><img src="assets/home/tag-dot.svg" width="3" height="3" alt=""><span class="tag-kind">Photography</span></span></a>
+      </div>
+      <div class="proj-row proj-row--2" id="p-guide">
+        <div class="card card--guide"><div class="thumb"></div><span class="tag"><span>A Guide for Design Tools</span><img src="assets/home/tag-dot.svg" width="3" height="3" alt=""><span class="tag-kind">Product Design</span></span></div>
+        <div class="card card--rideshare"><div class="thumb"></div><span class="tag"><span>Rideshare</span><img src="assets/home/tag-dot.svg" width="3" height="3" alt=""><span class="tag-kind">Product Design</span></span></div>
+      </div>
+      <div class="proj-row" id="p-commonground">
+        <div class="card card--commonground"><div class="thumb"></div><span class="tag"><span>Common Ground</span><img src="assets/home/tag-dot.svg" width="3" height="3" alt=""><span class="tag-kind">Product Design</span></span></div>
       </div>
     </div>
   </section>
 
-  <footer class="footer">
+  <!-- Figma "FOOTER" 713:581: rule; "Thanks for visiting!" (written on, site-footer.js) over the socials,
+       the links in the middle, the muted unicorn on the right (footer-unicorn.js: sparkle + spinning
+       star); then the big faint name running off the bottom of the page over soft colour -->
+  <footer class="footer about-footer">
+    <div class="footer-glow" aria-hidden="true"><span class="g1"></span><span class="g2"></span><span class="g3"></span><span class="g4"></span></div>
     <div class="footer-line" aria-hidden="true"></div>
     <div class="footer-row">
       <div class="find">
-        <p class="find-me">Thanks for visiting!</p>
-        <!-- click to copy (footer.js): hover shows "Copy email", a click shows "Copied!" -->
-        <button class="footer-email" type="button" data-email="m42su@uwaterloo.ca" aria-label="Copy email m42su@uwaterloo.ca"><span class="email-text">m42su@uwaterloo.ca</span><span class="email-hover" aria-hidden="true">Copy email</span><span class="email-copied" aria-hidden="true">Copied!</span></button>
-        <span class="visually-hidden" id="footer-email-status" role="status" aria-live="polite"></span>
+        <p class="thanks"><img src="assets/about/thanks-for-visiting.svg" width="157" height="17" alt="Thanks for visiting!"></p>
         <div class="socials">
           <a href="https://www.linkedin.com/in/miranda-suu/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn (opens in a new tab)"><span class="linkedin"></span></a>
           <a href="https://x.com/mirandaiscoolz" target="_blank" rel="noopener noreferrer" aria-label="X (opens in a new tab)"><span class="x"></span></a>
@@ -169,15 +225,21 @@
       <nav class="footer-links" aria-label="Footer">
         <a href="/">Home</a><a href="/about">About</a><a href="/resume">Resume</a>
       </nav>
-      <div class="footer-mark"><img src="assets/footer-unicorn.svg" alt=""></div>
+      <!-- the burst travels further and lasts longer here than on Home, in the core-memories purple at
+           three strengths (footer-unicorn.js) -->
+      <div class="footer-mark" data-burst-travel="900" data-burst-seconds="2.6" data-burst-stagger="0.12" data-burst-color="#7962ed" data-burst-fade="0.6"><img src="assets/footer-unicorn.svg" alt=""></div>
+    </div>
+    <div class="footer-name" aria-hidden="true">
+      <span class="n n1">miranda</span><span class="n n2">su</span>
     </div>
   </footer>
 
 </div>
 <script type="module" src="main.js"></script>
 <script type="module" src="sfx.js"></script>
+<script type="module" src="loves.js"></script>
 <script type="module" src="footer.js"></script>
+<script type="module" src="site-footer.js"></script>
 <script type="module" src="header.js"></script>
-<script type="module" src="toggle.js"></script>
 </body>
 </html>

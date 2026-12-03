@@ -1,0 +1,333 @@
+/* Home's header, from Figma "mirandaissocool.com (2.0)" → home (722:775) → header (722:1102). Builds
+   on styles.css (tokens; Work, Play and the footer). The header is 771px on the 1440 grid: the nav
+   (the same as About and Resume) at the top, the headline in the middle, the settings tab at the
+   bottom; Figma's glass unicorn bleeds off the right, and the ribbons lie over it all. */
+
+/* moving between Home, About and Resume cross-fades (Chrome, Safari), as between About and Resume */
+@view-transition { navigation: auto; }
+
+/* body's overflow-x: hidden (styles.css) would stop the projects list from sticking; clip trims
+   the same overflow without that */
+body:has(.home) { overflow-x: clip; }
+
+.home {
+  --font-mono: "Anonymous Pro", ui-monospace, Menlo, monospace;
+  --green: #b6ff00;
+  padding: 0; gap: 0; /* header → projects → footer spacing is set on each below; the footer runs to the page's end */
+}
+
+.hd {
+  position: relative; height: 771px; overflow: clip;
+  display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start;
+}
+
+/* ---- nav (Figma 722:1109): as on About, 15px top and bottom, 20px sides ---- */
+.hd-nav {
+  position: relative; z-index: 2; box-sizing: border-box; width: 100%;
+  display: flex; justify-content: space-between; align-items: center; padding: 15px 20px;
+  font: 400 14px/1.2 var(--font-mono); color: var(--ink);
+}
+.hd-links { display: flex; align-items: center; gap: 20px; }
+.hd-nav a { position: relative; display: inline-block; transition: opacity 0.2s ease, filter 0.3s ease; }
+.hd-nav a > span { display: block; }
+.hd-nav a:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; border-radius: 2px; }
+.hd-links:has(a:hover, a:focus-visible) a:not(:hover, :focus-visible) { filter: blur(2px); opacity: 0.6; }
+/* "miranda su" then, 9px on, "loves …" in Figma Hand at 50% (Figma 733:2192; loves.js) */
+.nav-name { display: flex; align-items: center; gap: 9px; white-space: nowrap; }
+.loves { display: block; height: 16px; color: rgba(244, 241, 235, 0.5); pointer-events: none; }
+.loves svg { display: block; overflow: visible; }
+.loves-ink { fill: currentColor; }
+.loves-pen { fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---- the hand-drawn underlines: under "miranda su" (Figma 722:1112, 1px under its 16.8px line)
+   and "magical" (722:1120). Each svg is Figma's export, its margins taking off the stroke's
+   overhang. They draw on left to right once the page has painted (main.js adds .is-drawn); the
+   paths run right to left, so the dash grows from their far end. ---- */
+.ul { position: absolute; display: block; overflow: visible; pointer-events: none; }
+.hd-name .ul { left: -0.5px; top: 15.2px; }
+/* "magical"'s sits 8.5px in from the word and 34px down its line (at 35px; in em so it follows the
+   type size), drawn at Figma's 116.5 × 5.6 plus the 1px stroke overhang all round */
+.hd-magical { position: relative; display: inline-block; }
+.hd-magical .ul { left: calc(0.2434em - 1px); top: calc(0.9729em - 1px); width: calc(3.3295em + 2px); height: calc(0.1597em + 2px); }
+.ul-armed .ul path { stroke-dasharray: 1 2; stroke-dashoffset: -1; opacity: 0; }
+.ul-armed .is-drawn .ul path {
+  stroke-dashoffset: 0; opacity: 1;
+  transition: stroke-dashoffset var(--draw, 0.9s) cubic-bezier(0.55, 0.1, 0.35, 1) var(--draw-delay, 0.15s), opacity 0s var(--draw-delay, 0.15s);
+}
+.hd-name { --draw: 0.6s; --draw-delay: 0.35s; }
+.hd-magical { --draw: 0.8s; --draw-delay: 0.9s; }
+
+/* ---- headline and intro (Figma 722:1117): 200px in, 20px apart, the paragraph as wide as the
+   headline's 428px ---- */
+.hd-text { position: relative; z-index: 2; display: flex; flex-direction: column; gap: 20px; padding: 0 200px; }
+.hd-text h1 { width: 428px; margin: 0; font: 400 35px/1.2 var(--font-mono); color: var(--ink); }
+.hd-text p { width: 428px; font: 400 16px/normal var(--font-body); color: var(--ink); }
+
+/* ---- the unicorn (Figma 722:1103): the shape's box starts 3.3px right of the middle (728.35 on
+   the 1440 frame, less the export's 0.47% overhang) and is as tall as the header. It's Figma's glass
+   shape drawn as SVG (index.html) ---- */
+.hd-unicorn-box { position: absolute; left: calc(50% + 3.3px); top: 0; width: 1076.56px; height: 771px; pointer-events: none; }
+.hd-unicorn { display: block; width: 100%; height: 100%; overflow: visible; }
+/* the colourful glass (Figma 755:503) and its light, which follows the mouse (unicorn-light.js sets
+   --lx/--ly, where the light is in the box, --dx/--dy, a small step pointing away from it, and --lit,
+   0 at rest up to 1 while the mouse is over the header; at rest the light sits over the neck).
+   - .uni-body: the colour inside the glass. Four soft blobs (purple, orange, violet and a white core)
+     ride along with the light and slowly circle one another so their colours keep mixing; half the
+     colour is smooth and half comes through a fine grain, like frosted glass.
+   - .uni-glow-wrap: Figma's own glows; once lit, those far from the light fade to a third.
+   - .uni-light: a soft band inside the outline, lit around the light.
+   - .uni-disp: the glass splitting the light at its edges, a violet fringe on the light's side of
+     the outline and an orange one on the far side, strongest near the light.
+   - .uni-rimlight: the rim catching the light. */
+.hd-unicorn-box { --lx: 330px; --ly: 300px; --dx: 1.5px; --dy: 1.5px; --lit: 0; }
+.uni-body, .uni-glow-wrap, .uni-light, .uni-disp, .uni-rimlight { position: absolute; inset: 0; }
+.uni-body {
+  overflow: hidden; isolation: isolate; mix-blend-mode: screen; opacity: calc(0.4 + var(--lit) * 0.6);
+  -webkit-mask: url(assets/home/unicorn-fill.svg) 0 0 / 100% 100% no-repeat;
+  mask: url(assets/home/unicorn-fill.svg) 0 0 / 100% 100% no-repeat;
+}
+.uni-follow { position: absolute; left: 0; top: 0; width: 0; height: 0; transform: translate(var(--lx), var(--ly)); }
+/* the frost: grain in the glass that breaks up the colour (a mask, so it never greys the dark glass) */
+.uni-body > .uni-frost { position: absolute; inset: 0; opacity: 0.75; -webkit-mask: url(assets/home/frost.svg) 0 0 / 240px 240px; mask: url(assets/home/frost.svg) 0 0 / 240px 240px; }
+.uni-frost .uni-follow { position: absolute; }
+.uni-follow i {
+  position: absolute; left: -430px; top: -430px; width: 860px; height: 860px; border-radius: 50%;
+  background: radial-gradient(closest-side, var(--c) 0%, transparent 100%);
+}
+/* each circles the light at its own radius and pace (written out per blob so the browser can run
+   them off the main thread) */
+.uni-follow .b1 { --c: rgba(217, 78, 255, 0.15); animation: uni-orbit1 19s linear infinite; }
+.uni-follow .b2 { --c: rgba(254, 120, 20, 0.1); animation: uni-orbit2 23s linear -8s infinite reverse; }
+.uni-follow .b3 { --c: rgba(120, 110, 255, 0.12); animation: uni-orbit3 29s linear -17s infinite; }
+.uni-follow .b4 { --c: rgba(244, 241, 235, 0.045); left: -300px; top: -300px; width: 600px; height: 600px; }
+@keyframes uni-orbit1 {
+  from { transform: rotate(0deg) translateX(150px) rotate(0deg) scale(1); }
+  50%  { transform: rotate(180deg) translateX(150px) rotate(-180deg) scale(1.15); }
+  to   { transform: rotate(360deg) translateX(150px) rotate(-360deg) scale(1); }
+}
+@keyframes uni-orbit2 {
+  from { transform: rotate(0deg) translateX(190px) rotate(0deg) scale(1.1); }
+  50%  { transform: rotate(180deg) translateX(190px) rotate(-180deg) scale(0.95); }
+  to   { transform: rotate(360deg) translateX(190px) rotate(-360deg) scale(1.1); }
+}
+@keyframes uni-orbit3 {
+  from { transform: rotate(0deg) translateX(120px) rotate(0deg) scale(1); }
+  50%  { transform: rotate(180deg) translateX(120px) rotate(-180deg) scale(1.2); }
+  to   { transform: rotate(360deg) translateX(120px) rotate(-360deg) scale(1); }
+}
+.uni-glow-wrap {
+  -webkit-mask-image: radial-gradient(circle 640px at var(--lx) var(--ly), #000 0%, rgba(0, 0, 0, calc(1 - var(--lit) * 0.65)) 100%);
+  mask-image: radial-gradient(circle 640px at var(--lx) var(--ly), #000 0%, rgba(0, 0, 0, calc(1 - var(--lit) * 0.65)) 100%);
+}
+.uni-glows { position: absolute; inset: 0; will-change: transform; } /* drawn once, kept as its own layer */
+.uni-light, .uni-disp, .uni-rimlight { mix-blend-mode: screen; }
+.uni-light, .uni-rimlight { opacity: var(--lit); }
+.uni-light {
+  -webkit-mask: url(assets/home/unicorn-band.svg) 0 0 / 100% 100% no-repeat;
+  mask: url(assets/home/unicorn-band.svg) 0 0 / 100% 100% no-repeat;
+  background: radial-gradient(circle 560px at var(--lx) var(--ly), rgba(244, 241, 235, 0.13) 0%, rgba(217, 78, 255, 0.14) 30%, rgba(254, 120, 20, 0.07) 62%, rgba(254, 120, 20, 0) 90%);
+}
+.uni-disp { opacity: calc(0.22 + var(--lit) * 0.38); } /* kept subtle */
+.uni-disp.d1 {
+  -webkit-mask: url(assets/home/unicorn-edge.svg) calc(var(--dx) * -1) calc(var(--dy) * -1) / 100% 100% no-repeat;
+  mask: url(assets/home/unicorn-edge.svg) calc(var(--dx) * -1) calc(var(--dy) * -1) / 100% 100% no-repeat;
+  background: radial-gradient(circle 560px at var(--lx) var(--ly), rgba(150, 120, 255, 0.55) 0%, rgba(217, 78, 255, 0.12) 100%);
+}
+.uni-disp.d2 {
+  -webkit-mask: url(assets/home/unicorn-edge.svg) var(--dx) var(--dy) / 100% 100% no-repeat;
+  mask: url(assets/home/unicorn-edge.svg) var(--dx) var(--dy) / 100% 100% no-repeat;
+  background: radial-gradient(circle 560px at var(--lx) var(--ly), rgba(254, 150, 60, 0.42) 0%, rgba(254, 120, 20, 0.08) 100%);
+}
+.uni-rimlight {
+  -webkit-mask: url(assets/home/unicorn-rim.svg) 0 0 / 100% 100% no-repeat;
+  mask: url(assets/home/unicorn-rim.svg) 0 0 / 100% 100% no-repeat;
+  background: radial-gradient(circle 420px at var(--lx) var(--ly), rgba(244, 241, 235, 0.24) 0%, rgba(224, 214, 254, 0.08) 50%, rgba(224, 214, 254, 0) 100%);
+}
+/* on arriving the glass starts clear, without colour, and a moment later the colour fades in. All of
+   it is held at 70% so it sits quietly beside the ribbons */
+.uni-colour { position: absolute; inset: 0; opacity: 0.7; animation: uni-colour-in 2s ease 1.2s both; }
+@keyframes uni-colour-in { from { opacity: 0; } to { opacity: 0.7; } }
+@media (prefers-reduced-motion: reduce) { .uni-follow i { animation: none; } .uni-colour { animation: none; } }
+.uni-glow-wrap {
+  -webkit-mask-image: radial-gradient(circle 560px at var(--lx) var(--ly), #000 0%, rgba(0, 0, 0, calc(1 - var(--lit) * 0.8)) 100%);
+  mask-image: radial-gradient(circle 560px at var(--lx) var(--ly), #000 0%, rgba(0, 0, 0, calc(1 - var(--lit) * 0.8)) 100%);
+}
+.uni-glows { position: absolute; inset: 0; will-change: transform; } /* drawn once, kept as its own layer */
+.uni-light, .uni-rimlight { opacity: var(--lit); mix-blend-mode: screen; }
+.uni-light {
+  -webkit-mask: url(assets/home/unicorn-band.svg) 0 0 / 100% 100% no-repeat;
+  mask: url(assets/home/unicorn-band.svg) 0 0 / 100% 100% no-repeat;
+  background: radial-gradient(circle 380px at var(--lx) var(--ly), rgba(244, 241, 235, 0.34) 0%, rgba(217, 78, 255, 0.26) 30%, rgba(254, 120, 20, 0.12) 60%, rgba(254, 120, 20, 0) 85%);
+}
+.uni-rimlight {
+  -webkit-mask: url(assets/home/unicorn-rim.svg) 0 0 / 100% 100% no-repeat;
+  mask: url(assets/home/unicorn-rim.svg) 0 0 / 100% 100% no-repeat;
+  background: radial-gradient(circle 300px at var(--lx) var(--ly), rgba(244, 241, 235, 0.75) 0%, rgba(224, 214, 254, 0.3) 45%, rgba(224, 214, 254, 0) 100%);
+}
+
+/* ---- the ribbons (Figma 722:1131): over everything at 15%, 507px off the left. The drawing
+   overhangs its 1857.87 × 771 box for the blur (Figma's inset -7.39% top, -3.2% right, -9.6%
+   bottom). On load each colour is painted on by itself, slowly: a soft brush travels along the
+   ribbon's centre line (its mask in index.html) from its left tip to its end, orange first, then
+   pink, then purple, each fading up as it goes; once painted, its mask fills in so it rests whole.
+   --paint is how long one ribbon takes, --stagger how long before the next one starts.
+   Its left end stays off the window's left edge while the unicorn stays centred, so on windows wider
+   than 1440 it stretches sideways by the extra half-width: its tail always ends under the unicorn's
+   legs, on the header's bottom edge where the feet stand, as in Figma. ---- */
+.hd-gradient {
+  --paint: 4.2s; --stagger: 1.5s;
+  position: absolute; z-index: 3; left: calc(-507px + min(0px, var(--off))); top: 0; width: calc(1857.87px + max(0px, var(--off))); height: 771px; pointer-events: none;
+}
+.hd-gradient svg { position: absolute; left: 0; top: -56.98px; width: calc(1917.36px + max(0px, var(--off)) * 1.032018); height: 902.034px; max-width: none; }
+.hd-gradient .r1 { --i: 0; }
+.hd-gradient .r2 { --i: 1; }
+.hd-gradient .r3 { --i: 2; }
+.hd-gradient .brush { stroke-dasharray: 100 100; stroke-dashoffset: 100; }
+.hd-gradient .settle { opacity: 0; }
+.hd-gradient .ribbon { opacity: 0; animation: ribbon-fade calc(var(--paint) * 0.6) ease calc(0.3s + var(--i) * var(--stagger)) forwards; }
+#brush-r1 { --i: 0; } #brush-r2 { --i: 1; } #brush-r3 { --i: 2; }
+.hd-gradient .brush { animation: ribbon-paint var(--paint) cubic-bezier(0.4, 0, 0.3, 1) calc(0.3s + var(--i) * var(--stagger)) forwards; }
+.hd-gradient .settle { animation: ribbon-settle 1.2s ease calc(0.3s + var(--i) * var(--stagger) + var(--paint) - 0.4s) forwards; }
+@keyframes ribbon-paint { to { stroke-dashoffset: 0; } }
+@keyframes ribbon-settle { to { opacity: 1; } }
+
+/* ---- fun features (Figma 760:527): a 147.84px green card, drawn at 115% (--k), 50px in, sitting on the header's bottom
+   edge. Only "fun features", its dotted line and the gap under it show at first; the icon row and the
+   padding under it wait below the edge. Hovering lifts the card to show them (main.js adds .is-open) ---- */
+.hd-settings { --k: 1.15; position: relative; z-index: 4; padding: 0 50px; } /* --k: the card's scale */
+.settings {
+  --hide: calc(33.32px * var(--k)); /* the 21px icon row and the 12.32px padding under it: the title, its line and the
+                     9.24px gap under the line peek up above the edge */
+  box-sizing: border-box; width: calc(147.84px * var(--k)); padding: calc(12.32px * var(--k)) calc(15.4px * var(--k)); margin-bottom: calc(-1 * var(--hide));
+  display: flex; flex-direction: column; align-items: flex-start;
+  background: var(--green); color: #141419; border-radius: calc(5px * var(--k)) calc(5px * var(--k)) 0 0;
+  transform: translateY(0); transition: transform 0.45s cubic-bezier(0.2, 0.9, 0.25, 1.15);
+}
+.settings.is-open { transform: translateY(calc(-1 * var(--hide))); }
+.settings-tab {
+  width: 100%; margin: 0; padding: 0; border: 0; background: none; color: inherit; text-align: left;
+  font: 400 calc(14px * var(--k))/1.2 var(--font-body); cursor: pointer;
+}
+/* a bigger target than the line of text: the whole top of the card */
+.settings-tab { position: relative; }
+.settings-tab::before { content: ""; position: absolute; inset: calc(-12.32px * var(--k)) calc(-15.4px * var(--k)) -5px; }
+.settings-tab:focus-visible { outline: none; }
+.settings:has(.settings-tab:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px; }
+/* Figma's line is 0.6px dashes of black at 50%, too fine for a screen: here, 1px dots 1px apart */
+.settings-line { display: block; width: 100%; height: 1px; margin-top: calc(4.62px * var(--k)); background: repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.35) 0 1px, transparent 1px 2px); }
+.settings-icons { display: flex; align-items: center; justify-content: space-between; width: 100%; height: calc(21px * var(--k)); margin-top: calc(9.24px * var(--k)); opacity: 0; transition: opacity 0.25s ease 0.05s; }
+.settings.is-open .settings-icons { opacity: 1; }
+
+/* the three switches: Figma's 16px icons at 130% (20.8px) with a larger invisible target. Each holds its component's default
+   variant (.v-def) and second variant (.v-alt): the default at 50% (Figma's "no hover"), at full
+   strength on hover, and the second variant once pressed */
+.settings-icons button {
+  position: relative; display: block; width: calc(20.8px * var(--k)); height: calc(20.8px * var(--k)); padding: 0; border: 0; background: none;
+  color: #141419; cursor: pointer; opacity: 1; /* not the old half-strength small things (styles.css) */
+  transition: filter 0.2s ease;
+}
+/* like the footer's links and icons: hover (or tab to) one and the other two blur back */
+.settings-icons:has(button:hover, button:focus-visible) button:not(:hover, :focus-visible) { filter: blur(2px); }
+.settings-icons .sound { margin-left: calc(-1.3px * var(--k)); } /* the speaker's ink starts on the card's padding, as in Figma */
+.settings-icons button::before { content: ""; position: absolute; inset: -6px; }
+.settings-icons button:focus-visible { outline: 1.5px solid #141419; outline-offset: 2px; border-radius: 2px; }
+.settings-icons svg { display: block; width: 100%; height: 100%; overflow: visible; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.settings-icons svg .fill { fill: currentColor; stroke: none; }
+.settings-icons .v-def { opacity: 0.5; transition: opacity 0.15s ease; }
+.settings-icons button:is(:hover, :focus-visible) .v-def { opacity: 1; }
+.settings-icons .v-alt { display: none; }
+.settings-icons button[aria-pressed="true"] .v-def { display: none; }
+.settings-icons button[aria-pressed="true"] .v-alt { display: inline; }
+/* touch screens have no pointer for the star cursor */
+@media (hover: none) { .shooting-star { display: none; } }
+
+/* ---- projects (Figma 722:1199): 100px under the header, 50px in from the sides. The list (128px)
+   rides beside the cards as you scroll, the part on screen in green (main.js); 48px on, the cards:
+   492px tall, 48px apart, one wide then two side by side ---- */
+.home .projects {
+  margin-top: 100px; padding: 0 50px; display: flex; flex-direction: row; align-items: flex-start; gap: 48px;
+  font: 400 14px/normal var(--font-body);
+}
+.proj-nav { position: sticky; top: 48px; flex: none; width: 128px; display: flex; flex-direction: column; gap: 5px; color: var(--ink-50); }
+.proj-nav p { margin: 0; }
+.proj-sub { display: flex; flex-direction: column; gap: 5px; padding-left: 14px; }
+.proj-sub a { width: fit-content; color: var(--ink-50); transition: color 0.25s ease; }
+.proj-sub a:hover { color: var(--ink); }
+.proj-sub a[aria-current="true"] { color: var(--green); }
+.proj-sub a:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; border-radius: 2px; }
+.proj-list { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 48px; }
+.proj-row { display: flex; gap: 48px; scroll-margin-top: 48px; }
+.proj-row > .card { flex: 1 1 0; min-width: 0; }
+
+/* a card: its thumbnail (#292930, 5px corners; no covers yet) and, over it, the glass tag */
+.home .card { position: relative; display: block; height: 492px; aspect-ratio: auto; border-radius: 5px; container-type: size; }
+/* the wide cards (Photos, Common Ground) are taller than Figma's 492: 655px, 16:9 at the 1164px
+   they are on the 1440 frame */
+.proj-row:not(.proj-row--2) > .card { height: 655px; }
+.thumb {
+  position: absolute; inset: 0; overflow: hidden; border-radius: inherit; background: var(--card);
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+/* hover: the thumbnail shrinks a little and the tag fades up into place */
+.home .card:is(:hover, :focus-visible) .thumb { transform: scale(0.985); }
+.home .card:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+
+/* the glass tag (Figma 722:1212): 15px in from the left and up from the bottom; the name, a dot,
+   the kind of work at 50%. Figma's glass is drawn as a backdrop blur and a light rim */
+.tag {
+  /* 15px in from the left and up from the bottom of the thumbnail as it is when the tag shows, shrunk to
+     98.5% about its centre: so 15px plus the 0.75% of the card's width and height it pulls in */
+  position: absolute; left: calc(15px + 0.75cqw); bottom: calc(15px + 0.75cqh); z-index: 1;
+  display: flex; align-items: center; gap: 7px; padding: 10px 20px; border-radius: 30px;
+  background: rgba(0, 0, 0, 0.1); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  font: 400 14px/normal var(--font-body); color: var(--ink); white-space: nowrap; pointer-events: none;
+  opacity: 0; transform: translateY(8px);
+  transition: opacity 0.3s ease, transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.tag::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; padding: 1px;
+  background: linear-gradient(170deg, rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0.05) 45%, rgba(255, 255, 255, 0.03) 60%, rgba(255, 255, 255, 0.25));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.tag img { display: block; width: 3px; height: 3px; }
+.tag-kind { color: var(--ink-50); }
+.home .card:is(:hover, :focus-visible) .tag { opacity: 1; transform: none; }
+
+/* the footer: 100px under the cards */
+.home .footer { margin-top: 100px; }
+
+/* ---- phones and narrow windows: not zoomed; the header fills the screen, the unicorn tucked into
+   its bottom right behind the text ---- */
+@media (max-width: 800px) {
+  .page.home { padding: 0; gap: 0; }
+  .hd { height: max(640px, 100svh); justify-content: flex-start; }
+  .hd-nav { padding: 15px 20px; }
+  .hd-text { padding: 0 20px; margin-top: 72px; gap: 16px; }
+  .hd-text h1 { width: auto; max-width: 340px; font-size: 26px; }
+  .hd-text p { width: auto; max-width: 320px; font-size: 15px; }
+  .hd-settings { margin-top: auto; }
+  /* the shape at 52% (560px wide), feet on the header's bottom, its head under the text */
+  .hd-unicorn-box { left: calc(50% - 130px); top: auto; bottom: 0; width: 560px; height: 401.08px; }
+  .hd-gradient { left: -330px; top: auto; bottom: -40px; transform: scale(0.62); transform-origin: 0 100%; }
+  .loves { display: none; } /* no room beside the name on a phone */
+  /* projects: no room for the list; the cards stack, 30px in, their tags always showing (no hover) */
+  .home .projects { margin-top: 60px; padding: 0 30px; }
+  .proj-nav { display: none; }
+  .proj-list, .proj-row { gap: 24px; }
+  .proj-row { flex-direction: column; }
+  .home .card, .proj-row:not(.proj-row--2) > .card { height: auto; aspect-ratio: 558 / 492; flex: none; }
+  .tag { padding: 8px 14px; font-size: 12px; }
+  .home .footer { margin-top: 60px; }
+}
+@media (hover: none) {
+  .tag { opacity: 1; transform: none; left: 15px; bottom: 15px; } /* the thumbnail doesn't shrink here */
+  .home .card:is(:hover, :focus-visible) .thumb { transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .settings, .settings-icons, .settings-icons button, .thumb, .tag, .proj-sub a { transition: none; }
+  .hd-gradient .ribbon { animation: ribbon-fade 1.2s ease forwards; }
+  .hd-gradient .brush, .hd-gradient .settle { animation: none; stroke-dashoffset: 0; opacity: 1; }
+  .ul-armed .ul path { stroke-dasharray: none; opacity: 1; }
+}

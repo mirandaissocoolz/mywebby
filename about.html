@@ -13,6 +13,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anonymous+Pro&family=Instrument+Sans:wght@400;500&display=swap">
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="about.css">
+<link rel="stylesheet" href="site-footer.css">
 <script>
   // Same 1440px grid as Home, zoomed out (never in) so the layout is at least MIN px wide.
   (function () {
@@ -56,19 +57,19 @@
   <!-- Figma "nav" 684:3072: the section list rides down the page beside the content (sticky);
        the section you're reading is green (about.js); Media Gems opens its shelves underneath -->
   <nav class="toc" aria-label="On this page">
-    <a href="#intro" aria-current="true">Introduction</a>
-    <a href="#memories">Core Memories</a>
-    <a href="#awards">Awards</a>
-    <a href="#experience">Experience</a>
-    <a href="#media">Media Gems</a>
+    <a href="#intro" aria-current="true">introduction</a>
+    <a href="#memories">core memories</a>
+    <a href="#awards">awards</a>
+    <a href="#experience">experience</a>
+    <a href="#media">media gems</a>
     <!-- Figma 719:773: the shelves, 14px in. They unfold (one by one) once you reach
          Media Gems; the shelf that's showing is green, and clicking one switches to it (about.js) -->
     <div class="toc-sub" aria-label="Media shelves">
       <div class="toc-sub-inner">
-        <a href="#media" data-tab="0">Albums</a>
-        <a href="#media" data-tab="1">Books</a>
-        <a href="#media" data-tab="2">Movies</a>
-        <a href="#media" data-tab="3">Dramas</a>
+        <a href="#media" data-tab="0">albums</a>
+        <a href="#media" data-tab="1">books</a>
+        <a href="#media" data-tab="2">movies</a>
+        <a href="#media" data-tab="3">dramas</a>
       </div>
     </div>
   </nav>
@@ -306,7 +307,7 @@
   </main>
   </div>
 
-  <!-- Figma "FOOTER" 713:581: rule; "Thanks for visiting!" (written on, about.js) over the socials,
+  <!-- Figma "FOOTER" 713:581: rule; "Thanks for visiting!" (written on, site-footer.js) over the socials,
        the links in the middle, the muted unicorn on the right (footer-unicorn.js: sparkle + spinning
        star); then the big faint name running off the bottom of the page over soft colour -->
   <footer class="footer about-footer">
@@ -343,6 +344,7 @@
 </dialog>
 <script type="module" src="sfx.js"></script>
 <script type="module" src="footer.js"></script>
+<script type="module" src="site-footer.js"></script>
 <script type="module" src="header.js"></script>
 <script type="module" src="about.js"></script>
 <script type="module" src="loves.js"></script>

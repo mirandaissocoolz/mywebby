@@ -236,6 +236,8 @@ p, h1, h2 { margin: 0; font-weight: 400; }
   background: radial-gradient(closest-side, rgba(255, 245, 252, 0.55), rgba(255, 204, 232, 0.14) 45%, transparent); }
 .glimmer svg { position: relative; display: block; width: 100%; height: 100%; overflow: visible; fill: currentColor; }
 /* the glimmer cursor (glimmer-cursor.js): the pointer becomes a twinkle and leaves a trail of glimmers */
+/* glimmer-zone.js: the layer its twinkles go in, covering its part of the page */
+.glimmer-zone { position: absolute; inset: 0; z-index: 5; overflow: hidden; pointer-events: none; }
 html.glimmer-cursor, html.glimmer-cursor * { cursor: url("assets/header/glimmer-cursor.svg") 14 14, auto !important; }
 .cursor-glimmers { position: fixed; inset: 0; z-index: 1000; pointer-events: none; overflow: hidden; }
 /* the spray of glimmers from the unicorn's horn (horn-sparkle.js), above the unicorn */
@@ -323,7 +325,7 @@ html.glimmer-cursor, html.glimmer-cursor * { cursor: url("assets/header/glimmer-
 .art .fit { object-fit: cover; }
 
 /* guide! (640:6458) */
-.card--guide > .art { background: #292930; }
+.card--guide .art { background: #292930; }
 .guide-pill {
   position: absolute; left: 19.82%; right: -42.63%; top: calc(50% + calc(0.5 * var(--u))); transform: translateY(-50%);
   display: flex; align-items: center; gap: calc(27.764 * var(--u)); padding: calc(20 * var(--u)) calc(49 * var(--u)); border-radius: calc(79 * var(--u)); background: rgba(0, 0, 0, 0.2);
@@ -341,18 +343,18 @@ html.glimmer-cursor, html.glimmer-cursor * { cursor: url("assets/header/glimmer-
 .guide-pill span { width: calc(212 * var(--u)); flex: none; font: 400 calc(38.87 * var(--u))/normal -apple-system, BlinkMacSystemFont, "SF Pro", "Helvetica Neue", Arial, sans-serif; color: #fff; white-space: nowrap; }
 
 /* rideshare (640:6477) */
-.card--rideshare > .art { background: linear-gradient(180deg, #02437b 0%, #628cb6 34.615%, #ffc39f 87.019%, #fe8201 100%); }
+.card--rideshare .art { background: linear-gradient(180deg, #02437b 0%, #628cb6 34.615%, #ffc39f 87.019%, #fe8201 100%); }
 .card--rideshare .phone-a { left: 13.33%; top: 28.07%; width: 32.88%; height: 112.98%; }
 .card--rideshare .phone-b { left: 55.79%; top: -38.89%; width: 32.88%; height: 112.98%; }
 
 /* commonground (640:6488) */
-.card--commonground > .art { background: #f54f58; }
+.card--commonground .art { background: #f54f58; }
 .cg-a { left: 40.3%; top: 25.73%; width: 10.24%; height: 21.66%; }
 .cg-b { left: 49.97%; top: 22.75%; width: 9.6%; height: 21.65%; transform: scaleX(-1); }
 .cg-word { left: calc(166.557 * var(--u)); top: calc(173.787 * var(--u)); width: calc(232 * var(--u)); height: calc(85 * var(--u)); }
 
 /* tiktok effect house (653:1484) */
-.card--tiktok > .art { background: #ededed; }
+.card--tiktok .art { background: #ededed; }
 .tt-image { left: calc(-42 * var(--u)); top: calc(103 * var(--u)); width: calc(161 * var(--u)); height: calc(161 * var(--u)); border-radius: calc(11.365 * var(--u)); mix-blend-mode: hard-light; }
 .tt-logo { left: calc(calc(212.43 * var(--u)) + calc(16.374 * var(--u))); top: calc(calc(195.43 * var(--u)) + calc(16.374 * var(--u))); width: calc(147.389 * var(--u)); height: calc(147.389 * var(--u)); border-radius: calc(16.906 * var(--u)); transform: rotate(14.79deg); mix-blend-mode: hard-light; }
 .tt-glow { position: absolute; opacity: 0.6; filter: blur(calc(52.258 * var(--u))); }
@@ -367,7 +369,7 @@ html.glimmer-cursor, html.glimmer-cursor * { cursor: url("assets/header/glimmer-
 }
 
 /* zinnia (640:6561): the Dashboard screen on a little phone, on a pink → yellow wash */
-.card--zinnia > .art { background: linear-gradient(180deg, #f394af, #f9ab15); }
+.card--zinnia .art { background: linear-gradient(180deg, #f394af, #f9ab15); }
 .z-bloom { left: -21.93%; top: -48.54%; width: 87.45%; height: 145.76%; mix-blend-mode: overlay; } /* overlay, as in Figma: it disappears over the black phone */
 .z-phone {
   position: absolute; inset: 21.35% 34.53% -33.04% 34.56%; overflow: hidden;
@@ -428,7 +430,7 @@ html.glimmer-cursor, html.glimmer-cursor * { cursor: url("assets/header/glimmer-
 .card:focus-visible .art { outline: 2px solid var(--pink); outline-offset: 3px; }
 
 /* /photos (640:7000): a blank card for now, linking to the photos page */
-.card--photos > .art { background: #ededed; }
+.card--photos .art { background: #ededed; }
 
 /* ---- footer -------------------------------------------------------------- */
 .footer { padding: 0 var(--pad); display: flex; flex-direction: column; gap: 20px; }

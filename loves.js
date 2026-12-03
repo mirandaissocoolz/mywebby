@@ -7,6 +7,9 @@
 // footer, the words always show as those exact shapes, uncovered (or covered again) by a pen that
 // traces each letter's outline from both ends at once.
 //
+// The things come in a shuffled order, a new shuffle each time round (never the same thing twice in a
+// row), so a visit doesn't always start with the same one.
+//
 // Moving between pages carries on where it was (sessionStorage): the thing already written stays
 // written, and the swap comes when its 10 seconds are up. With Reduce Motion on, it just swaps.
 
@@ -20,7 +23,9 @@ const THINGS = [
   ["romance-books", "romance books"],
   ["lime-green", "lime green"],
   ["sticky-notes", "sticky notes"],
-  ["i-love-nyc-shirts", "i love nyc shirts"], // "i ♥ nyc shirts": the heart is part of the drawing
+  // “i ♥ nyc” shirts: the heart is part of the drawing; it's a solid shape (outline 2 of the file),
+  // so it fills in as its outline is drawn, and empties as it's erased
+  ["i-love-nyc-shirts", "“i love nyc” shirts", { solid: [2] }],
 ];
 const EVERY = 10000;   // ms each thing stays
 const LOVES_W = 34;    // "loves" at 13px
@@ -55,34 +60,51 @@ export async function loves(host) {
   word.append(make("path", { d: lovesShape.ds.join(" "), class: "loves-ink" }));
 
   // where we are: which thing, and when it was written (shared by the pages of this visit)
+  // state: { order: a shuffle of THINGS' indices, p: where we are in it, at: when it was written }
+  const shuffle = (avoidFirst) => {
+    const a = THINGS.map((_, i) => i);
+    for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+    if (a.length > 1 && a[0] === avoidFirst) [a[0], a[1]] = [a[1], a[0]]; // no repeat across rounds
+    return a;
+  };
   let state = null;
   try { state = JSON.parse(sessionStorage.getItem(KEY)); } catch {}
-  const fresh = !state || !(state.i >= 0 && state.i < THINGS.length);
-  if (fresh) state = { i: 0, at: 0 };
+  const fresh = !state || !Array.isArray(state.order) || state.order.length !== THINGS.length || !(state.p >= 0 && state.p < THINGS.length);
+  if (fresh) state = { order: shuffle(), p: 0, at: 0 };
   const save = () => { try { sessionStorage.setItem(KEY, JSON.stringify(state)); } catch {} };
 
   let current = null; // { g, plan, total }
   const build = async (i) => {
-    const [name, label] = THINGS[i];
+    const [name, label, opts = {}] = THINGS[i];
     const shape = await outline(name);
     const id = `loves-pen-${++uid}`;
     const g = make("g", { transform: `translate(${LOVES_W + SPACE} 0)` });
     const mask = make("mask", { id, maskUnits: "userSpaceOnUse", x: -4, y: -4, width: shape.w + 8, height: H + 8 });
-    const strokes = shape.ds.flatMap((d) => d.match(/M[^M]+/g) || []).map((sd) => make("path", { d: sd, class: "loves-pen" }));
+    // each outline's strokes, remembering which outline they came from
+    const owner = [];
+    const strokes = shape.ds.flatMap((d, k) => (d.match(/M[^M]+/g) || []).map((sd) => { owner.push(k); return make("path", { d: sd, class: "loves-pen" }); }));
     mask.append(...strokes);
+    // solid shapes (the heart): the pen only traces their outline, so their middle is filled in the
+    // mask too, as much as their outline has been drawn
+    const fills = (opts.solid || []).filter((k) => shape.ds[k]).map((k) => {
+      const f = make("path", { d: shape.ds[k], fill: "#fff", opacity: "0" });
+      mask.append(f);
+      return { f, k };
+    });
     const defs = make("defs");
     defs.append(mask);
     const ink = make("path", { d: shape.ds.join(" "), class: "loves-ink", mask: `url(#${id})` });
     g.append(defs, ink);
     svg.append(g);
     let t = 0;
-    const plan = strokes.map((s) => {
+    const plan = strokes.map((s, n) => {
       const L = s.getTotalLength();
-      const step = { s, L, at: t, dur: Math.max(0.06, L / SPEED) };
+      const step = { s, L, at: t, dur: Math.max(0.06, L / SPEED), k: owner[n] };
       t += step.dur + GAP;
       return step;
     });
-    return { g, ink, plan, total: t, w: LOVES_W + SPACE + shape.w, label };
+    for (const fl of fills) fl.steps = plan.filter((st) => st.k === fl.k);
+    return { g, ink, plan, fills, total: t, w: LOVES_W + SPACE + shape.w, label };
   };
   // the line takes the width of the thing being written (the nav lays out around it)
   const fit = (c) => {
@@ -99,6 +121,12 @@ export async function loves(host) {
       st.s.style.visibility = kk > 0 ? "" : "hidden"; // a round tip would leave a dot before a stroke starts
       const a = (kk * st.L) / 2;
       st.s.style.strokeDasharray = kk >= 1 ? "none" : `${a} ${Math.max(0, st.L - 2 * a)} ${a}`;
+      st.kk = kk;
+    }
+    // a solid shape fills in with its outline: from half drawn to fully drawn
+    for (const fl of c.fills) {
+      const d = fl.steps.reduce((m, st) => m + st.kk, 0) / (fl.steps.length || 1);
+      fl.f.setAttribute("opacity", Math.min(1, Math.max(0, (d - 0.5) * 2)).toFixed(3));
     }
   };
   const run = (c, from, to, speed) => new Promise((done) => {
@@ -127,7 +155,7 @@ export async function loves(host) {
   const show = (c) => { paint(c, c.total); c.ink.dataset.mask = c.ink.getAttribute("mask"); c.ink.removeAttribute("mask"); };
 
   // first thing: already written if this visit has seen it, otherwise written now
-  current = await build(state.i);
+  current = await build(state.order[state.p]);
   fit(current);
   if (fresh || !state.at) {
     paint(current, 0);
@@ -146,8 +174,9 @@ export async function loves(host) {
   for (;;) {
     await new Promise((r) => setTimeout(r, Math.max(0, state.at + EVERY - Date.now())));
     await visible(); // no swapping while the tab is hidden: you'd miss it
-    state.i = (state.i + 1) % THINGS.length;
-    const next = build(state.i).then((c) => { paint(c, 0); return c; }); // fetch while erasing
+    state.p++;
+    if (state.p >= state.order.length) { state.order = shuffle(state.order[state.order.length - 1]); state.p = 0; }
+    const next = build(state.order[state.p]).then((c) => { paint(c, 0); return c; }); // fetch while erasing
     await erase(current);
     current = await next;
     fit(current);
