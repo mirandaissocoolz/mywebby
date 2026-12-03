@@ -14,7 +14,7 @@ html, body { margin: 0; }
 html { overflow-y: scroll; }
 body {
   background: #fff; color: var(--ink); font-family: var(--font-body);
-  display: flex; flex-direction: column; align-items: center; gap: 100px; /* Figma 724:174: nav → sheet 100px */
+  display: flex; flex-direction: column; align-items: center; gap: 50px; /* nav → sheet 50px (Figma 724:174 has 100px) */
   -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
 }
 a { color: inherit; text-decoration: none; }

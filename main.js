@@ -1,5 +1,6 @@
 import { glimmerZone } from "./glimmer-zone.js";
 import { unicornLight } from "./unicorn-light.js";
+import "./unicorn-sketch.js";
 
 // ---- fun features (Figma 760:527) ----------------------------------------------------------------
 // Only "fun features" peeks up from the header's edge. Hovering the card lifts it to show the
@@ -34,15 +35,73 @@ if (card) {
   });
 }
 
-// the inspiration folder: pressing it opens the folder (its second variant) and again closes it.
-// What it opens onto is still to come.
+// ---- my inspo for this site (Figma 763:656): the folder in fun features opens (its second variant),
+// and a beat later the board rises, all in one piece, up through the lower half of the window to
+// the middle.
+// Click outside the board or press Esc and it sinks back down, and the folder closes. -----------
 {
   const inspo = document.querySelector(".settings-icons .inspo");
-  inspo?.addEventListener("click", () => {
-    const open = inspo.getAttribute("aria-pressed") !== "true";
+  const view = document.querySelector(".inspo-view");
+  const fly = view?.querySelector(".inspo-fly");
+  const panel = view?.querySelector(".inspo-panel");
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
+  // Figma's 1010 × 641 board, zoomed down to stay 20px inside the window
+  // and centred on whole pixels, so it never sits on a half pixel and jumps when the rise ends
+  const fit = () => {
+    const k = Math.min(1, (innerWidth - 40) / 1010, (innerHeight - 40) / 641);
+    panel.style.setProperty("--fit", k);
+    fly.style.setProperty("--x", `${Math.round((innerWidth - 1010 * k) / 2)}px`);
+    fly.style.setProperty("--y", `${Math.round((innerHeight - 641 * k) / 2)}px`);
+  };
+  // where it rises from, and sinks back to: straight below its place, by a third of the window's
+  // height, so it comes up through the lower half of the screen
+  const fromBelow = () => `translate3d(0, ${Math.round(innerHeight / 3)}px, 0)`;
+  const setFolder = (open) => {
     inspo.setAttribute("aria-pressed", String(open));
     inspo.setAttribute("aria-label", open ? "Close my inspiration" : "My inspiration");
-  });
+  };
+  let closing = false;
+
+  let opening = false;
+  const open = async () => {
+    if (view.open || opening) return;
+    opening = true;
+    fit();
+    // the folder opens first (its second variant), and the board follows a beat later, out of it;
+    // the pictures load in that beat, so the board never shows half of them (at most 0.6s' wait)
+    setFolder(true);
+    const imgs = [...view.querySelectorAll("img")];
+    imgs.forEach((i) => (i.loading = "eager"));
+    await Promise.all([
+      new Promise((r) => setTimeout(r, 300)),
+      Promise.race([Promise.all(imgs.map((i) => i.decode().catch(() => {}))), new Promise((r) => setTimeout(r, 600))]),
+    ]);
+    opening = false;
+    view.showModal();
+    if (still.matches) { fly.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 250, easing: "ease" }); return; }
+    // the whole board, pictures and all, rises from below the window into the middle as one
+    // straight up (only ever translated on y), quicker, and from faint to full as it rises
+    fly.animate([{ transform: fromBelow(), opacity: 0.2 }, { transform: "translate3d(0, 0, 0)", opacity: 1 }],
+      { duration: 460, easing: "cubic-bezier(0.22, 1, 0.36, 1)" });
+  };
+
+  const close = () => {
+    if (!view.open || closing) return;
+    const done = () => { view.close(); view.classList.remove("is-closing"); closing = false; setFolder(false); };
+    if (still.matches) { done(); return; }
+    closing = true;
+    view.classList.add("is-closing");
+    fly.animate([{ transform: "translate3d(0, 0, 0)", opacity: 1 }, { transform: fromBelow(), opacity: 0.2 }],
+      { duration: 300, easing: "cubic-bezier(0.55, 0, 0.75, 0.2)", fill: "forwards" }).finished.then(() => { done(); fly.getAnimations().forEach((a) => a.cancel()); });
+  };
+
+  if (inspo && view) {
+    inspo.addEventListener("click", () => (view.open ? close() : open()));
+    // a click outside the board closes it (on the board itself, nothing happens)
+    view.addEventListener("click", (e) => { if (!panel.contains(e.target)) close(); });
+    view.addEventListener("cancel", (e) => { e.preventDefault(); close(); });
+    addEventListener("resize", () => { if (view.open) fit(); });
+  }
 }
 
 // ---- the projects list (Figma 722:1200) -----------------------------------------------------------
@@ -67,20 +126,36 @@ if (card) {
   }
 }
 
-// ---- the hand-drawn underlines draw on once the page has painted ---------------------------------
+// ---- the ribbons: once the wipe has brought them in, the mask comes off (home.css .is-done), so
+// the finished ribbons are plain images and can't flicker when something over them redraws -------
+{
+  const grad = document.querySelector(".hd-gradient");
+  if (grad) {
+    const paint = parseFloat(getComputedStyle(grad).getPropertyValue("--paint")) || 5;
+    const end = matchMedia("(prefers-reduced-motion: reduce)").matches ? 1.3 : 0.3 + paint + 0.1;
+    setTimeout(() => grad.classList.add("is-done"), end * 1000);
+  }
+}
+
+// ---- the hand-drawn underline under "miranda su" draws on once the page has painted ---------------------------------
 requestAnimationFrame(() => requestAnimationFrame(() => {
-  document.querySelectorAll(".hd-name, .hd-magical").forEach((el) => el.classList.add("is-drawn"));
+  document.querySelectorAll(".hd-name").forEach((el) => el.classList.add("is-drawn"));
 }));
 
 // ---- glimmers (glimmer-zone.js), as on About: tiny twinkles all down the page, and more of them
 // in the header (the footer's are in site-footer.js) --------------------------------------------
 // the light in the glass unicorn follows the mouse
-unicornLight(document.querySelector(".hd-unicorn-box"), document.querySelector(".hd"));
+{
+  const box = document.querySelector(".hd-unicorn-box");
+  if (box?.dataset.unicorn === "glass") unicornLight(box, document.querySelector(".hd"));
+}
 
 glimmerZone(document.querySelector(".page.home"), {
   avoid: ".hd-nav a, .nav-name, .hd-text h1, .hd-text p, .settings, .proj-nav a, .proj-nav p, .proj-sub span, .card, .footer-row a, .footer-row img, .footer-row svg, .thanks",
 });
 glimmerZone(document.querySelector(".hd"), {
   avoid: ".hd-nav a, .nav-name, .hd-text h1, .hd-text p, .settings",
-  every: [0.4, 0.9], maxGroups: 4, start: 1.6,
+  // half as many in the header as before: with the page's own (about one a second) this adds about
+  // one every 2.9s, where it used to add one every 0.65s
+  every: [1.8, 4.0], maxGroups: 2, start: 1.6,
 });

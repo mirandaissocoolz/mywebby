@@ -41,8 +41,9 @@ body:has(.home) { overflow-x: clip; }
 
 /* ---- the hand-drawn underlines: under "miranda su" (Figma 722:1112, 1px under its 16.8px line)
    and "magical" (722:1120). Each svg is Figma's export, its margins taking off the stroke's
-   overhang. They draw on left to right once the page has painted (main.js adds .is-drawn); the
-   paths run right to left, so the dash grows from their far end. ---- */
+   overhang. "miranda su"'s draws on left to right once the page has painted (main.js adds
+   .is-drawn); the path runs right to left, so the dash grows from its far end. "magical"'s is
+   just there. ---- */
 .ul { position: absolute; display: block; overflow: visible; pointer-events: none; }
 .hd-name .ul { left: -0.5px; top: 15.2px; }
 /* "magical"'s sits 8.5px in from the word and 34px down its line (at 35px; in em so it follows the
@@ -50,12 +51,13 @@ body:has(.home) { overflow-x: clip; }
 .hd-magical { position: relative; display: inline-block; }
 .hd-magical .ul { left: calc(0.2434em - 1px); top: calc(0.9729em - 1px); width: calc(3.3295em + 2px); height: calc(0.1597em + 2px); }
 .ul-armed .ul path { stroke-dasharray: 1 2; stroke-dashoffset: -1; opacity: 0; }
+/* "magical"'s line doesn't draw on: it's simply there from the start */
+.ul-armed .hd-magical .ul path { stroke-dasharray: none; stroke-dashoffset: 0; opacity: 1; transition: none; }
 .ul-armed .is-drawn .ul path {
   stroke-dashoffset: 0; opacity: 1;
   transition: stroke-dashoffset var(--draw, 0.9s) cubic-bezier(0.55, 0.1, 0.35, 1) var(--draw-delay, 0.15s), opacity 0s var(--draw-delay, 0.15s);
 }
 .hd-name { --draw: 0.6s; --draw-delay: 0.35s; }
-.hd-magical { --draw: 0.8s; --draw-delay: 0.9s; }
 
 /* ---- headline and intro (Figma 722:1117): 200px in, 20px apart, the paragraph as wide as the
    headline's 428px ---- */
@@ -68,6 +70,17 @@ body:has(.home) { overflow-x: clip; }
    shape drawn as SVG (index.html) ---- */
 .hd-unicorn-box { position: absolute; left: calc(50% + 3.3px); top: 0; width: 1076.56px; height: 771px; pointer-events: none; }
 .hd-unicorn { display: block; width: 100%; height: 100%; overflow: visible; }
+/* which unicorn (data-unicorn on the box, index.html): the pencil sketch or the colourful glass one */
+.hd-unicorn-box[data-unicorn="sketch"] > :not(.uni-sketch) { display: none; }
+.hd-unicorn-box[data-unicorn="glass"] > .uni-sketch { display: none; }
+/* the pencil sketch (Figma 768:816): cream pencil lines with a fine graphite grain through them
+   (a noise mask), drawn on stroke by stroke by unicorn-sketch.js; hidden until it's ready to draw */
+.uni-sketch {
+  position: absolute; inset: 0; display: block; width: 100%; height: 100%; overflow: visible;
+  -webkit-mask: url(assets/home/pencil-grain.svg) 0 0 / 160px 160px; mask: url(assets/home/pencil-grain.svg) 0 0 / 160px 160px;
+}
+.uni-sketch .pen { stroke-linecap: round; stroke-linejoin: round; }
+.uni-sketch:not(.is-ready) .pen { visibility: hidden; }
 /* the colourful glass (Figma 755:503) and its light, which follows the mouse (unicorn-light.js sets
    --lx/--ly, where the light is in the box, --dx/--dy, a small step pointing away from it, and --lit,
    0 at rest up to 1 while the mouse is over the header; at rest the light sits over the neck).
@@ -167,29 +180,31 @@ body:has(.home) { overflow-x: clip; }
 
 /* ---- the ribbons (Figma 722:1131): over everything at 15%, 507px off the left. The drawing
    overhangs its 1857.87 × 771 box for the blur (Figma's inset -7.39% top, -3.2% right, -9.6%
-   bottom). On load each colour is painted on by itself, slowly: a soft brush travels along the
-   ribbon's centre line (its mask in index.html) from its left tip to its end, orange first, then
-   pink, then purple, each fading up as it goes; once painted, its mask fills in so it rests whole.
-   --paint is how long one ribbon takes, --stagger how long before the next one starts.
+   bottom). On load the whole gradient, all three colours at once, is brought in by one soft wipe
+   from left to right while it fades up.
+   To keep it smooth there is one mask for the lot and nothing is blurred while it moves: each ribbon
+   is Figma's blurred shape drawn once to an image (assets/home/ribbon-r*.webp, at full strength and
+   shown at 15%, so it doesn't band), and the wipe is a plain CSS gradient mask sliding across. Once
+   it's in (main.js adds .is-done) the mask comes off, leaving three still images.
+   The mask is 250% of the drawing's width: solid for its first 40%, fading out over the next 20%;
+   sliding it from 100% to 0% carries that soft edge from off the left to past the right.
+   --paint is how long the wipe takes.
    Its left end stays off the window's left edge while the unicorn stays centred, so on windows wider
    than 1440 it stretches sideways by the extra half-width: its tail always ends under the unicorn's
    legs, on the header's bottom edge where the feet stand, as in Figma. ---- */
 .hd-gradient {
-  --paint: 4.2s; --stagger: 1.5s;
+  --paint: 5s;
   position: absolute; z-index: 3; left: calc(-507px + min(0px, var(--off))); top: 0; width: calc(1857.87px + max(0px, var(--off))); height: 771px; pointer-events: none;
+  will-change: transform; /* its own layer: the glimmers and the sketch drawing over it never make it redraw */
 }
-.hd-gradient svg { position: absolute; left: 0; top: -56.98px; width: calc(1917.36px + max(0px, var(--off)) * 1.032018); height: 902.034px; max-width: none; }
-.hd-gradient .r1 { --i: 0; }
-.hd-gradient .r2 { --i: 1; }
-.hd-gradient .r3 { --i: 2; }
-.hd-gradient .brush { stroke-dasharray: 100 100; stroke-dashoffset: 100; }
-.hd-gradient .settle { opacity: 0; }
-.hd-gradient .ribbon { opacity: 0; animation: ribbon-fade calc(var(--paint) * 0.6) ease calc(0.3s + var(--i) * var(--stagger)) forwards; }
-#brush-r1 { --i: 0; } #brush-r2 { --i: 1; } #brush-r3 { --i: 2; }
-.hd-gradient .brush { animation: ribbon-paint var(--paint) cubic-bezier(0.4, 0, 0.3, 1) calc(0.3s + var(--i) * var(--stagger)) forwards; }
-.hd-gradient .settle { animation: ribbon-settle 1.2s ease calc(0.3s + var(--i) * var(--stagger) + var(--paint) - 0.4s) forwards; }
-@keyframes ribbon-paint { to { stroke-dashoffset: 0; } }
-@keyframes ribbon-settle { to { opacity: 1; } }
+.hd-gradient svg {
+  position: absolute; left: 0; top: -56.98px; width: calc(1917.36px + max(0px, var(--off)) * 1.032018); height: 902.034px; max-width: none;
+  -webkit-mask: linear-gradient(90deg, #000 40%, transparent 60%) 100% 0 / 250% 100% no-repeat;
+  mask: linear-gradient(90deg, #000 40%, transparent 60%) 100% 0 / 250% 100% no-repeat;
+  animation: ribbon-wipe var(--paint) cubic-bezier(0.45, 0, 0.35, 1) 0.3s forwards, ribbon-fade calc(var(--paint) * 0.6) ease 0.3s both;
+}
+.hd-gradient.is-done svg { -webkit-mask: none; mask: none; animation: none; }
+@keyframes ribbon-wipe { to { -webkit-mask-position: 0 0; mask-position: 0 0; } }
 
 /* ---- fun features (Figma 760:527): a 147.84px green card, drawn at 103.5% (--k: the 115% it was, less 10%), 50px in, sitting on the header's bottom
    edge. Only "fun features", its dotted line and the gap under it show at first; the icon row and the
@@ -213,14 +228,14 @@ body:has(.home) { overflow-x: clip; }
 .settings-tab::before { content: ""; position: absolute; inset: calc(-12.32px * var(--k)) calc(-15.4px * var(--k)) -5px; }
 .settings-tab:focus-visible { outline: none; }
 .settings:has(.settings-tab:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px; }
-/* Figma's line is 0.6px dashes of black at 50%, too fine for a screen: here, 1px dots 1px apart */
-.settings-line { display: block; width: 100%; height: 1px; margin-top: calc(4.62px * var(--k)); background: repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.35) 0 1px, transparent 1px 2px); }
+/* a solid 1px line (Figma's is dashed; solid by choice) */
+.settings-line { display: block; width: 100%; height: 1px; margin-top: calc(4.62px * var(--k)); background: rgba(0, 0, 0, 0.35); }
 .settings-icons { display: flex; align-items: center; justify-content: space-between; width: 100%; height: calc(21px * var(--k)); margin-top: calc(9.24px * var(--k)); opacity: 0; transition: opacity 0.25s ease 0.05s; }
 .settings.is-open .settings-icons { opacity: 1; }
 
 /* the three switches: Figma's 16px icons at 130% (20.8px) with a larger invisible target. Each holds its component's default
-   variant (.v-def) and second variant (.v-alt): the default at 50% (Figma's "no hover"), at full
-   strength on hover, and the second variant once pressed */
+   variant (.v-def) and second variant (.v-alt): the default at full strength, hovered or not
+   (hovering one only blurs the other two), and the second variant once pressed */
 .settings-icons button {
   position: relative; display: block; width: calc(20.8px * var(--k)); height: calc(20.8px * var(--k)); padding: 0; border: 0; background: none;
   color: #141419; cursor: pointer; opacity: 1; /* not the old half-strength small things (styles.css) */
@@ -233,8 +248,6 @@ body:has(.home) { overflow-x: clip; }
 .settings-icons button:focus-visible { outline: 1.5px solid #141419; outline-offset: 2px; border-radius: 2px; }
 .settings-icons svg { display: block; width: 100%; height: 100%; overflow: visible; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .settings-icons svg .fill { fill: currentColor; stroke: none; }
-.settings-icons .v-def { opacity: 0.5; transition: opacity 0.15s ease; }
-.settings-icons button:is(:hover, :focus-visible) .v-def { opacity: 1; }
 .settings-icons .v-alt { display: none; }
 .settings-icons button[aria-pressed="true"] .v-def { display: none; }
 .settings-icons button[aria-pressed="true"] .v-alt { display: inline; }
@@ -325,9 +338,47 @@ body:has(.home) { overflow-x: clip; }
   .home .card:is(:hover, :focus-visible) .thumb { transform: none; }
 }
 
+/* ---- my inspo for this site (Figma 763:656): the folder in fun features opens this board over the
+   page dimmed to 80%, as a core memory opens on About. The board is Figma's 1010 × 641 card, laid out
+   at that size and zoomed down by --fit (main.js) to stay 20px inside the window. .inspo-fly is what
+   main.js raises from the bottom of the window, the whole board as one. ---- */
+.inspo-view {
+  position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none;
+  margin: 0; padding: 0; border: 0; background: none; outline: none;
+  display: none; align-items: center; justify-content: center;
+}
+.inspo-view[open] { display: block; }
+.inspo-view::backdrop { background: rgb(20 20 25 / 0.8); animation: mv-in 0.3s ease both; }
+.inspo-view.is-closing::backdrop { animation: mv-out 0.3s ease both; }
+@keyframes mv-in { from { opacity: 0; } }
+@keyframes mv-out { to { opacity: 0; } }
+/* placed by main.js on whole pixels (--x, --y): centred by flex it can land on a half pixel, and
+   the browser then nudges it sideways by that half pixel when the rise ends */
+.inspo-fly { position: absolute; left: var(--x, 0); top: var(--y, 0); will-change: transform, opacity; }
+.inspo-panel {
+  zoom: var(--fit, 1);
+  position: relative; width: 1010px; height: 641px; box-sizing: border-box;
+  border: 0.2px solid #f4f1eb; border-radius: 20px;
+  /* Figma's dot grid: 2px dots, each row 19.4px apart and shifted half a step from the last */
+  background:
+    radial-gradient(circle at 1px 1px, rgb(244 241 235 / 0.16) 0.9px, transparent 1.3px) 0.2px 0.2px / 19.4px 38.8px,
+    radial-gradient(circle at 1px 1px, rgb(244 241 235 / 0.16) 0.9px, transparent 1.3px) 9.9px 19.6px / 19.4px 38.8px,
+    #292930;
+}
+.inspo-tab {
+  /* centred on whole pixels too: 146px wide (the text plus 20px a side), 432px in */
+  position: absolute; left: 432px; top: 0; width: 146px; box-sizing: border-box; margin: 0; text-align: center;
+  padding: 7px 0; background: #16141a; border-radius: 0 0 15px 15px;
+  font: 400 11.344px/normal var(--font-body); color: rgb(244 241 235 / 0.5); white-space: nowrap;
+}
+.inspo-board { position: absolute; left: 30px; top: 45px; }
+.inspo-item { position: absolute; display: block; max-width: none; }
+.inspo-swatch { width: 86.697px; height: 86.697px; }
+.inspo-note { margin: 0; font: 400 11.344px/normal var(--font-body); color: #f4f1eb; }
+
 @media (prefers-reduced-motion: reduce) {
+  .inspo-view::backdrop { animation: none; }
   .settings, .settings-icons, .settings-icons button, .thumb, .tag, .proj-sub a { transition: none; }
-  .hd-gradient .ribbon { animation: ribbon-fade 1.2s ease forwards; }
-  .hd-gradient .brush, .hd-gradient .settle { animation: none; stroke-dashoffset: 0; opacity: 1; }
+  .hd-gradient svg { -webkit-mask: none; mask: none; animation: ribbon-fade 1.2s ease both; }
   .ul-armed .ul path { stroke-dasharray: none; opacity: 1; }
 }
