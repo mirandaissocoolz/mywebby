@@ -9,9 +9,9 @@ const SOUNDS = {
   celebrate: "soundeffects/celebration.wav",
 };
 // Every hoverable thing on the site plays the tap when the pointer moves onto it: links, buttons,
-// media tabs, media covers, memory photos and cards. When one sits inside another (a link inside a
+// media tabs, media covers, memory photos, cards and the experiments on Home. When one sits inside another (a link inside a
 // card), only the outer one counts, so moving within it stays quiet.
-const HOVER_TARGETS = "a, button, [role='tab'], .cover, .memory, .card";
+const HOVER_TARGETS = "a, button, [role='tab'], .cover, .memory, .card, .exp-item";
 // Anything clickable plays the toggle-off click when pressed. Contact plays the celebration instead.
 const CLICK_TARGETS = "a[href], button, [role='tab'], summary, label, input, select, .memory";
 const CLICK_SKIP = ".contact-toggle";

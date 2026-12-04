@@ -106,15 +106,23 @@ if (card) {
 
 // ---- the projects list (Figma 722:1200) -----------------------------------------------------------
 // It rides beside the cards (position: sticky) and marks the row you're looking at in green: the
-// last one whose top has passed 40% of the way down the window.
+// last one whose top has passed 40% of the way down the window. Only "Projects" and "Experiments"
+// show until you get there; then the part you're in unfolds its list (home.css .in-projects /
+// .in-experiments), and folds it away again when you move on to the other.
 {
   const links = [...document.querySelectorAll(".proj-sub a[href^='#']")];
   const rows = links.map((a) => document.querySelector(a.getAttribute("href")));
+  const nav = document.querySelector(".proj-nav");
   if (links.length && rows.every(Boolean)) {
     let current = -1;
     const update = () => {
       let i = 0;
       rows.forEach((r, k) => { if (r.getBoundingClientRect().top <= innerHeight * 0.4) i = k; });
+      // a part's list unfolds once its header is two thirds of the way up the window
+      const reached = rows[0].getBoundingClientRect().top <= innerHeight * 0.66;
+      const group = reached ? (links[i].closest(".proj-sub")?.dataset.group ?? "") : "";
+      nav.classList.toggle("in-projects", group === "projects");
+      nav.classList.toggle("in-experiments", group === "experiments");
       if (i === current) return;
       current = i;
       links.forEach((a, k) => { if (k === i) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); });
@@ -151,7 +159,7 @@ requestAnimationFrame(() => requestAnimationFrame(() => {
 }
 
 glimmerZone(document.querySelector(".page.home"), {
-  avoid: ".hd-nav a, .nav-name, .hd-text h1, .hd-text p, .settings, .proj-nav a, .proj-nav p, .proj-sub span, .card, .footer-row a, .footer-row img, .footer-row svg, .thanks",
+  avoid: ".hd-nav a, .nav-name, .hd-text h1, .hd-text p, .settings, .proj-nav a, .proj-nav p, .proj-head, .exp-row, .exp-item, .card, .footer-row a, .footer-row img, .footer-row svg, .thanks",
 });
 glimmerZone(document.querySelector(".hd"), {
   avoid: ".hd-nav a, .nav-name, .hd-text h1, .hd-text p, .settings",

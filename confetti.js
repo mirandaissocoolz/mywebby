@@ -1,5 +1,5 @@
-// Confetti: two throws in from the window's left and right edges, low down and aimed up and
-// inwards. Tiny pieces in the site's colours burst out, tumble, fall and fade within ~2.4s. One
+// Confetti: two throws in from the window's top left and top right corners, aimed in towards the
+// middle and a little up, so it arcs over and rains down. Tiny pieces in the site's colours burst out, tumble, fall and fade within ~2.4s. One
 // canvas over the window, removed when they're done. Nothing with Reduce Motion on.
 //
 // confetti()
@@ -8,7 +8,7 @@ const COLOURS = ["#b6ff00", "#fc81c5", "#fe7814", "#0059ff"];   // green, pink, 
 const still = matchMedia("(prefers-reduced-motion: reduce)");
 const rand = (a, b) => a + Math.random() * (b - a);
 
-export function confetti({ perSide = 28, life = 2400 } = {}) {
+export function confetti({ perSide = 80, life = 2800 } = {}) {
   if (still.matches) return;
   const W = innerWidth, H = innerHeight;
   const dpr = Math.min(devicePixelRatio || 1, 2);
@@ -26,12 +26,13 @@ export function confetti({ perSide = 28, life = 2400 } = {}) {
     c: COLOURS[(Math.random() * COLOURS.length) | 0],
   });
   const bits = [];
-  // from the sides: thrown from about two thirds of the way down, up and in towards the middle
+  // from the top corners: thrown from the top tenth or so of each edge, in towards the middle,
+  // anywhere from a little up to a little down
   const reach = Math.min(1.25, Math.max(0.8, W / 1440));   // a wider window, a harder throw
   for (let i = 0; i < perSide; i++) {
-    const y = H * rand(0.6, 0.78), speed = rand(9, 15) * reach, up = rand(0.22, 0.42) * Math.PI;
-    bits.push(piece(-6, y, -up, speed, rand(0, 120)));                 // left edge, aimed up-right
-    bits.push(piece(W + 6, y, Math.PI + up, speed, rand(0, 120)));     // right edge, aimed up-left
+    const y = H * rand(-0.02, 0.12), speed = rand(7, 16) * reach, a = rand(-0.14, 0.12) * Math.PI;
+    bits.push(piece(-6, y, a, speed, rand(0, 220)));                   // top left, aimed right
+    bits.push(piece(W + 6, y, Math.PI - a, speed, rand(0, 220)));      // top right, aimed left
   }
 
   const t0 = performance.now();

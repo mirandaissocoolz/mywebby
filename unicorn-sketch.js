@@ -1,6 +1,6 @@
 // The pencil-sketch unicorn (index.html, data-unicorn="sketch") draws itself on when the page opens,
 // as if someone were drawing it: one stroke at a time in the order they sit in the markup (the star,
-// the horn, then the body from left to right, then the eye), every stroke drawn left to right (or
+// the horn, the face and jaw, the eye, then the rest of the body from left to right), every stroke drawn left to right (or
 // top to bottom where it's upright), so it always moves towards the right, where wide pages cut the
 // unicorn off. Each is pulled along
 // at a pencil's pace, quicker through the middle than where it starts and stops, with a short lift
