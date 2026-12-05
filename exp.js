@@ -3,11 +3,16 @@
 // more to the right, the row fades out on that side and a glass arrow there moves it along; at the end
 // the fade and arrow flip to the left and move it back. "Open me :)" writes
 // itself on beside 1st Year with the footer's pen (pen-write.js) once you've scrolled Recents to its
-// end, and fades away once 1st Year is open.
+// end, unless 1st Year has been opened already (on this visit or an earlier one); opening 1st Year
+// takes it away for good.
 
 import { penWrite } from "./pen-write.js";
 
 const still = matchMedia("(prefers-reduced-motion: reduce)");
+const OPENED = "exp-opened-1st-year"; // set once 1st Year has been opened, on this browser
+
+// 1st Year opened on an earlier visit: no "Open me :)" at all
+try { if (localStorage.getItem(OPENED)) document.querySelectorAll(".open-me").forEach((el) => el.remove()); } catch {}
 
 // ---- open and shut: clicking the caret or the name flips aria-expanded; CSS turns the caret and
 // folds the row open or shut (.fold in styles.css). A shut row is inert, so it can't be tabbed into.
@@ -17,6 +22,15 @@ for (const btn of document.querySelectorAll(".exp-row")) {
     const open = btn.getAttribute("aria-expanded") !== "true";
     btn.setAttribute("aria-expanded", String(open));
     if (fold) fold.inert = !open;
+    // once 1st Year has been opened, its "Open me :)" is done with for good: it fades out and is
+    // removed, so it never shows (or writes) again, even if 1st Year is shut or the page reloaded
+    if (open && btn.querySelector(".open-me")) {
+      btn.querySelectorAll(".open-me").forEach((el) => {
+        el.style.opacity = "0";
+        setTimeout(() => el.remove(), 350);
+      });
+      try { localStorage.setItem(OPENED, "1"); } catch {} // and remembered, so later visits don't write it either
+    }
     // videos only play while they can be seen
     for (const v of fold?.querySelectorAll("video") ?? []) open ? v.play().catch(() => {}) : v.pause();
   });
@@ -96,7 +110,7 @@ if ("IntersectionObserver" in window && !still.matches) {
       const go = () => {
         if (!atEnd()) return;
         recents.removeEventListener("scroll", go);
-        if (btn.getAttribute("aria-expanded") === "true") return write(); // already open: it's hidden anyway
+        if (!btn.querySelector(".open-me")) return; // 1st Year has already been opened: never write it
         setTimeout(write, 150);
       };
       recents.addEventListener("scroll", go, { passive: true });

@@ -476,7 +476,7 @@ body:has(.home) { overflow-x: clip; }
 .inspo-panel {
   zoom: var(--fit, 1);
   position: relative; width: 1010px; height: 641px; box-sizing: border-box;
-  border: 0.2px solid rgb(244 241 235 / 0.35); border-radius: 20px; /* a fainter rim */
+  border: 3px solid rgb(244 241 235 / 0.35); border-radius: 20px; /* a 3px rim, faint */
   /* Figma's dot grid: 2px dots, each row 19.4px apart and shifted half a step from the last */
   background:
     radial-gradient(circle at 1px 1px, rgb(244 241 235 / 0.16) 0.9px, transparent 1.3px) 0.2px 0.2px / 19.4px 38.8px,

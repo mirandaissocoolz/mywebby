@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Photos | miranda su</title>
+  <title>miranda su | photos</title>
   <link rel="icon" type="image/svg+xml" href="/tab-icon/unicorn.svg">
   <link rel="icon" type="image/png" sizes="64x64" href="/tab-icon/unicorn-64.png">
   <link rel="icon" type="image/png" sizes="32x32" href="/tab-icon/unicorn-32.png">
@@ -16,7 +16,7 @@
   <meta name="twitter:image" content="cover.jpg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Rethink+Sans:wght@400;500;600&family=DM+Mono:ital,wght@0,300;1,300&family=Figtree:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Rethink+Sans:wght@400;500;600&family=Instrument+Sans:wdth,wght@100,400;100,500&family=DM+Mono:ital,wght@0,300;1,300&family=Figtree:wght@300;400;500;600&display=swap" rel="stylesheet">
   <style>
     *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
 
@@ -24,7 +24,7 @@
       width: 100%;
       height: 100%;
       background: white;
-      color: black;
+      color: #141419;
       font-family: 'Rethink Sans', system-ui, sans-serif;
       font-weight: 400;
       overflow: hidden;
@@ -39,11 +39,11 @@
       height: 29px;
       display: block;
       cursor: pointer;
-      color: rgba(0, 0, 0, 0.5);
+      color: rgba(20, 20, 25, 0.5);
       z-index: 40;
       transition: color 0.15s;
     }
-    .info-icon:hover { color: black; }
+    .info-icon:hover { color: #141419; }
     .info-icon svg { width: 100%; height: 100%; display: block; }
 
     /* ── Tick slider ──
@@ -73,7 +73,7 @@
       z-index: 8;
     }
     .tick {
-      background: black;
+      background: #141419;
       border-radius: 999px;      /* fully rounded ends */
       opacity: 0.2;              /* base color for non-peak ticks */
       height: 4px;
@@ -81,8 +81,7 @@
       /* No opacity or color transition — the peak moves per-frame, so an
          eased fade would leave a visible trail of "just-was-the-peak"
          ticks that haven't finished easing back to base. JS bumps the
-         peak tick to opacity 1 and cycles its background through the
-         site palette (`PEAK_PALETTE`) based on scroll position. */
+         peak tick to opacity 1. */
     }
     /* ── Main stage ── */
     /* Centered horizontally in the visible gap between the tick slider
@@ -180,7 +179,7 @@
       justify-content: center;
       padding: 1px 4px 3px;
       background: #fff;
-      color: #000;
+      color: #141419;
       border-radius: 4px;
       font-family: 'Figtree', system-ui, sans-serif;
       font-weight: 400;
@@ -201,10 +200,10 @@
       bottom: 28px;
       right: 20px;
       width: 240px;                       /* scaled ~15% from Figma's 282px */
-      background: #E0D6FE;
+      background: #0059FF;
       border-radius: 4px;
       padding: 17px;
-      font-family: 'Helvetica Neue', Helvetica, Arial, system-ui, sans-serif;
+      font-family: 'Instrument Sans', system-ui, sans-serif;
       display: none;                      /* toggled by .visible */
       flex-direction: column;
       gap: 18px;
@@ -295,7 +294,7 @@
       margin: 0;
       font-size: 18px;
       font-weight: 400;
-      color: rgba(0, 0, 0, 0.5);
+      color: rgba(244, 241, 235, 0.5);
       line-height: 1;
     }
     .gear-list {
@@ -314,14 +313,14 @@
       margin: 0;
       font-size: 14px;
       font-weight: 400;
-      color: rgba(0, 0, 0, 0.2);
+      color: rgba(244, 241, 235, 0.2);
       line-height: 1;
     }
     .gear-value {
       margin: 0;
       font-size: 18px;
       font-weight: 400;
-      color: #000;
+      color: #F4F1EB;
       line-height: 1.15;
       word-break: break-word;
     }
@@ -365,11 +364,63 @@
       margin-top: 18px;
       padding-left: 2px;
       line-height: 1.2;
-      font-family: 'Rethink Sans', system-ui, sans-serif;
+      font-family: 'Instrument Sans', system-ui, sans-serif;
+    }
+    .meta {
+      /* Span exactly the photo's width (width:0 keeps a long title from
+         widening the stage; min-width stretches it back to the photo) so
+         the raw-photo icon can sit flush with the photo's right edge. */
+      align-self: stretch;
+      width: 0;
+      min-width: 100%;
+    }
+    .title-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
     }
     .meta .title {
+      flex: 1 1 0;
+      min-width: 0;
+      overflow-wrap: break-word;
       font-size: 21.25px;
-      color: black;
+      color: #141419;
+    }
+    /* ── Raw-photo icon — Figma "scan 1" (436:349). The vector file is used
+       as a mask so it can take currentColor and darken on hover like the
+       info icon. Vector box is 21×25.67 inside a 28×28 frame. ── */
+    .raw-toggle {
+      flex: none;
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      border: 0;
+      background: none;
+      cursor: pointer;
+      color: rgba(20, 20, 25, 0.5);
+      transition: color 0.15s;
+    }
+    .raw-toggle[hidden] { display: none; }
+    .raw-toggle:hover,
+    .raw-toggle.active { color: #141419; }
+    .raw-toggle::before {
+      content: '';
+      display: block;
+      width: 100%;
+      height: 100%;
+      background-color: currentColor;
+      -webkit-mask: url('/photos/icons/scan.svg') center / 21px 25.6667px no-repeat;
+              mask: url('/photos/icons/scan.svg') center / 21px 25.6667px no-repeat;
+    }
+    /* Unedited photo, laid exactly over the edited one and revealed with a
+       clip-path wipe driven from JS. */
+    .main-photo-wrap img.raw-photo {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      clip-path: inset(0 100% 0 0);
+      pointer-events: none;
+      transition: none;
     }
     .photo-title-link {
       color: inherit;
@@ -379,7 +430,7 @@
       transition: color 0.18s ease, top 0.18s ease;
     }
     .photo-title-link:hover {
-      color: #9977FE;
+      color: #0059FF;
       top: -2px;
     }
     .photo-title-link .photo-title-arrow {
@@ -403,7 +454,7 @@
     .meta .date {
       margin-top: 10px;          /* breathing room between title and date */
       font-size: 21.25px;
-      color: rgba(0, 0, 0, 0.5);
+      color: rgba(20, 20, 25, 0.5);
     }
 
     /* ── Loading screen ──
@@ -441,7 +492,7 @@
     #loadingText {
       font-family: 'Figtree', system-ui, sans-serif;
       font-size: 16px;
-      color: rgba(0, 0, 0, 0.4);
+      color: rgba(20, 20, 25, 0.4);
       letter-spacing: 0.01em;
       animation: loading-sparkle 1.6s ease-in-out infinite;
     }
@@ -459,7 +510,7 @@
     #loadingWelcome {
       font-family: 'Figtree', system-ui, sans-serif;
       font-size: 16px;
-      color: rgba(0, 0, 0, 0.4);
+      color: rgba(20, 20, 25, 0.4);
       letter-spacing: 0.01em;
     }
     #loadingProgress {
@@ -605,7 +656,7 @@
       cursor: default;
       font-family: 'Helvetica Neue', Helvetica, Arial, system-ui, sans-serif;
       font-weight: 400;
-      box-shadow: -1.8px 0 9px rgba(0, 0, 0, 0.15);
+      box-shadow: -1.8px 0 9px rgba(20, 20, 25, 0.15);
       /* Slide-up entrance: sits below its resting position and faded out
          while the overlay is closed, then rises into place when `.open` is
          applied on the overlay. Uses a soft-out cubic curve so the card
@@ -628,7 +679,7 @@
     .story-card::-webkit-scrollbar { width: 8px; }
     .story-card::-webkit-scrollbar-track { background: transparent; }
     .story-card::-webkit-scrollbar-thumb {
-      background: rgba(0, 0, 0, 0.25);
+      background: rgba(20, 20, 25, 0.25);
       border-radius: 999px;
     }
     /* Invisible buttons pinned at the top and bottom of the scrollbar
@@ -648,7 +699,7 @@
       @-moz-document url-prefix() {
         .story-card {
           scrollbar-width: thin;
-          scrollbar-color: rgba(0, 0, 0, 0.25) transparent;
+          scrollbar-color: rgba(20, 20, 25, 0.25) transparent;
         }
       }
     }
@@ -686,7 +737,7 @@
       align-items: center;
       justify-content: center;
       background: rgba(217, 217, 217, 0.2);
-      color: rgba(0, 0, 0, 0.2);
+      color: rgba(20, 20, 25, 0.2);
       font-family: 'Figtree', system-ui, sans-serif;
       font-weight: 400;
       font-size: 11px;
@@ -703,7 +754,7 @@
       font-family: 'Helvetica Neue', Helvetica, Arial, system-ui, sans-serif;
       font-size: 15px;
       font-weight: 400;
-      color: rgba(0, 0, 0, 0.5);
+      color: rgba(20, 20, 25, 0.5);
       line-height: 1.4;
       word-break: break-word;
     }
@@ -717,7 +768,7 @@
       font-family: 'Figtree', system-ui, sans-serif;
       font-size: 11px;
       font-weight: 400;
-      color: rgba(0, 0, 0, 0.2);
+      color: rgba(20, 20, 25, 0.2);
       line-height: 1;
     }
     .story-activities {
@@ -725,7 +776,7 @@
       padding-left: 20px;
       font-family: 'Helvetica Neue', Helvetica, Arial, system-ui, sans-serif;
       font-size: 15px;
-      color: rgba(0, 0, 0, 0.5);
+      color: rgba(20, 20, 25, 0.5);
       line-height: 1.5;
     }
     /* Pull the bullet list up so the gap to "Recent Activities" is 4px
@@ -815,7 +866,7 @@
       font-size: 15px;
       line-height: 1;
       font-weight: 400;
-      color: rgba(0, 0, 0, 0.5);
+      color: rgba(20, 20, 25, 0.5);
       text-decoration: none;
       transition: color 0.18s ease, transform 0.18s ease;
     }
@@ -829,10 +880,7 @@
       position: absolute;
       inset: -6px -4px;
     }
-    .story-socials a:hover { color: black; transform: translateY(-2px); }
-    .story-socials a[data-social="instagram"]:hover { color: #FC81C5; }
-    .story-socials a[data-social="twitter"]:hover   { color: #FE7814; }
-    .story-socials a[data-social="linkedin"]:hover  { color: #9977FE; }
+    .story-socials a:hover { color: #0059FF; transform: translateY(-2px); }
     /* Leading brand logo renders larger (16px) than the trailing arrow
        (13px). Both pick up currentColor so hover accent flows through.
        Individual margins (not flex gap) let the arrow's spacing expand
@@ -879,14 +927,9 @@
       transition: color 0.18s ease, top 0.18s ease;
     }
     .story-link:hover {
+      color: #0059FF;
       top: -2px;
     }
-    /* Per-link hover accent — pulled from the social-icon palette so the
-       inline text links echo Instagram / Twitter / LinkedIn. */
-    .story-link[data-link="waterloo"]:hover  { color: #FC81C5; }
-    .story-link[data-link="site"]:hover      { color: #FE7814; }
-    .story-link[data-link="goodreads"]:hover { color: #9977FE; }
-    .story-link[data-link="design-side-quests"]:hover { color: #FC81C5; }
     /* Trailing arrow — starts collapsed (width, margin, and opacity all 0
        so the layout doesn't reserve space for it). On hover the same three
        properties animate in together so the arrow slides out from behind
@@ -1070,16 +1113,17 @@
          plane (which would make the glow bleed through the card). */
       transform: translate(-50%, -50%) scale(0.3) translateZ(-120px);
       transform-origin: center;
-      /* Three concentric lavender/purple stops fading to transparent.
+      /* Concentric site-blue (#0059FF) stops at low opacity so the halo
+         reads as a soft pastel blue, fading to transparent.
          A heavy blur on top smooths any banding so the halo reads as
          pure glow with no visible outline. */
       background:
         radial-gradient(
           ellipse at center,
-          rgba(153, 119, 254, 0.95) 0%,
-          rgba(224, 214, 254, 0.8) 14%,
-          rgba(224, 214, 254, 0.4) 32%,
-          rgba(224, 214, 254, 0.14) 52%,
+          rgba(0, 89, 255, 0.45) 0%,
+          rgba(0, 89, 255, 0.3) 14%,
+          rgba(0, 89, 255, 0.15) 32%,
+          rgba(0, 89, 255, 0.05) 52%,
           transparent 72%
         );
       filter: blur(14px);
@@ -1185,8 +1229,8 @@
          replaces the old entrance glow. Two stops: a tight inner
          shadow for lift definition and a wider soft halo for depth. */
       box-shadow:
-        0 1px 3px rgba(0, 0, 0, 0.06),
-        0 10px 30px rgba(0, 0, 0, 0.08);
+        0 1px 3px rgba(20, 20, 25, 0.06),
+        0 10px 30px rgba(20, 20, 25, 0.08);
     }
 
     /* The front face is only ever on-screen during the entrance
@@ -1259,7 +1303,7 @@
       font-weight: 400;
       font-size: 16.12px;
       line-height: 21.039px;
-      color: rgba(0, 0, 0, 0.5);
+      color: rgba(20, 20, 25, 0.5);
     }
     .final-card-footer {
       margin-top: 24.98px;
@@ -1270,7 +1314,7 @@
     .final-card-divider {
       height: 1px;
       width: 100%;
-      background: rgba(0, 0, 0, 0.2);
+      background: rgba(20, 20, 25, 0.2);
     }
     .final-card-tag {
       display: inline-flex;
@@ -1284,7 +1328,7 @@
       font-weight: 400;
       font-size: 12.4px;
       line-height: 1;
-      color: rgba(0, 0, 0, 0.2);
+      color: rgba(20, 20, 25, 0.2);
       white-space: nowrap;
     }
     .final-card-socials {
@@ -1300,7 +1344,7 @@
       font-weight: 400;
       font-size: 14.88px;
       line-height: 21.039px;
-      color: rgba(0, 0, 0, 0.5);
+      color: rgba(20, 20, 25, 0.5);
       text-decoration: none;
       position: relative;
       transition: color 0.18s ease, transform 0.18s ease;
@@ -1312,10 +1356,7 @@
       position: absolute;
       inset: -6px -4px;
     }
-    .final-card-socials a:hover { color: #000; transform: translateY(-2px); }
-    .final-card-socials a[data-social="instagram"]:hover { color: #FC81C5; }
-    .final-card-socials a[data-social="twitter"]:hover   { color: #FE7814; }
-    .final-card-socials a[data-social="linkedin"]:hover  { color: #9977FE; }
+    .final-card-socials a:hover { color: #0059FF; transform: translateY(-2px); }
     .final-card-socials a svg {
       display: block;
       flex-shrink: 0;
@@ -1411,9 +1452,11 @@
     <div class="main-photo-wrap" id="mainPhotoWrap">
       <img id="mainPhoto" alt="" decoding="async">
       <div class="shimmer" aria-hidden="true"><div class="shimmer-sweep"></div></div>
+      <img id="rawPhoto" class="raw-photo" alt="" decoding="async" aria-hidden="true">
       <div class="new-badge" id="newBadge" aria-hidden="true">new</div>
     </div>
     <div class="meta">
+      <div class="title-row">
       <div class="title" id="metaTitle">
         <span id="metaTitleText">—</span>
         <a id="metaTitleLink" class="photo-title-link" href="" target="_blank" rel="noopener" hidden>
@@ -1422,6 +1465,8 @@
             <path d="M2 8L8 2M8 2H3.5M8 2V6.5" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
           </svg>
         </a>
+      </div>
+      <button type="button" class="raw-toggle" id="rawToggle" title="see the unedited photo" aria-label="see the unedited photo" hidden></button>
       </div>
       <div class="date" id="metaDate">—</div>
     </div>
@@ -1467,7 +1512,7 @@
       <div class="final-card-face final-card-back">
         <div class="final-card-back-header">
           <svg class="final-card-back-smile" viewBox="0 0 29.9844 29.9844" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-            <path d="M9.99466 17.4899C9.99466 17.4899 11.8687 19.9886 14.9921 19.9886C18.1154 19.9886 19.9894 17.4899 19.9894 17.4899M18.7401 11.2432H18.7526M11.244 11.2432H11.2565M27.4855 14.9912C27.4855 21.8911 21.892 27.4847 14.9921 27.4847C8.09209 27.4847 2.49856 21.8911 2.49856 14.9912C2.49856 8.09127 8.09209 2.49775 14.9921 2.49775C21.892 2.49775 27.4855 8.09127 27.4855 14.9912ZM19.3648 11.2432C19.3648 11.5882 19.085 11.8679 18.7401 11.8679C18.3952 11.8679 18.1154 11.5882 18.1154 11.2432C18.1154 10.8982 18.3952 10.6185 18.7401 10.6185C19.085 10.6185 19.3648 10.8982 19.3648 11.2432ZM11.8687 11.2432C11.8687 11.5882 11.589 11.8679 11.244 11.8679C10.899 11.8679 10.6193 11.5882 10.6193 11.2432C10.6193 10.8982 10.899 10.6185 11.244 10.6185C11.589 10.6185 11.8687 10.8982 11.8687 11.2432Z" stroke="rgba(0,0,0,0.5)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M9.99466 17.4899C9.99466 17.4899 11.8687 19.9886 14.9921 19.9886C18.1154 19.9886 19.9894 17.4899 19.9894 17.4899M18.7401 11.2432H18.7526M11.244 11.2432H11.2565M27.4855 14.9912C27.4855 21.8911 21.892 27.4847 14.9921 27.4847C8.09209 27.4847 2.49856 21.8911 2.49856 14.9912C2.49856 8.09127 8.09209 2.49775 14.9921 2.49775C21.892 2.49775 27.4855 8.09127 27.4855 14.9912ZM19.3648 11.2432C19.3648 11.5882 19.085 11.8679 18.7401 11.8679C18.3952 11.8679 18.1154 11.5882 18.1154 11.2432C18.1154 10.8982 18.3952 10.6185 18.7401 10.6185C19.085 10.6185 19.3648 10.8982 19.3648 11.2432ZM11.8687 11.2432C11.8687 11.5882 11.589 11.8679 11.244 11.8679C10.899 11.8679 10.6193 11.5882 10.6193 11.2432C10.6193 10.8982 10.899 10.6185 11.244 10.6185C11.589 10.6185 11.8687 10.8982 11.8687 11.2432Z" stroke="rgba(20, 20, 25, 0.5)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
           <p class="final-card-title">Thank you for visiting!</p>
         </div>
@@ -1605,34 +1650,6 @@
     // moves. Odd number keeps the pyramid symmetric.
     const MAX_TICKS = 21;
 
-    // Peak-tick color palette — the single longest, fully-opaque tick
-    // cycles through these colors as the user scrolls, so the pyramid's
-    // apex takes on a different hue at every photo. Ordered warm→cool
-    // (orange → peach → yellow → light pink → pink → purple → lavender)
-    // for a smooth gradient through the site's color palette.
-    const PEAK_PALETTE = [
-      [0xFE, 0x78, 0x14],  // orange   FE7814
-      [0xFE, 0xC2, 0x96],  // peach    FEC296
-      [0xFF, 0xD6, 0x83],  // yellow   FFD683
-      [0xFF, 0xCC, 0xE8],  // pink-lt  FFCCE8
-      [0xFC, 0x81, 0xC5],  // pink     FC81C5
-      [0x99, 0x77, 0xFE],  // purple   9977FE
-      [0xE0, 0xD6, 0xFE],  // lavender E0D6FE
-    ];
-    function peakColorAt(t) {
-      // t: 0..1 — interpolates linearly between adjacent palette entries.
-      const clamped = Math.max(0, Math.min(1, t));
-      const scaled = clamped * (PEAK_PALETTE.length - 1);
-      const i = Math.floor(scaled);
-      const j = Math.min(i + 1, PEAK_PALETTE.length - 1);
-      const f = scaled - i;
-      const a = PEAK_PALETTE[i], b = PEAK_PALETTE[j];
-      const r = Math.round(a[0] + (b[0] - a[0]) * f);
-      const g = Math.round(a[1] + (b[1] - a[1]) * f);
-      const bl = Math.round(a[2] + (b[2] - a[2]) * f);
-      return `rgb(${r},${g},${bl})`;
-    }
-
     const MONTHS = [
       'January', 'February', 'March', 'April', 'May', 'June',
       'July', 'August', 'September', 'October', 'November', 'December'
@@ -1642,12 +1659,19 @@
       return `${SUPABASE_URL}/storage/v1/object/public/photos/${encodeURIComponent(fileName)}`;
     }
 
+    // raw_path is a folder path inside the same bucket ("raw/IMG_0132.JPG"),
+    // so encode each segment but keep the slashes.
+    function rawPhotoUrl(path) {
+      return `${SUPABASE_URL}/storage/v1/object/public/photos/` +
+        path.split('/').map(encodeURIComponent).join('/');
+    }
+
     async function fetchPhotos() {
       // Gear columns in Supabase are capitalized and use spaces ("Camera",
       // "Film Stock", "Editing") — PostgREST needs them quoted, and the
       // aliases give us clean snake_case keys on the JS side.
       const params = new URLSearchParams({
-        select: 'id,file_name,title,links:"Links",taken_at,width,height,new,' +
+        select: 'id,file_name,title,links:"Links",taken_at,width,height,new,raw_path,' +
           'camera:"Camera",film_stock:"Film Stock",editing:"Editing"',
         order: 'taken_at.desc',
       });
@@ -1664,6 +1688,7 @@
           if (typeof p.file_name === 'string') p.file_name = p.file_name.trim();
           if (typeof p.title === 'string') p.title = p.title.trim();
           if (typeof p.links === 'string') p.links = p.links.trim();
+          if (typeof p.raw_path === 'string') p.raw_path = p.raw_path.trim();
           if (typeof p.camera === 'string') p.camera = p.camera.trim();
           if (typeof p.film_stock === 'string') p.film_stock = p.film_stock.trim();
           if (typeof p.editing === 'string') p.editing = p.editing.trim();
@@ -1742,12 +1767,13 @@
 
       function draw(time) {
         const size = SIZE;
-        // Two-tone palette: grey anchors the dense 3x3 heart of the star
-        // so the silhouette still reads, while the lavender (matches the
-        // gear card's #E0D6FE) tints the cardinal extensions and radial
-        // rays so the sparkle picks up the site's accent color.
+        // Two-tone grey: the 3x3 heart of the star and the cardinal rays
+        // use the base grey, while the arms and diagonal rays use the SAME
+        // grey at a higher opacity (slightly darker) so the star keeps
+        // its depth without any colour.
         const greyColor = '#949494';
-        const accentColor = '#E0D6FE';
+        const ACCENT_ALPHA = 1.35;   // opacity multiplier for the darker pixels
+        const accent = (a) => Math.min(1, a * ACCENT_ALPHA);
         ctx.clearRect(0, 0, size, size);
         const cx = size / 2, cy = size / 2;
         // Cell size scales with the canvas: a 48px loader uses 2px cells
@@ -1760,7 +1786,7 @@
         };
 
         // Inner 3x3 core: grey. Cardinal extensions one step further out:
-        // lavender — same pulse, different colour so the arms glow.
+        // darker grey — same pulse, higher opacity so the arms stand out.
         const coreInner = [
           [-1,-1],[0,-1],[1,-1],[-1,0],[0,0],[1,0],[-1,1],[0,1],[1,1],
         ];
@@ -1771,19 +1797,19 @@
         });
         coreArms.forEach(([dx, dy]) => {
           const alpha = 0.6 + 0.3 * Math.abs(Math.sin(0.002 * time + 0.4 * Math.hypot(dx, dy)));
-          setPx(dx, dy, alpha, accentColor);
+          setPx(dx, dy, accent(alpha), greyColor);
         });
 
         // Eight radial rays, each fading outward. Cardinals stay grey to
-        // frame the core; diagonals go lavender for a soft sparkle halo.
+        // frame the core; diagonals go darker grey for a sparkle halo.
         const rayLen = size > 30 ? 4 : 2;
         for (let i = 0; i < 8; i++) {
           const angle = (i / 8) * Math.PI * 2;
           const intensity = 0.4 + 0.55 * Math.abs(Math.sin(0.0022 * time + 0.7 * i));
-          const rayColor = i % 2 === 0 ? greyColor : accentColor;
+          const darker = i % 2 === 1;
           for (let r = 2; r <= rayLen; r++) {
-            const alpha = (0.2 + 0.6 * intensity) * (1 - (r - 2) / (rayLen - 0.5));
-            setPx(Math.round(Math.cos(angle) * r), Math.round(Math.sin(angle) * r), alpha, rayColor);
+            const base = (0.2 + 0.6 * intensity) * (1 - (r - 2) / (rayLen - 0.5));
+            setPx(Math.round(Math.cos(angle) * r), Math.round(Math.sin(angle) * r), darker ? accent(base) : base, greyColor);
           }
         }
       }
@@ -2197,9 +2223,89 @@
       const playSelect      = makeSound('/photos/sound-effects/select.wav');
       const playCaution     = makeSound('/photos/sound-effects/caution.wav');
       const playTransition  = makeSound('/photos/sound-effects/transition_up.wav');
+      const playTap         = makeSound('/photos/sound-effects/tap_05.wav');
+      const playSwipe       = makeSound('/photos/sound-effects/swipe_03%20copy.wav', 0.15);
 
       metaTitleLink.addEventListener('mouseenter', () => { playSelect(); });
       metaTitleLink.addEventListener('click', () => { playTransition(); });
+
+      // ── Raw / unedited wipe ──
+      // Click the icon: the unedited photo wipes in over the edited one
+      // left → right, holds, then the edited photo wipes back right → left.
+      const rawToggle = document.getElementById('rawToggle');
+      const rawPhoto = document.getElementById('rawPhoto');
+      const RAW_WIPE_MS = 750;
+      const RAW_HOLD_MS = 500;
+      // Ease-out on the way in so the wipe moves the instant you click
+      // (an ease-in-out start reads as a delay); ease-in-out on the way back.
+      const RAW_EASE_IN = 'cubic-bezier(0.22, 1, 0.36, 1)';
+      const RAW_EASE_OUT = 'cubic-bezier(0.65, 0, 0.35, 1)';
+      let rawRun = 0;          // bumps on every photo change / new run to cancel stale ones
+      let rawAnim = null;
+
+      function resetRaw(src) {
+        rawRun++;
+        if (rawAnim) { rawAnim.cancel(); rawAnim = null; }
+        rawPhoto.style.clipPath = 'inset(0 100% 0 0)';
+        rawToggle.classList.remove('active');
+        // Only remember the URL — the raw file is fetched on hover/click,
+        // not while scrolling past every photo.
+        rawPhoto.dataset.src = src || '';
+        if (rawPhoto.getAttribute('src') !== src) rawPhoto.removeAttribute('src');
+      }
+
+      function preloadRaw() {
+        if (loadRaw()) rawPhoto.decode().catch(() => {});
+      }
+
+      function loadRaw() {
+        const src = rawPhoto.dataset.src;
+        if (!src) return false;
+        if (rawPhoto.getAttribute('src') !== src) rawPhoto.src = src;
+        return true;
+      }
+
+      async function playRawWipe() {
+        if (!loadRaw()) return;
+        const run = ++rawRun;
+        if (rawAnim) { rawAnim.cancel(); rawAnim = null; }
+        rawToggle.classList.add('active');
+        // Raw files are large — wait until it's ready so the wipe doesn't
+        // reveal a blank box.
+        if (!(rawPhoto.complete && rawPhoto.naturalWidth)) {
+          try { await rawPhoto.decode(); } catch (_) {}
+          if (run !== rawRun) return;
+        }
+        const wipe = (from, to, easing) => {
+          playSwipe();   // soft swoosh on every wipe, in and out
+          rawAnim = rawPhoto.animate(
+            [{ clipPath: from }, { clipPath: to }],
+            { duration: RAW_WIPE_MS, easing, fill: 'forwards' }
+          );
+          return rawAnim.finished;
+        };
+        try {
+          await wipe('inset(0 100% 0 0)', 'inset(0 0% 0 0)', RAW_EASE_IN);      // raw in, L → R
+          if (run !== rawRun) return;
+          await new Promise((r) => setTimeout(r, RAW_HOLD_MS));
+          if (run !== rawRun) return;
+          await wipe('inset(0 0% 0 0)', 'inset(0 100% 0 0)', RAW_EASE_OUT);      // edited back, R → L
+        } catch (_) { return; } // cancelled
+        if (run !== rawRun) return;
+        rawAnim.cancel();
+        rawAnim = null;
+        rawToggle.classList.remove('active');
+      }
+
+      rawToggle.addEventListener('mouseenter', () => {
+        playSelect();
+        // Warm the (large) raw file before the click.
+        preloadRaw();
+      });
+      rawToggle.addEventListener('click', () => {
+        playTap();
+        playRawWipe();
+      });
 
       // The type-tick fires from the RAF loop, not a user gesture, and the
       // repeated <audio> approach kept getting caught out by browser
@@ -2353,7 +2459,7 @@
         const social = e.target.closest('[data-social]');
         if (social) {
           playTransition();
-          social.style.color = 'rgba(0, 0, 0, 0.5)';
+          social.style.color = 'rgba(20, 20, 25, 0.5)';
           social.style.transform = 'none';
           const clear = () => {
             social.style.color = '';
@@ -2372,7 +2478,7 @@
         const link = e.target.closest('.story-link');
         if (link) {
           playTransition();
-          link.style.color = 'rgba(0, 0, 0, 0.5)';
+          link.style.color = 'rgba(20, 20, 25, 0.5)';
           link.style.top = '0';
           const clear = () => {
             link.style.color = '';
@@ -2411,7 +2517,7 @@
         const social = e.target.closest('[data-social]');
         if (social) {
           playTransition();
-          social.style.color = 'rgba(0, 0, 0, 0.5)';
+          social.style.color = 'rgba(20, 20, 25, 0.5)';
           social.style.transform = 'none';
           const clear = () => {
             social.style.color = '';
@@ -2457,6 +2563,8 @@
           metaTitleLinkText.textContent = '';
           metaTitleLink.hidden = true;
           metaDate.textContent = '';
+          rawToggle.hidden = true;
+          resetRaw(null);
           mainPhoto.style.opacity = '0';
           mainPhotoWrap.classList.remove('loading');
           return;
@@ -2483,6 +2591,10 @@
           clearTimeout(shimmerTimer);
           mainPhotoWrap.classList.remove('loading');
           mainPhoto.style.opacity = '1';
+          // Edited photo is in — now fetch its unedited version in the
+          // background so the wipe starts instantly on click. Waiting for
+          // onload means scrubbing past photos never queues raw downloads.
+          if (selectedIdx === i) preloadRaw();
         };
         mainPhoto.src = photoUrl(p.file_name);
         if (!mainPhoto.complete) {
@@ -2505,6 +2617,11 @@
           metaTitleLink.hidden = true;
         }
         metaDate.textContent = formatDate(p.taken_at);
+
+        // Raw icon only for photos that have an unedited version.
+        const rawPath = (p.raw_path || '').toString();
+        rawToggle.hidden = !rawPath;
+        resetRaw(rawPath ? rawPhotoUrl(rawPath) : null);
 
         newBadge.classList.toggle('visible', p.new === true);
 
@@ -2557,22 +2674,21 @@
 
       // Render pass: every tick is always visible (no length-based fade),
       // so no new ticks appear as the peak moves. The active tick (the one
-      // at the pyramid's peak) is fully opaque and takes on a palette color
-      // that shifts smoothly along the scroll position; all others sit at
-      // 20% black.
+      // at the pyramid's peak) sits at 50% and sticks out a little further
+      // than the rest; all others sit at 20%. Both use the CSS tick colour
+      // (#141419).
+      const ACTIVE_TICK_EXTRA = 8;   // px added to the active tick's length
       function renderTicks() {
         const vp = virtualTickPos();
         const active = Math.max(0, Math.min(numTicks - 1, Math.round(vp)));
-        const t = maxIdx > 0 ? Math.max(0, Math.min(1, posIdx / maxIdx)) : 0;
-        const peakColor = peakColorAt(t);
         for (let i = 0; i < tickEls.length; i++) {
-          applyTickSize(tickEls[i], tickLen(i - vp));
+          const len = tickLen(i - vp) + (i === active ? ACTIVE_TICK_EXTRA : 0);
+          applyTickSize(tickEls[i], len);
           if (i === active) {
-            tickEls[i].style.opacity = '1';
-            tickEls[i].style.background = peakColor;
+            tickEls[i].style.opacity = '0.5';
           } else {
             tickEls[i].style.opacity = '0.2';
-            // Clear inline background so the CSS default (black) applies.
+            // Clear inline background so the CSS default (#141419) applies.
             tickEls[i].style.background = '';
           }
         }
