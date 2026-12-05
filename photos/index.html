@@ -401,8 +401,34 @@
       transition: color 0.15s;
     }
     .raw-toggle[hidden] { display: none; }
-    .raw-toggle:hover,
+    /* No blue box on click/tap: no focus ring for mouse/touch (keyboard
+       users still get one via :focus-visible), no mobile tap flash, and
+       no text/image selection when the icon is clicked quickly twice. */
+    .raw-toggle {
+      outline: none;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .raw-toggle:focus-visible {
+      outline: 2px solid #0059FF;
+      outline-offset: 2px;
+      border-radius: 4px;
+    }
+    .main-photo-wrap,
+    .main-photo-wrap img {
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-user-drag: none;
+    }
+    /* Full opacity while the photos are swiping (.active, set by JS for
+       the whole wipe), back to 50% when done. Hover darkening is only for
+       real pointers — on phones a tap leaves :hover stuck on, which would
+       keep the icon dark after the swipe ends. */
     .raw-toggle.active { color: #141419; }
+    @media (hover: hover) {
+      .raw-toggle:hover { color: #141419; }
+    }
     .raw-toggle::before {
       content: '';
       display: block;
@@ -1688,7 +1714,12 @@
           if (typeof p.file_name === 'string') p.file_name = p.file_name.trim();
           if (typeof p.title === 'string') p.title = p.title.trim();
           if (typeof p.links === 'string') p.links = p.links.trim();
-          if (typeof p.raw_path === 'string') p.raw_path = p.raw_path.trim();
+          if (typeof p.raw_path === 'string') {
+            p.raw_path = p.raw_path.trim();
+            // Typing "NULL" into a Supabase cell stores the text, not a
+            // real null; treat it (and blanks) as "no unedited version".
+            if (/^(null|none|-)?$/i.test(p.raw_path)) p.raw_path = null;
+          }
           if (typeof p.camera === 'string') p.camera = p.camera.trim();
           if (typeof p.film_stock === 'string') p.film_stock = p.film_stock.trim();
           if (typeof p.editing === 'string') p.editing = p.editing.trim();
@@ -2302,6 +2333,9 @@
         // Warm the (large) raw file before the click.
         preloadRaw();
       });
+      // Stop a fast double-click from selecting the title text beside the
+      // icon (and from focusing the button, which draws a ring in Safari).
+      rawToggle.addEventListener('mousedown', (e) => { e.preventDefault(); });
       rawToggle.addEventListener('click', () => {
         playTap();
         playRawWipe();
