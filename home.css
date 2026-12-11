@@ -500,3 +500,56 @@ body:has(.home) { overflow-x: clip; }
   .hd-gradient svg { -webkit-mask: none; mask: none; animation: ribbon-fade 1.2s ease both; }
   .ul-armed .ul path { stroke-dasharray: none; opacity: 1; }
 }
+
+/* ---- the side list's "Print a receipt!" (the receipt machine), on its own like "Projects" and "Experiments":
+   cream at 50%, green while the card is the part you're looking at (main.js) ---- */
+.proj-top { width: fit-content; color: var(--ink-50); transition: color 0.25s ease; }
+.proj-top:hover { color: var(--ink); }
+.proj-top[aria-current="true"] { color: var(--green); }
+.proj-top:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; border-radius: 2px; }
+
+/* ---- surprise: print your receipt (Figma 828:702), 100px under the experiments (the list's 25px gap
+   plus 75): "Click to print your receipt" in Figma Hand at 14px, cream (an outlined svg, written on by
+   receipt/leave.js), then 25px under it the receipt machine (receipt/parts.css) at 448.146px wide
+   (--u 1.6005) with 54px of blank 272px paper hanging out of its slot (Figma shows 73px; less by request), over its face.
+   No card or frame round it. Hovering the machine or the paper feeds a little more out (and it goes
+   back in when you leave), quickly; the green button stays still. Clicking either opens /receipt
+   (receipt/leave.js) ---- */
+.receipt-card {
+  margin-top: 75px; display: flex; flex-direction: column; align-items: center; gap: 25px;
+  scroll-margin-top: 48px;
+}
+.receipt-hint { display: block; width: 199px; height: 17px; overflow: visible; transition: opacity 0.35s ease, filter 0.35s ease; }
+.receipt-hint path { fill: #f4f1eb; }
+.receipt-print {
+  --u: 1.60052px; /* 448.146 / 280 */
+  position: relative; display: block; width: 448.146px; height: 109px; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.receipt-print .machine { position: absolute; left: 0; top: 0; transition: opacity 0.35s ease, filter 0.35s ease; }
+.receipt-print .machine .m-btn { cursor: pointer; scale: none; transition: none; } /* beats parts.css's :hover/:active scale */
+/* the green button holds still here: no breathing halo, no ping, no pulsing */
+.receipt-print .m-btn img { animation: none; filter: none; }
+.receipt-print .m-btn::before, .receipt-print .m-btn::after { content: none; }
+/* the paper: white, 272px wide from the slot down; hovering lengthens it, so more comes out */
+.receipt-out {
+  position: absolute; z-index: 3; background: #fff; left: 105px; top: 36px; width: 272px; height: 54px; overflow: hidden;
+  transition: height 0.28s cubic-bezier(0.25, 0.8, 0.35, 1);
+}
+.receipt-print:is(:hover, :focus-visible) .receipt-out { height: 72px; }
+/* on the paper, only the receipt's end (receipt/parts.css .rc at 272px): its dotted rule and
+   "HAVE A GOOD DAY ☺", held to the bottom so more blank paper comes out above them on hover */
+.receipt-out .rc-end { --u: 1.5028px; position: absolute; left: 0; bottom: 0; padding-bottom: 14px; }
+.receipt-print:focus-visible { outline: none; }
+.receipt-print:focus-visible .m-body { outline: 2px solid var(--ink); outline-offset: 4px; }
+/* on the way to /receipt: the whole page fades to white (receipt/leave.js), and /receipt starts white */
+.receipt-wipe { position: fixed; inset: 0; z-index: 1000; background: #fff; opacity: 0; pointer-events: none; }
+@media (max-width: 800px) {
+  .receipt-card { margin-top: 36px; padding-bottom: 40px; }
+}
+@media (max-width: 520px) {
+  .receipt-print { zoom: 0.66; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .receipt-out { transition: none; }
+}

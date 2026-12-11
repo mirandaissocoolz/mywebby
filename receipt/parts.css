@@ -1,0 +1,167 @@
+/* The receipt machine (Figma 818:923, 280 × 45.375) and the receipt (814:724, 181 wide), shared by
+   Home's receipt card (821:1440) and /receipt. Every size is Figma px × --u, set by whichever page
+   uses them, so they stay crisp at any size. The green button glows and breathes. */
+
+.machine {
+  --green: #b6ff00;
+  position: relative; flex: none;
+  width: calc(280 * var(--u)); height: calc(45.375 * var(--u));
+}
+.machine *, .machine *::before, .machine *::after { box-sizing: border-box; }
+.machine.is-feeding .m-body,
+.machine.is-feeding .m-panel,
+.machine.is-feeding .m-slot { animation: hum 0.07s linear infinite; }
+@keyframes hum {
+  0%, 100% { translate: 0 0; }
+  25% { translate: 0 calc(0.18 * var(--u)); }
+  75% { translate: 0 calc(-0.12 * var(--u)); }
+}
+
+/* Rectangle 84 */
+.m-body {
+  position: absolute; left: 0; top: 0;
+  width: calc(280 * var(--u)); height: calc(45.375 * var(--u));
+  border: calc(0.553 * var(--u)) solid #adadad; border-radius: calc(7.747 * var(--u));
+  background: linear-gradient(to top, #e2e2e4, #abafb2 50%, #e2e2e4);
+  box-shadow: 0 0 calc(3.984 * var(--u)) 0 #adadad;
+}
+/* Rectangle 85 */
+.m-panel {
+  position: absolute; left: calc(11 * var(--u)); top: calc(8 * var(--u));
+  width: calc(258.972 * var(--u)); height: calc(29.328 * var(--u));
+  background: #acadb1; border: calc(1.66 * var(--u)) solid #f4f5f9; border-radius: calc(7.747 * var(--u));
+}
+/* Group 4 at (42, 17.243): the slot */
+.m-slot { position: absolute; left: calc(42 * var(--u)); top: calc(17.243 * var(--u)); }
+.m-slot > div { position: absolute; left: 0; top: 0; border-radius: calc(7.747 * var(--u)); }
+.m-slot > .m-slot-1 {
+  width: calc(216.917 * var(--u)); height: calc(10.514 * var(--u));
+  background: linear-gradient(to right, #cacbcf, #d1d1d3);
+  border: calc(0.553 * var(--u)) solid #85868a;
+}
+.m-slot > .m-slot-2 {
+  left: calc(4.43 * var(--u)); top: calc(2.77 * var(--u));
+  width: calc(208.063 * var(--u)); height: calc(4.98 * var(--u));
+  background: #414045; border: calc(0.553 * var(--u)) solid #46474b;
+}
+.m-slot > .m-slot-3 {
+  left: calc(19.92 * var(--u)); top: calc(4.43 * var(--u));
+  width: calc(177.075 * var(--u)); height: calc(1.66 * var(--u));
+  background: #19191b;
+}
+/* the paper's shadow on the face of the machine, just under the slot (/receipt sets --shadow) */
+.m-shadow {
+  position: absolute; left: calc(58 * var(--u)); top: calc(22 * var(--u));
+  width: calc(185 * var(--u)); height: calc(14 * var(--u));
+  border-radius: 50% / 0 0 100% 100%;
+  background: radial-gradient(ellipse at 50% 0, rgba(20, 20, 25, 0.55), rgba(20, 20, 25, 0) 70%);
+  filter: blur(calc(1.5 * var(--u)));
+  opacity: var(--shadow, 0); pointer-events: none;
+}
+
+/* ---------------- the green button (Ellipse 1, 13 × 13 at 21, 16) ---------------- */
+.m-btn {
+  position: absolute; left: calc(21 * var(--u)); top: calc(16 * var(--u));
+  display: block; width: calc(13 * var(--u)); height: calc(13 * var(--u));
+  padding: 0; border: 0; border-radius: 50%; background: none;
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: scale 0.25s cubic-bezier(0.3, 1.6, 0.5, 1);
+  z-index: 2;
+}
+.m-btn img {
+  display: block; position: relative; z-index: 1; max-width: none;
+  width: calc(17.6222 * var(--u)); height: calc(17.6222 * var(--u));
+  margin: calc(-2.311 * var(--u)); /* the svg's drop-shadow bleed, Figma inset −17.78% */
+  animation: lit 2.4s ease-in-out infinite;
+}
+/* the halo that breathes around it */
+.m-btn::before {
+  content: ""; position: absolute; inset: calc(-9 * var(--u)); border-radius: 50%;
+  background: radial-gradient(circle, rgba(215, 255, 115, 0.95) 0%, rgba(182, 255, 0, 0.55) 22%, rgba(182, 255, 0, 0.16) 45%, rgba(182, 255, 0, 0) 68%);
+  animation: breathe 2.4s ease-in-out infinite;
+  pointer-events: none;
+}
+/* a ring that keeps pinging out of it */
+.m-btn::after {
+  content: ""; position: absolute; inset: 0; border-radius: 50%;
+  border: calc(0.8 * var(--u)) solid rgba(200, 255, 60, 0.9);
+  box-shadow: 0 0 calc(3 * var(--u)) rgba(182, 255, 0, 0.8);
+  animation: ping 2.4s cubic-bezier(0.2, 0.6, 0.35, 1) infinite;
+  pointer-events: none;
+}
+@keyframes breathe {
+  0%, 100% { opacity: 0.5; scale: 0.8; }
+  50% { opacity: 1; scale: 1.12; }
+}
+@keyframes lit {
+  0%, 100% { filter: brightness(1) drop-shadow(0 0 calc(1 * var(--u)) rgba(182, 255, 0, 0.6)); }
+  50% { filter: brightness(1.18) saturate(1.2) drop-shadow(0 0 calc(3 * var(--u)) rgba(182, 255, 0, 1)); }
+}
+@keyframes ping {
+  0% { opacity: 0.9; scale: 1; }
+  70%, 100% { opacity: 0; scale: 2.6; }
+}
+.m-btn:hover { scale: 1.12; }
+.m-btn:hover::before, .m-btn:hover img { animation-duration: 1.2s; }
+.m-btn:active { scale: 0.86; transition-duration: 0.06s; }
+.m-btn:focus-visible { outline: calc(0.8 * var(--u)) solid var(--green); outline-offset: calc(2 * var(--u)); }
+
+/* green light spilling out around the machine */
+.m-aura {
+  position: absolute; left: calc(27.5 * var(--u) - 70 * var(--u)); top: calc(22.5 * var(--u) - 70 * var(--u));
+  width: calc(140 * var(--u)); height: calc(140 * var(--u)); border-radius: 50%;
+  background: radial-gradient(circle, rgba(182, 255, 0, 0.22), rgba(182, 255, 0, 0.06) 40%, rgba(182, 255, 0, 0) 68%);
+  animation: breathe 2.4s ease-in-out infinite;
+  pointer-events: none;
+}
+
+/* printing: the light pulses a little quicker and steadier than its idle breathing, without the ring */
+.machine.is-printing .m-btn { cursor: progress; }
+.machine.is-printing .m-btn img { animation: busy 1.1s ease-in-out infinite; }
+.machine.is-printing .m-btn::before,
+.machine.is-printing .m-aura { animation: busyHalo 1.1s ease-in-out infinite; }
+.machine.is-printing .m-btn::after { animation: none; opacity: 0; }
+@keyframes busy { 50% { filter: brightness(0.9) drop-shadow(0 0 calc(1.5 * var(--u)) rgba(182, 255, 0, 0.7)); } }
+@keyframes busyHalo { 0%, 100% { opacity: 0.85; scale: 1; } 50% { opacity: 0.6; scale: 0.94; } }
+
+/* ---- the receipt (814:724) ---- */
+.rc {
+  width: calc(181 * var(--u));
+  display: flex; flex-direction: column; gap: calc(10 * var(--u)); align-items: flex-start;
+  padding: calc(20 * var(--u));
+  background: #fff; color: #000;
+  font-family: var(--font-mono);
+  line-height: 1.04; white-space: nowrap;
+}
+/* Home's styles.css sets every p to 400: the receipt's own weights win */
+.rc p { margin: 0; font-weight: inherit; }
+.rc-top, .rc-body { display: flex; flex-direction: column; gap: calc(10 * var(--u)); align-items: flex-start; width: 100%; }
+.rc-head {
+  display: flex; gap: calc(10 * var(--u)); align-items: center; justify-content: center; width: 100%;
+  font-weight: 700; font-size: calc(14 * var(--u)); text-align: center;
+}
+.rc-star { width: calc(6.52174 * var(--u)); height: calc(6.07453 * var(--u)); margin: calc(-0.037 * var(--u)); }
+.rc-dots { width: calc(141 * var(--u)); height: calc(2.5 * var(--u)); margin-top: calc(-0.5 * var(--u)); }
+.rc-photo { width: 100%; height: auto; aspect-ratio: 1962 / 1308; }
+/* no WebGPU to run the Figma shader: the photo plain greyscale rather than in colour */
+.no-shader .rc-photo { filter: grayscale(1) contrast(1.35); }
+.rc-row { display: flex; align-items: center; justify-content: space-between; width: 100%; font-size: calc(8.889 * var(--u)); }
+.rc-row p:last-child { text-align: right; }
+.rc-th { font-weight: 700; }
+.rc-line { width: 100%; height: calc(0.5 * var(--u)); margin-top: calc(-0.5 * var(--u)); }
+.rc-list { display: flex; flex-direction: column; gap: calc(5 * var(--u)); width: 100%; color: rgba(0, 0, 0, 0.5); }
+.rc-foot {
+  display: flex; gap: calc(3.175 * var(--u)); align-items: center; align-self: center;
+  font-weight: 700; font-size: calc(8.889 * var(--u));
+}
+.rc-note {
+  align-self: center; max-width: 100%; white-space: normal; overflow-wrap: anywhere; text-align: center;
+  font-size: calc(8.889 * var(--u)); color: rgba(0, 0, 0, 0.5);
+}
+.rc-smiley { width: calc(6.34921 * var(--u)); height: calc(6.34921 * var(--u)); }
+
+@media (prefers-reduced-motion: reduce) {
+  .m-btn img, .m-btn::before, .m-aura { animation: none; }
+  .m-btn::after { display: none; }
+  .machine.is-feeding .m-body, .machine.is-feeding .m-panel, .machine.is-feeding .m-slot { animation: none; }
+}

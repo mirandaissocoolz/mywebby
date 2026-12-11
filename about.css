@@ -35,11 +35,12 @@ body:has(.about) { overflow-x: clip; }
 /* hover a link and the others blur back, like the rest of the site */
 .about-links:has(a:hover, a:focus-visible) a:not(:hover, :focus-visible) { filter: blur(2px); opacity: 0.6; }
 
-/* ---- the body: side nav (128px, 50px in) + the 1133px content column 79px after it, 50px from
-   the right (Figma "toc & info" 713:463) ---- */
-.about-body { display: flex; align-items: flex-start; width: 100%; max-width: 1440px; margin: 0 auto; padding: 0 50px; }
+/* ---- the body: side nav (128px, 50px in) + the content column 48px after it, 50px from the right:
+   laid out exactly like Home's projects, so the column is the same width as Home's (1164px on the
+   1440 grid, wider with the window). Figma "toc & info" 713:463 had it 1133px, 79px after the nav ---- */
+.about-body { display: flex; align-items: flex-start; width: 100%; padding: 0 50px; }
 .toc {
-  position: sticky; top: var(--toc-top); flex: none; width: 128px; margin-right: 79px;
+  position: sticky; top: var(--toc-top); flex: none; width: 128px; margin-right: 48px;
   display: flex; flex-direction: column; gap: 5px;
   font: 400 var(--fs-text)/normal var(--font-body);
 }
@@ -67,7 +68,7 @@ body:has(.about) { overflow-x: clip; }
 .toc-sub a.is-on { color: var(--green); }
 .toc.in-media > a[href="#media"][aria-current] { color: var(--ink-50); }
 .toc.in-media > a[href="#media"][aria-current]:hover { color: var(--ink); }
-.about-main { flex: 1 1 auto; min-width: 0; max-width: 1133px; display: flex; flex-direction: column; gap: 100px; }
+.about-main { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 100px; }
 .about-main > section { scroll-margin-top: var(--toc-top); }
 
 /* ---- section titles: Anonymous Pro 24px, with a hand-drawn underline (Figma vectors 713:469,

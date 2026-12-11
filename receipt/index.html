@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>miranda su | receipt</title>
+  <link rel="icon" type="image/svg+xml" href="/tab-icon/unicorn.svg">
+  <link rel="icon" type="image/png" sizes="64x64" href="/tab-icon/unicorn-64.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/tab-icon/unicorn-32.png">
+  <link rel="apple-touch-icon" href="/tab-icon/unicorn-180.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anonymous+Pro:wght@400;700&family=Instrument+Sans:wght@400;500&display=swap">
+  <link rel="stylesheet" href="/receipt/parts.css">
+  <link rel="stylesheet" href="/receipt/receipt.css">
+  <script>
+    // the nav zooms out with the window exactly like About's and Resume's (--s), so it doesn't
+    // jump when you go back to them
+    (function () {
+      var MIN = 1330, FLOOR = 0.6;
+      function fit() {
+        var w = document.documentElement.clientWidth;
+        document.documentElement.style.setProperty("--s", w <= 800 ? 1 : Math.max(FLOOR, Math.min(1, w / MIN)));
+      }
+      fit(); addEventListener("resize", fit);
+    })();
+  </script>
+</head>
+<body data-step="ask">
+<!-- Leave a receipt, from Figma "mirandaissocool.com (2.0)": Home's receipt card (821:1440) opens this
+     white page (819:1294) asking whether you want a photo; with a photo it asks for the camera and
+     counts down 3, 2, 1 (819:1313), the shutter takes the screen dark and the machine prints the
+     receipt by itself; then the machine fades away and the receipt comes to the middle (819:1327).
+     The nav is Resume's, so you can always go back. -->
+<header class="r-nav">
+  <div class="nav-name"><a class="r-back" href="/" aria-label="Back"><span aria-hidden="true">←</span></a><a class="r-name" href="/">miranda su</a><span class="loves" role="img" aria-label="loves"></span></div>
+  <nav class="r-links" aria-label="Main">
+    <a href="/about">about</a>
+    <a href="/resume">resume</a>
+  </nav>
+</header>
+
+<main class="rp">
+  <!-- the questionnaire (Figma 831:762): in a 200px box with a slightly wobbly pencil-thin rule round it,
+       "Leave a photo?", Yes and No, then Print on the right once one is picked -->
+  <section class="step" data-for="ask">
+    <form class="form" autocomplete="off">
+      <svg class="form-rule" aria-hidden="true"><path/></svg>
+      <p class="q" id="q-photo">Leave a photo?</p>
+      <div class="form-end">
+        <div class="options" role="radiogroup" aria-labelledby="q-photo">
+          <button type="button" class="choice" role="radio" aria-checked="false" data-choice="yes"><svg class="dot" viewBox="0 0 15.6 15.6" width="15.6" height="15.6" aria-hidden="true"><circle class="ring" cx="7.8" cy="7.8" r="7.2"/><circle class="pip" cx="7.8" cy="7.8" r="4.2"/></svg>Yes</button>
+          <button type="button" class="choice" role="radio" aria-checked="false" data-choice="no"><svg class="dot" viewBox="0 0 15.6 15.6" width="15.6" height="15.6" aria-hidden="true"><circle class="ring" cx="7.8" cy="7.8" r="7.2"/><circle class="pip" cx="7.8" cy="7.8" r="4.2"/></svg>No</button>
+        </div>
+        <button type="submit" class="go">Print<svg class="go-arrow" viewBox="0 0 10 10" width="10" height="10" aria-hidden="true"><path d="M1.5625 5H8.4375M5.625 2.1875L8.4375 5L5.625 7.8125"/></svg></button>
+      </div>
+    </form>
+  </section>
+
+  <section class="step" data-for="camera" aria-live="polite">
+    <p class="q" data-camera-text>Give us access to your camera</p>
+    <p class="hint" data-camera-hint>Your browser will ask in a second.</p>
+  </section>
+
+  <!-- 819:1313 -->
+  <section class="step" data-for="count" aria-live="assertive">
+    <p class="count"></p>
+  </section>
+
+  <!-- the machine prints it (818:923 at whatever size fits) -->
+  <section class="step stage" data-for="print">
+    <div class="machine">
+      <div class="m-aura" aria-hidden="true"></div>
+      <div class="m-body"></div>
+      <div class="m-panel"></div>
+      <div class="m-shadow" aria-hidden="true"></div>
+      <div class="m-slot" aria-hidden="true"><div class="m-slot-1"></div><div class="m-slot-2"></div><div class="m-slot-3"></div></div>
+      <span class="m-btn" aria-hidden="true"><img src="/receipt/assets/button.svg" width="17.6222" height="17.6222" alt=""></span>
+      <!-- the paper: a chain of hinged strips, built by receipt.js -->
+      <div class="paper" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <!-- 819:1327: the receipt, flat in the middle, and the way on -->
+  <section class="final" aria-live="polite">
+    <div class="final-rc"></div>
+  </section>
+</main>
+
+<video class="cam" playsinline muted aria-hidden="true"></video>
+
+<!-- Figma "receipt" (814:724), 181 wide; receipt.js copies it into each strip of the paper -->
+<template id="receipt">
+  <div class="rc">
+    <div class="rc-top">
+      <div class="rc-head">
+        <img class="rc-star" src="/receipt/assets/star.svg" width="6.52174" height="6.07453" alt="">
+        <p>VISITOR #0001</p>
+        <img class="rc-star" src="/receipt/assets/star.svg" width="6.52174" height="6.07453" alt="">
+      </div>
+      <img class="rc-dots" src="/receipt/assets/dots.svg" width="141" height="2.5" alt="">
+      <img class="rc-photo" width="1962" height="1308" alt="">
+    </div>
+    <div class="rc-body">
+      <div class="rc-row rc-th"><p>PAGE</p><p>TIME</p></div>
+      <img class="rc-line" src="/receipt/assets/line.svg" width="141" height="0.5" alt="">
+      <div class="rc-list">
+        <div class="rc-row"><p>home</p><p data-time="home">0</p></div>
+        <div class="rc-row"><p>about</p><p data-time="about">0</p></div>
+        <div class="rc-row"><p>resume</p><p data-time="resume">0</p></div>
+      </div>
+      <img class="rc-line" src="/receipt/assets/line.svg" width="141" height="0.5" alt="">
+      <div class="rc-foot">
+        <p>HAVE A GOOD DAY</p>
+        <img class="rc-smiley" src="/receipt/assets/smiley.svg" width="6.34921" height="6.34921" alt="">
+      </div>
+    </div>
+  </div>
+</template>
+
+<script type="module" src="/sfx.js"></script>
+<script type="module" src="/loves.js"></script>
+<script type="module" src="/receipt/receipt.js"></script>
+</body>
+</html>

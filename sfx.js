@@ -4,9 +4,9 @@
 // visitor's first click, tap or key press on the page, so hover sounds start after that.
 
 const SOUNDS = {
-  hover: "soundeffects/tap_05.wav",
-  click: "soundeffects/toggle_off.wav",
-  celebrate: "soundeffects/celebration.wav",
+  hover: "/soundeffects/tap_05.wav",
+  click: "/soundeffects/toggle_off.wav",
+  celebrate: "/soundeffects/celebration.wav",
 };
 // Every hoverable thing on the site plays the tap when the pointer moves onto it: links, buttons,
 // media tabs, media covers, memory photos, cards and the experiments on Home. When one sits inside another (a link inside a

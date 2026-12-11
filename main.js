@@ -108,9 +108,10 @@ if (card) {
 // It rides beside the cards (position: sticky) and marks the row you're looking at in green: the
 // last one whose top has passed 40% of the way down the window. Only "Projects" and "Experiments"
 // show until you get there; then the part you're in unfolds its list (home.css .in-projects /
-// .in-experiments), and folds it away again when you move on to the other.
+// .in-experiments), and folds it away again when you move on to the other. "Surprise" (the receipt
+// card) is a part of its own with nothing to unfold: it turns green itself, and both lists fold away.
 {
-  const links = [...document.querySelectorAll(".proj-sub a[href^='#']")];
+  const links = [...document.querySelectorAll(".proj-sub a[href^='#'], .proj-nav > a.proj-top[href^='#']")];
   const rows = links.map((a) => document.querySelector(a.getAttribute("href")));
   const nav = document.querySelector(".proj-nav");
   if (links.length && rows.every(Boolean)) {

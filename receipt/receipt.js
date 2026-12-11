@@ -1,0 +1,519 @@
+// /receipt: leave a receipt. The page asks whether you want a photo; with a photo it
+// asks for the camera and counts 3, 2, 1 with a beep each, the shutter takes the screen dark, and the machine prints your
+// receipt by itself, photo and all. Once it's out, the machine fades away and the receipt
+// comes off it to the middle of the window.
+//
+// The paper is a chain of thin strips hinged one under the other (.seg inside .seg …), each a
+// window onto its own copy of the receipt. Every frame each hinge gets a small rotateX, so the
+// strips together make one smooth 3D curve: stiff and leaning towards you where it leaves the slot,
+// hanging under its own weight in the middle, and curling up again at the free end. As it feeds,
+// the receipt slides through the windows (bottom of the receipt first, so it reads the right way
+// up when it's hanging), the machine hums and the paper buzzes a little. To come off, the curve
+// relaxes flat, and a flat copy of the receipt takes the paper's place and glides to the middle.
+//
+// All lengths here are in Figma px ("u"); U is how many CSS px one of them is right now.
+
+import { tryDither } from './dither.js';
+
+const body = document.body;
+const stage = document.querySelector('.stage');
+const machine = stage.querySelector('.machine');
+const paper = stage.querySelector('.paper');
+const tpl = document.getElementById('receipt');
+const video = document.querySelector('.cam');
+const countEl = document.querySelector('.count');
+const camText = document.querySelector('[data-camera-text]');
+const camHint = document.querySelector('[data-camera-hint]');
+const finalEl = document.querySelector('.final');
+const finalRc = document.querySelector('.final-rc');
+
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+// the speaker on Home mutes every sound on the site (sfx.js keeps the choice here)
+const muted = () => { try { return localStorage.getItem('muted') === '1'; } catch { return false; } };
+
+const SEG = 8;            // strip height, u
+const STUB = 2.5;         // blank paper sticking out of the slot before it prints, u
+const SLOT_Y = 22.503;    // slot line in the machine, u
+const PRINT_S = reduced ? 1.2 : 3.8;   // feeding time for the whole receipt, s (plus the pause)
+const FINAL_U = 272 / 181;             // the printed receipt in the middle is 272px wide (819:1331)
+
+let U = 2;                // px per u
+let H = 290;              // receipt height, u (measured)
+let PHOTO_END = -1;       // receipt length below the photo, u: feeding pauses before it (-1: no photo)
+let segs = [];            // { seg, face, rc }
+let L = STUB;             // paper out of the slot, u
+let phase = 'idle';       // idle → printing → done → leaving
+let flat = 0, flatFrom = 0;            // 0 curled … 1 flat, as it comes off the machine
+let swayKick = 0, kickAt = 0;
+let pauseUntil = 0, paused = false;
+let photoSrc = null;      // your photo after the Figma "Receipt print" shader
+let running = false;
+
+/* ---------------- the steps ---------------- */
+
+const go = (step) => { body.dataset.step = step; };
+
+// the questionnaire's box (Figma 831:762): its rule wavers a little, like a pen going round. Each side
+// is a smooth curve through points nudged off the straight line, and the corners overshoot a touch
+{
+  const box = document.querySelector('.form');
+  const rule = box?.querySelector('.form-rule');
+  if (rule) {
+    let seed = 11;
+    const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647 - 0.5; }; // the same wobble every visit
+    const draw = () => {
+      const w = box.offsetWidth, h = box.offsetHeight;
+      seed = 11;
+      const A = 0.75; // how far the line strays, px
+      const side = (x0, y0, x1, y1) => {
+        const len = Math.hypot(x1 - x0, y1 - y0), n = Math.max(2, Math.round(len / 28));
+        const nx = -(y1 - y0) / len, ny = (x1 - x0) / len, pts = [];
+        for (let i = 0; i <= n; i++) {
+          const t = i / n, off = i === 0 || i === n ? 0 : rnd() * 2 * A;
+          pts.push([x0 + (x1 - x0) * t + nx * off, y0 + (y1 - y0) * t + ny * off]);
+        }
+        return pts;
+      };
+      const o = 0.4; // the overshoot at the corners
+      const sides = [side(-o, 0, w + o * 0.6, rnd() * 0.6), side(w, -o, w + rnd() * 0.6, h + o),
+        side(w + o, h, -o * 0.7, h + rnd() * 0.6), side(0, h + o * 0.5, rnd() * 0.6, -o)];
+      let d = '';
+      for (const pts of sides) {
+        d += `M${pts[0][0].toFixed(2)} ${pts[0][1].toFixed(2)}`;
+        for (let i = 1; i < pts.length; i++) {
+          const [px, py] = pts[i - 1], [x, y] = pts[i];
+          d += ` Q${px.toFixed(2)} ${py.toFixed(2)} ${((px + x) / 2).toFixed(2)} ${((py + y) / 2).toFixed(2)}`;
+        }
+        const [lx, ly] = pts[pts.length - 1];
+        d += ` L${lx.toFixed(2)} ${ly.toFixed(2)}`;
+      }
+      rule.setAttribute('viewBox', `0 0 ${w} ${h}`);
+      rule.firstElementChild.setAttribute('d', d);
+    };
+    draw();
+    new ResizeObserver(draw).observe(box);
+  }
+}
+
+// 819:1294: Yes or No (radios), then Print
+const form = document.querySelector('.form');
+const choices = [...form.querySelectorAll('.choice')];
+const goBtn = form.querySelector('.go');
+let want = null;   // 'yes' | 'no'
+for (const c of choices) {
+  c.addEventListener('click', () => {
+    want = c.dataset.choice;
+    for (const o of choices) o.setAttribute('aria-checked', String(o === c));
+    goBtn.classList.add('is-on');
+  });
+}
+// arrow keys move between the two, as in any radio group
+form.querySelector('.options').addEventListener('keydown', (e) => {
+  if (!['ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+  e.preventDefault();
+  const i = choices.indexOf(document.activeElement);
+  const next = choices[(i + (e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : choices.length - 1)) % choices.length];
+  next.focus(); next.click();
+});
+
+let started = false;
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (!want) { choices[0].focus(); return; }   // Enter before picking: point at the question
+  if (started) return; started = true;
+  sound.unlock();
+  if (want === 'yes') {
+    go('camera');
+    const shot = await takePhoto();
+    toPrint(shot, !!shot);
+  } else {
+    toPrint(null, false);
+  }
+});
+
+async function takePhoto() {
+  if (!navigator.mediaDevices?.getUserMedia) return noCamera('This browser can’t open a camera here.');
+  let stream;
+  try {
+    // show "Give us access to your camera" for a moment even when the browser doesn't need to ask
+    [stream] = await Promise.all([
+      navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false }),
+      wait(900),
+    ]);
+  } catch (e) {
+    return noCamera(e && e.name === 'NotAllowedError' ? 'No camera, no problem.' : 'We couldn’t find a camera.');
+  }
+  video.srcObject = stream;
+  try { await video.play(); } catch {}
+
+  go('count');
+  await wait(500);
+  for (const n of [3, 2, 1]) {
+    countEl.textContent = n;
+    countEl.classList.remove('tick'); void countEl.offsetWidth; countEl.classList.add('tick');
+    sound.beep(n);
+    await wait(1000);
+  }
+  sound.shutter();
+  const shot = capture(video);
+  stream.getTracks().forEach((t) => t.stop());
+  video.srcObject = null;
+  return shot;
+}
+
+async function noCamera(msg) {
+  camText.textContent = msg;
+  camHint.textContent = 'We’ll print your receipt without a photo.';
+  await wait(2200);
+  return null;
+}
+
+// the middle of the frame at the receipt photo's 1962 × 1308, mirrored like a selfie camera
+function capture(v) {
+  const vw = v.videoWidth || 1280, vh = v.videoHeight || 720, aspect = 1962 / 1308;
+  let sw = vw, sh = vw / aspect;
+  if (sh > vh) { sh = vh; sw = vh * aspect; }
+  const w = Math.round(Math.min(1500, sw)), h = Math.round(w / aspect);
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  const g = c.getContext('2d');
+  g.translate(w, 0); g.scale(-1, 1);
+  g.drawImage(v, (vw - sw) / 2, (vh - sh) / 2, sw, sh, 0, 0, w, h);
+  return c;
+}
+
+async function toPrint(shot, shutter) {
+  if (shutter) { body.classList.add('is-shutter'); setTimeout(() => body.classList.remove('is-shutter'), 400); }
+  body.classList.add('is-dark');
+  go('dark');
+
+  fillReceipt(!!shot);
+  await document.fonts.ready;
+  measure();
+  fit();
+  if (shot) await shadePhoto(shot);
+  build();
+  draw(0);
+  if (!running) { running = true; requestAnimationFrame(tick); }
+
+  await wait(shutter ? 450 : 700);
+  go('print');
+  await wait(reduced ? 300 : 1300);
+  print();
+}
+
+/* ---------------- the receipt: your time on each page, your photo ---------------- */
+
+// time on Home, About and Resume, kept by /visit-time.js as you browse
+function fmt(ms) {
+  const s = Math.floor((ms || 0) / 1000);
+  if (s <= 0) return '0';
+  if (s < 60) return `${s}s`;
+  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60);
+  return h ? `${h}h${m}m` : `${m}m`;
+}
+function fillReceipt(hasPhoto) {
+  let t = {};
+  try { t = JSON.parse(localStorage.getItem('pageTime')) || {}; } catch {}
+  const rc = tpl.content.firstElementChild;
+  for (const el of rc.querySelectorAll('[data-time]')) el.textContent = fmt(t[el.dataset.time]);
+  if (!hasPhoto) rc.querySelector('.rc-photo')?.remove();
+}
+
+/* ---------------- layout ---------------- */
+
+function measure() {
+  stage.style.setProperty('--u', '1px');
+  const probe = tpl.content.firstElementChild.cloneNode(true);
+  probe.style.cssText = 'position:absolute;visibility:hidden;left:-9999px;top:0';
+  stage.append(probe);
+  H = probe.offsetHeight;
+  const ph = probe.querySelector('.rc-photo');
+  PHOTO_END = ph ? H - (ph.offsetTop + ph.offsetHeight) : -1;
+  probe.remove();
+}
+
+// the machine and its paper no bigger than the receipt will be in the middle (272px wide), with
+// plenty of room round them: 80px or more above and below, 15% of the width to each side
+function fit() {
+  const w = innerWidth, h = innerHeight;
+  const tall = SLOT_Y + H * 0.93 + 20;   // the curled paper hangs a bit shorter than flat
+  U = Math.max(0.8, Math.min(FINAL_U, (w * 0.7) / 280, (h - 200) / tall));
+  stage.style.setProperty('--u', U + 'px');
+  stage.style.setProperty('--top', Math.max(90, (h - tall * U) / 2 + 20) + 'px');
+  if (finalRc.firstChild) finalRc.style.setProperty('--u', finalScale() + 'px');
+}
+// the receipt in the middle: Figma's 272px, smaller if the window's too short for it and the button
+const finalScale = () => Math.min(FINAL_U, (innerHeight - 180) / H, (innerWidth - 60) / 181);
+
+function build() {
+  paper.textContent = '';
+  paper.style.setProperty('--h', `calc(${SEG} * var(--u))`);
+  segs = [];
+  let parent = paper;
+  const n = Math.ceil(H / SEG) + 1;
+  for (let i = 0; i < n; i++) {
+    const seg = document.createElement('div');
+    seg.className = 'seg';
+    const face = document.createElement('div');
+    face.className = 'face';
+    const rc = makeReceipt();
+    face.append(rc);
+    seg.append(face);
+    parent.append(seg);
+    parent = seg;
+    segs.push({ seg, face, rc });
+  }
+}
+function makeReceipt() {
+  const rc = tpl.content.firstElementChild.cloneNode(true);
+  const ph = rc.querySelector('.rc-photo');
+  if (ph && photoSrc) { ph.src = photoSrc; ph.alt = 'Your photo'; }
+  return rc;
+}
+
+/* ---------------- the shape of the paper ---------------- */
+
+const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+
+// angle of the paper (deg from hanging straight down; + leans its lower end towards you) at
+// distance s along it from the slot, with `len` of it out and the clock at t seconds
+function angle(s, len, t) {
+  const out = Math.min(1, len / 150);
+  const exit = (70 - 28 * out) * Math.exp(-s / (16 + 14 * out)); // stiff where it leaves the slot
+  const curl = 52 * smooth(len - 75, len, s) * Math.min(1, len / 70);   // the free end curls up
+  const lean = 5 * (s / H);
+  let a = exit + curl + lean;
+  if (!reduced) {
+    const along = s / Math.max(len, 1);
+    const idle = 0.9 + swayKick * Math.exp(-(t - kickAt) * 1.5);
+    a += idle * Math.sin(t * 2.1 - s * 0.035) * along;
+    if (phase === 'printing' && !paused) a += 0.5 * Math.sin(t * 61) * along; // motor buzz
+  }
+  return a * (1 - flat);
+}
+
+// shade of a strip at that angle: light from above and in front of the machine
+function shade(a, s) {
+  const r = a * Math.PI / 180;
+  const lit = (0.6 * Math.sin(r) + Math.cos(r)) / 1.166;
+  let alpha = Math.max(0, 1 - lit) * 0.55;
+  if (s < 7) alpha += 0.5 * (1 - s / 7) ** 2;   // still in the dark of the slot
+  return (Math.min(0.75, alpha) * (1 - flat)).toFixed(3);
+}
+
+function draw(t) {
+  let prev = 0;
+  for (let i = 0; i < segs.length; i++) {
+    const { seg, face, rc } = segs[i];
+    const s = i * SEG;
+    const shown = Math.min(SEG + 0.5, L - s);
+    if (shown <= 0) { face.style.height = '0px'; continue; }
+    const a = angle(s, L, t);
+    const twist = reduced ? 0 : 0.22 * Math.sin(t * 0.9 + 1) * Math.min(1, L / 120) * (1 - flat);
+    seg.style.transform = `rotateX(${(a - prev).toFixed(3)}deg) rotateY(${twist.toFixed(3)}deg)`;
+    prev = a;
+    face.style.height = (shown * U).toFixed(2) + 'px';
+    rc.style.transform = `translate3d(0, ${(-(H - L + s) * U).toFixed(2)}px, 0)`;
+    face.style.setProperty('--a0', shade(a, s));
+    face.style.setProperty('--a1', shade(angle(s + SEG, L, t), s + SEG));
+  }
+  machine.style.setProperty('--shadow', (Math.min(1, L / 40) * (1 - flat)).toFixed(3));
+}
+
+/* ---------------- printing ---------------- */
+
+let last = 0;
+function tick(now) {
+  if (!running) return;
+  const t = now / 1000;
+  const dt = Math.min(0.05, last ? t - last : 0);
+  last = t;
+
+  if (phase === 'printing') {
+    if (!paused && pauseUntil === 0 && PHOTO_END > 0 && L >= PHOTO_END - 0.5 && !reduced) {
+      // a breath before the photo, like the printer is thinking about it
+      paused = true; pauseUntil = t + 0.38; L = PHOTO_END - 0.5;
+      machine.classList.remove('is-feeding'); sound.motor(false);
+    }
+    if (paused && t >= pauseUntil) {
+      paused = false; pauseUntil = -1;
+      machine.classList.add('is-feeding'); sound.motor(true);
+    }
+    if (!paused) {
+      // thermal printers feed in quick line-by-line bursts, not at a smooth speed
+      const step = 0.5 + 0.5 * Math.sin(t * Math.PI * 2 * 7);
+      const v = (H / PRINT_S) * (0.45 + 0.85 * step);
+      const ease = Math.min(1, (L - STUB + 4) / 14);   // the first few lines start slowly
+      L = Math.min(H, L + v * dt * ease);
+      if (L >= H) finish(t);
+    }
+  }
+  if (phase === 'leaving') {
+    const k = Math.min(1, (t - flatFrom) / (reduced ? 0.2 : 0.85));
+    flat = 1 - (1 - k) ** 3;
+  }
+  draw(t);
+  requestAnimationFrame(tick);
+}
+
+function print() {
+  phase = 'printing'; paused = false; pauseUntil = 0;
+  machine.classList.add('is-printing', 'is-feeding');
+  sound.motor(true);
+}
+
+async function finish(t) {
+  phase = 'done';
+  machine.classList.remove('is-printing', 'is-feeding');
+  sound.motor(false);
+  swayKick = 4; kickAt = t;   // the paper swings as the feed stops
+  await wait(reduced ? 200 : 1100);
+
+  // the machine fades away and the paper relaxes flat…
+  sound.cut(); // the receipt is cut free of the machine
+  phase = 'leaving'; flatFrom = performance.now() / 1000;
+  stage.classList.add('is-leaving');
+  await wait(reduced ? 250 : 900);
+
+  // …then a flat copy takes its place and comes to the middle
+  const rc = makeReceipt();
+  rc.style.transformOrigin = '0 0';
+  finalRc.append(rc);
+  finalRc.style.setProperty('--u', finalScale() + 'px');
+  finalEl.classList.add('is-on');
+  const to = rc.getBoundingClientRect();
+  const from = segs[0].face.getBoundingClientRect();
+  const k0 = (181 * U) / to.width;
+  const dx = from.left - to.left, dy = from.top - to.top;
+  paper.style.visibility = 'hidden';
+  running = false;
+  const lerp = (a, b, x) => a + (b - a) * x;
+  const move = rc.animate([
+    { transform: `translate(${dx}px, ${dy}px) scale(${k0})` },
+    { transform: `translate(${lerp(dx, 0, 0.55)}px, ${lerp(dy, 0, 0.45) - 14}px) scale(${lerp(k0, 1, 0.5)}) rotate(-1.6deg)`, offset: 0.5 },
+    { transform: 'none' },
+  ], { duration: reduced ? 1 : 1250, easing: 'cubic-bezier(0.55, 0, 0.2, 1)' });
+  await move.finished.catch(() => {});
+  finalEl.classList.add('is-landed');
+  stage.style.visibility = 'hidden';
+}
+
+/* ---------------- your photo, through the Figma "Receipt print" shader (dither.js) ---------------- */
+
+async function shadePhoto(shot) {
+  // sharp at the bigger of the two sizes it's seen at: hanging from the machine, or in the middle
+  const dpr = Math.min(2, devicePixelRatio || 1);
+  const w = Math.round(141 * Math.max(U, finalScale()) * dpr), h = Math.round(w * 1308 / 1962);
+  let src = await tryDither(shot, w, h);
+  if (!src) { body.classList.add('no-shader'); src = shot.toDataURL('image/jpeg', 0.9); }
+  photoSrc = src;
+}
+
+/* ---------------- sound: beeps, a shutter and a little thermal printer, in Web Audio ---------------- */
+
+const sound = (() => {
+  let ac = null, out = null, motorGain = null;
+  function unlock() {
+    if (muted()) return;
+    if (ac) { if (ac.state === 'suspended') ac.resume(); return; }
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    ac = new AC();
+    out = ac.createGain(); out.gain.value = 0.5; out.connect(ac.destination);
+  }
+  function noiseBuffer(sec) {
+    const b = ac.createBuffer(1, Math.ceil(ac.sampleRate * sec), ac.sampleRate);
+    const d = b.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    return b;
+  }
+  // the motor: a buzz plus a rasp of filtered noise, chopped at the feed's 7 Hz steps
+  function makeMotor() {
+    motorGain = ac.createGain(); motorGain.gain.value = 0; motorGain.connect(out);
+    const chop = ac.createGain(); chop.gain.value = 0.55; chop.connect(motorGain);
+    const lfo = ac.createOscillator(); lfo.frequency.value = 7;
+    const depth = ac.createGain(); depth.gain.value = 0.45;
+    lfo.connect(depth).connect(chop.gain); lfo.start();
+    const buzz = ac.createOscillator(); buzz.type = 'sawtooth'; buzz.frequency.value = 96;
+    const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 520;
+    const bg = ac.createGain(); bg.gain.value = 0.11;
+    buzz.connect(lp).connect(bg).connect(chop); buzz.start();
+    const noise = ac.createBufferSource(); noise.buffer = noiseBuffer(1); noise.loop = true;
+    const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 2600; bp.Q.value = 0.9;
+    const ng = ac.createGain(); ng.gain.value = 0.16;
+    noise.connect(bp).connect(ng).connect(chop); noise.start();
+  }
+  function motor(on) {
+    if (!ac) return;
+    if (!motorGain) makeMotor();
+    motorGain.gain.setTargetAtTime(on ? 0.5 : 0, ac.currentTime, on ? 0.03 : 0.05);
+  }
+  // a self-timer beep for each number: the same pitch for 3 and 2, a step up for 1
+  function beep(n) {
+    if (!ac) return;
+    const t = ac.currentTime;
+    const o = ac.createOscillator(); o.type = 'sine'; o.frequency.value = n === 1 ? 1568 : 1175;
+    const g = ac.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.32, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + (n === 1 ? 0.32 : 0.16));
+    o.connect(g).connect(out); o.start(t); o.stop(t + 0.4);
+  }
+  // the shutter: the blades snapping open and shut, two quick clicks with a low knock
+  function shutter() {
+    if (!ac) return;
+    const t = ac.currentTime;
+    for (const [at, level] of [[0, 0.55], [0.075, 0.4]]) {
+      const n = ac.createBufferSource(); n.buffer = noiseBuffer(0.06);
+      const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 3200; bp.Q.value = 0.7;
+      const g = ac.createGain();
+      g.gain.setValueAtTime(level, t + at);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + at + 0.045);
+      n.connect(bp).connect(g).connect(out); n.start(t + at);
+    }
+    const o = ac.createOscillator(); o.type = 'sine';
+    o.frequency.setValueAtTime(180, t); o.frequency.exponentialRampToValueAtTime(60, t + 0.08);
+    const g = ac.createGain(); g.gain.setValueAtTime(0.3, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.1);
+    o.connect(g).connect(out); o.start(t); o.stop(t + 0.12);
+  }
+  // the cutter: the blade zips across the paper (a quick rising rasp), then a crisp snip as it's free
+  function cut() {
+    if (!ac) return;
+    const t = ac.currentTime;
+    const n = ac.createBufferSource(); n.buffer = noiseBuffer(0.2);
+    const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 1.4;
+    bp.frequency.setValueAtTime(1800, t); bp.frequency.exponentialRampToValueAtTime(4200, t + 0.13);
+    const g = ac.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.32, t + 0.02);
+    g.gain.setValueAtTime(0.32, t + 0.11);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+    n.connect(bp).connect(g).connect(out); n.start(t); n.stop(t + 0.2);
+    // the snip
+    const s = ac.createBufferSource(); s.buffer = noiseBuffer(0.05);
+    const hp = ac.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 3500;
+    const sg = ac.createGain();
+    sg.gain.setValueAtTime(0.5, t + 0.15); sg.gain.exponentialRampToValueAtTime(0.0001, t + 0.19);
+    s.connect(hp).connect(sg).connect(out); s.start(t + 0.15);
+    const o = ac.createOscillator(); o.type = 'triangle';
+    o.frequency.setValueAtTime(900, t + 0.15); o.frequency.exponentialRampToValueAtTime(320, t + 0.2);
+    const og = ac.createGain(); og.gain.setValueAtTime(0.14, t + 0.15); og.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
+    o.connect(og).connect(out); o.start(t + 0.15); o.stop(t + 0.24);
+  }
+  return { unlock, motor, beep, shutter, cut };
+})();
+
+addEventListener('resize', (() => {
+  let rt;
+  return () => { clearTimeout(rt); rt = setTimeout(() => { if (segs.length) fit(); }, 80); };
+})());
+
+// the back arrow left of the name: back to the page you came from on this site (Home, usually, where
+// you were), else to Home
+document.querySelector('.r-back')?.addEventListener('click', (e) => {
+  let fromHere = false;
+  try { fromHere = !!document.referrer && new URL(document.referrer).origin === location.origin; } catch {}
+  if (fromHere && history.length > 1) { e.preventDefault(); history.back(); }
+});
