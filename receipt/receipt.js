@@ -422,13 +422,34 @@ async function finish(t) {
 async function peek() {
   const first = document.querySelector('.wall-item');
   if (!first) return;
-  await wait(reduced ? 300 : 900);
+  await wait(reduced ? 150 : 450);
   if (scrollY > 4) return;
   const SHOW = 150;                                      // px of the first row to show
   const want = first.getBoundingClientRect().top - (innerHeight - SHOW);
   const room = finalRc.getBoundingClientRect().top - 60; // how far before your receipt meets the nav
   const by = Math.min(want, room);
-  if (by > 8) scrollTo({ top: by, behavior: reduced ? 'auto' : 'smooth' });
+  if (by <= 8) return;
+  if (reduced) { scrollTo(0, by); return; }
+  glide(by, 1600);
+}
+
+// scroll to y over ms, easing in and out (easeInOutCubic: slow to start, slow to settle). Stops as soon
+// as you scroll, touch or press a key yourself
+function glide(y, ms) {
+  const from = scrollY, t0 = performance.now();
+  let stop = false;
+  const cancel = () => { stop = true; };
+  const evs = ['wheel', 'touchstart', 'keydown', 'mousedown'];
+  for (const e of evs) addEventListener(e, cancel, { once: true, passive: true });
+  const ease = (x) => (x < 0.5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2);
+  const step = (now) => {
+    if (stop) return;
+    const k = Math.min(1, (now - t0) / ms);
+    scrollTo(0, from + (y - from) * ease(k));
+    if (k < 1) requestAnimationFrame(step);
+    else for (const e of evs) removeEventListener(e, cancel);
+  };
+  requestAnimationFrame(step);
 }
 
 /* ---------------- your photo, through the Figma "Receipt print" shader (dither.js) ---------------- */
