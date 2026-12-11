@@ -202,6 +202,8 @@ body.is-wall { overflow: visible; overflow-x: clip; }   /* the window scrolls */
 .is-wall .r-nav { position: absolute; }   /* the nav stays at the top rather than over the receipts */
 .is-wall .rp { position: relative; height: 100vh; height: 100svh; }
 .wall { padding: 0 50px 100px; }
+/* /receiptwall on its own: the receipts start 100px under the nav (Figma 839:122) */
+.wall-page .wall { padding-top: calc(47px + 100px); }
 .wall-grid {
   --u: 1px;
   display: flex; flex-wrap: wrap; justify-content: center; gap: 100px;

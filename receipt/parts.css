@@ -148,7 +148,17 @@
 .rc-row { display: flex; align-items: center; justify-content: space-between; width: 100%; font-size: calc(8.889 * var(--u)); }
 .rc-row p:last-child { text-align: right; }
 .rc-th { font-weight: 700; }
-.rc-line { width: 100%; height: calc(0.5 * var(--u)); margin-top: calc(-0.5 * var(--u)); }
+/* the dashed rules (Figma "Line 57", assets/line.svg): 0.993-wide dashes every 1.986, half a dash at
+   each end, black at 50%, 0.5 thick. Drawn in CSS: as a 0.5px-tall picture the browser smudged it
+   away to nothing on the smaller receipts. Never thinner than one screen pixel */
+.rc-line {
+  display: block; flex: none; width: 100%;
+  height: max(calc(0.5 * var(--u)), 1px / var(--dpr, 1)); margin-top: calc(-0.5 * var(--u));
+  background: repeating-linear-gradient(90deg,
+    rgba(0, 0, 0, 0.5) 0 calc(0.4965 * var(--u)),
+    transparent calc(0.4965 * var(--u)) calc(1.4894 * var(--u)),
+    rgba(0, 0, 0, 0.5) calc(1.4894 * var(--u)) calc(1.9859 * var(--u)));
+}
 .rc-list { display: flex; flex-direction: column; gap: calc(5 * var(--u)); width: 100%; color: rgba(0, 0, 0, 0.5); }
 .rc-foot {
   display: flex; gap: calc(3.175 * var(--u)); align-items: center; align-self: center;
@@ -165,3 +175,6 @@
   .m-btn::after { display: none; }
   .machine.is-feeding .m-body, .machine.is-feeding .m-panel, .machine.is-feeding .m-slot { animation: none; }
 }
+
+/* sharp screens: the dashed rules can be half a CSS px, one screen pixel */
+@media (min-resolution: 2dppx) { .rc-line { --dpr: 2; } }

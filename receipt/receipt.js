@@ -15,7 +15,7 @@
 
 import { tryDither } from './dither.js';
 import { saveReceipt } from './save.js';
-import { showWall } from './wall.js';
+import { showWall, fmt } from './wall.js';
 
 const body = document.body;
 const stage = document.querySelector('.stage');
@@ -214,13 +214,6 @@ async function toPrint(shot, shutter) {
 /* ---------------- the receipt: your time on each page, your photo ---------------- */
 
 // time on Home, About and Resume this visit, kept by /visit-time.js as you browse
-function fmt(ms) {
-  const s = Math.floor((ms || 0) / 1000);
-  if (s <= 0) return '0';
-  if (s < 60) return `${s}s`;
-  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60);
-  return h ? `${h}h${m}m` : `${m}m`;
-}
 let times = {};
 function fillReceipt(hasPhoto) {
   let t = {};
@@ -419,7 +412,23 @@ async function finish(t) {
 
   // then the page opens up: scroll on down to everyone else's receipts
   body.classList.add('is-wall');
-  showWall({ template: blank, fmt, own: await saved });
+  await showWall({ template: blank, own: await saved });
+  peek();
+}
+
+// a hint that there's more below: a moment after your receipt lands, the page glides down until the top
+// of the wall's first row shows at the bottom of the window. Your receipt stays clear of the nav, and
+// nothing moves if there are no other receipts yet or you've already scrolled
+async function peek() {
+  const first = document.querySelector('.wall-item');
+  if (!first) return;
+  await wait(reduced ? 300 : 900);
+  if (scrollY > 4) return;
+  const SHOW = 150;                                      // px of the first row to show
+  const want = first.getBoundingClientRect().top - (innerHeight - SHOW);
+  const room = finalRc.getBoundingClientRect().top - 60; // how far before your receipt meets the nav
+  const by = Math.min(want, room);
+  if (by > 8) scrollTo({ top: by, behavior: reduced ? 'auto' : 'smooth' });
 }
 
 /* ---------------- your photo, through the Figma "Receipt print" shader (dither.js) ---------------- */

@@ -1,15 +1,25 @@
-// The receipt wall (Figma 839:120): once your receipt has landed, the page scrolls on to everyone
-// else's, newest first, at Figma's 181px, four to a row; then the footer. Receipts come from the
-// Supabase "receipts" table (supabase/receipts.sql), a page at a time as you scroll down.
+// The receipt wall (Figma 839:120): everyone's receipts, newest first, at Figma's 181px, four to a row;
+// then the footer. On /receipt it opens under yours once it has landed; /receiptwall is the wall on
+// its own. Receipts come from the Supabase "receipts" table (supabase/receipts.sql), a page at a time
+// as you scroll down.
 
 import { SUPABASE_URL, auth } from './save.js';
 
 const PAGE = 24;
 const pad = (n) => String(n).padStart(4, '0');
 
-// template: a clean copy of the receipt (photo included); fmt: receipt.js's time format;
-// own: your visitor number (or null), left out because yours is already at the top
-export function showWall({ template, fmt, own }) {
+// time on a page as the receipt prints it: 45s, 12m, 1h2m
+export function fmt(ms) {
+  const s = Math.floor((ms || 0) / 1000);
+  if (s <= 0) return '0';
+  if (s < 60) return `${s}s`;
+  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60);
+  return h ? `${h}h${m}m` : `${m}m`;
+}
+
+// template: a clean copy of the receipt (photo included); own: your visitor number (or null), left
+// out because yours is already at the top. Resolves once the first receipts are on the page
+export function showWall({ template, own = null }) {
   const after = document.querySelector('.after');
   const grid = after.querySelector('.wall-grid');
   const more = after.querySelector('.wall-more');
@@ -62,5 +72,7 @@ export function showWall({ template, fmt, own }) {
   }
 
   const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) load(); }, { rootMargin: '800px 0px' });
+  const first = load();
   io.observe(more);
+  return first;
 }

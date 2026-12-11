@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>miranda su | receipt wall</title>
+  <link rel="icon" type="image/svg+xml" href="/tab-icon/unicorn.svg">
+  <link rel="icon" type="image/png" sizes="64x64" href="/tab-icon/unicorn-64.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/tab-icon/unicorn-32.png">
+  <link rel="apple-touch-icon" href="/tab-icon/unicorn-180.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anonymous+Pro:wght@400;700&family=Instrument+Sans:wght@400;500&display=swap">
+  <!-- Home's styles.css and site-footer.css for the footer under the receipt wall; receipt.css after them wins -->
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/site-footer.css">
+  <link rel="stylesheet" href="/receipt/parts.css">
+  <link rel="stylesheet" href="/receipt/receipt.css">
+  <script>
+    // the nav zooms out with the window exactly like About's and Resume's (--s), so it doesn't
+    // jump when you go back to them
+    (function () {
+      var MIN = 1330, FLOOR = 0.6;
+      function fit() {
+        var w = document.documentElement.clientWidth;
+        document.documentElement.style.setProperty("--s", w <= 800 ? 1 : Math.max(FLOOR, Math.min(1, w / MIN)));
+      }
+      fit(); addEventListener("resize", fit);
+    })();
+  </script>
+</head>
+<body class="is-dark is-wall wall-page">
+<!-- The receipt wall on its own (/receiptwall): every receipt left on /receipt, without having to print
+     one first. The nav is /receipt's. -->
+<header class="r-nav">
+  <div class="nav-name"><a class="r-back" href="/" aria-label="Back"><span aria-hidden="true">←</span></a><a class="r-name" href="/">miranda su</a></div>
+  <nav class="r-links" aria-label="Main">
+    <a href="/about">about</a>
+    <a href="/resume">resume</a>
+  </nav>
+</header>
+
+<div class="after">
+  <section class="wall" aria-label="Receipt wall">
+    <div class="wall-grid"></div>
+    <div class="wall-more" aria-hidden="true"></div>
+  </section>
+
+  <footer class="footer about-footer">
+    <div class="footer-glow" aria-hidden="true"><span class="g1"></span><span class="g2"></span><span class="g3"></span><span class="g4"></span></div>
+    <div class="footer-line" aria-hidden="true"></div>
+    <div class="footer-row">
+      <div class="find">
+        <p class="thanks"><img src="/assets/about/thanks-for-visiting.svg" width="157" height="17" alt="Thanks for visiting!"></p>
+        <div class="socials">
+          <a href="https://www.linkedin.com/in/miranda-suu/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn (opens in a new tab)"><span class="linkedin"></span></a>
+          <a href="https://x.com/mirandaiscoolz" target="_blank" rel="noopener noreferrer" aria-label="X (opens in a new tab)"><span class="x"></span></a>
+          <a href="https://www.instagram.com/mirandasuissocool/" target="_blank" rel="noopener noreferrer" aria-label="Instagram (opens in a new tab)"><span class="instagram"></span></a>
+        </div>
+      </div>
+      <nav class="footer-links" aria-label="Footer">
+        <a href="/">Home</a><a href="/about">About</a><a href="/resume">Resume</a>
+      </nav>
+      <div class="footer-mark" data-burst-travel="900" data-burst-seconds="2.6" data-burst-stagger="0.12" data-burst-color="#7962ed" data-burst-fade="0.6"><img src="/assets/footer-unicorn.svg" alt=""></div>
+    </div>
+    <div class="footer-name" aria-hidden="true">
+      <span class="n n1">miranda</span><span class="n n2">su</span>
+    </div>
+  </footer>
+</div>
+
+<!-- Figma "receipt" (814:724), 181 wide; wall.js makes each receipt from it -->
+<template id="receipt">
+  <div class="rc">
+    <div class="rc-top">
+      <div class="rc-head">
+        <img class="rc-star" src="/receipt/assets/star.svg" width="6.52174" height="6.07453" alt="">
+        <p>VISITOR #0001</p>
+        <img class="rc-star" src="/receipt/assets/star.svg" width="6.52174" height="6.07453" alt="">
+      </div>
+      <img class="rc-dots" src="/receipt/assets/dots.svg" width="141" height="2.5" alt="">
+      <img class="rc-photo" width="1962" height="1308" alt="">
+    </div>
+    <div class="rc-body">
+      <div class="rc-row rc-th"><p>PAGE</p><p>TIME</p></div>
+      <span class="rc-line" aria-hidden="true"></span>
+      <div class="rc-list">
+        <div class="rc-row"><p>home</p><p data-time="home">0</p></div>
+        <div class="rc-row"><p>about</p><p data-time="about">0</p></div>
+        <div class="rc-row"><p>resume</p><p data-time="resume">0</p></div>
+      </div>
+      <span class="rc-line" aria-hidden="true"></span>
+      <div class="rc-foot">
+        <p>HAVE A GOOD DAY</p>
+        <img class="rc-smiley" src="/receipt/assets/smiley.svg" width="6.34921" height="6.34921" alt="">
+      </div>
+    </div>
+  </div>
+</template>
+
+<script type="module">
+  import { showWall } from '/receipt/wall.js';
+  showWall({ template: document.getElementById('receipt').content.firstElementChild });
+</script>
+<script type="module" src="/sfx.js"></script>
+<script type="module" src="/footer-unicorn.js"></script>
+</body>
+</html>
