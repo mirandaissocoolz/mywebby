@@ -30,3 +30,4 @@ webphotos/
 
 # headless Chrome profile left by local screenshot tests
 cdp-prof/
+prof/
