@@ -1,9 +1,13 @@
-// How long you've spent on Home, About and Resume, for the PAGE / TIME list on your receipt
-// (/receipt). Only time with the tab in front counts. Kept in this browser (localStorage
-// "pageTime", milliseconds by page); nothing is sent anywhere.
+// How long you've spent on Home, About and Resume this visit, for the PAGE / TIME list on your receipt
+// (/receipt). Only time with the tab in front counts. Kept for this tab only (sessionStorage
+// "pageTime", milliseconds by page): close the tab and it starts from 0 next visit. Sent only when you
+// print a receipt, for the receipt wall.
 
 const path = location.pathname.replace(/\/+$/, "").replace(/\.html$/, "");
 const page = path === "" || path === "/index" ? "home" : path === "/about" ? "about" : path === "/resume" ? "resume" : null;
+
+// the old running total from before, kept across visits: gone
+try { localStorage.removeItem("pageTime"); } catch {}
 
 if (page) {
   let since = document.visibilityState === "visible" ? performance.now() : null;
@@ -11,9 +15,9 @@ if (page) {
     if (since === null) return;
     const now = performance.now();
     try {
-      const t = JSON.parse(localStorage.getItem("pageTime")) || {};
+      const t = JSON.parse(sessionStorage.getItem("pageTime")) || {};
       t[page] = (t[page] || 0) + (now - since);
-      localStorage.setItem("pageTime", JSON.stringify(t));
+      sessionStorage.setItem("pageTime", JSON.stringify(t));
     } catch {}
     since = now;
   };

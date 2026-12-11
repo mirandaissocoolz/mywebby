@@ -14,6 +14,8 @@
 // All lengths here are in Figma px ("u"); U is how many CSS px one of them is right now.
 
 import { tryDither } from './dither.js';
+import { saveReceipt } from './save.js';
+import { showWall } from './wall.js';
 
 const body = document.body;
 const stage = document.querySelector('.stage');
@@ -26,6 +28,8 @@ const camText = document.querySelector('[data-camera-text]');
 const camHint = document.querySelector('[data-camera-hint]');
 const finalEl = document.querySelector('.final');
 const finalRc = document.querySelector('.final-rc');
+// the receipt as designed, before it's filled in with yours: the wall makes everyone else's from it
+const blank = tpl.content.firstElementChild.cloneNode(true);
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -49,6 +53,7 @@ let swayKick = 0, kickAt = 0;
 let pauseUntil = 0, paused = false;
 let photoSrc = null;      // your photo after the Figma "Receipt print" shader
 let running = false;
+let saved = Promise.resolve(null);   // your visitor number, once Supabase has it
 
 /* ---------------- the steps ---------------- */
 
@@ -193,6 +198,9 @@ async function toPrint(shot, shutter) {
   measure();
   fit();
   if (shot) await shadePhoto(shot);
+  // onto the receipt wall; the visitor number comes back while it prints (the header prints last)
+  saved = saveReceipt(photoSrc, times);
+  saved.then((n) => { if (n) setNumber(n); });
   build();
   draw(0);
   if (!running) { running = true; requestAnimationFrame(tick); }
@@ -205,7 +213,7 @@ async function toPrint(shot, shutter) {
 
 /* ---------------- the receipt: your time on each page, your photo ---------------- */
 
-// time on Home, About and Resume, kept by /visit-time.js as you browse
+// time on Home, About and Resume this visit, kept by /visit-time.js as you browse
 function fmt(ms) {
   const s = Math.floor((ms || 0) / 1000);
   if (s <= 0) return '0';
@@ -213,12 +221,22 @@ function fmt(ms) {
   const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60);
   return h ? `${h}h${m}m` : `${m}m`;
 }
+let times = {};
 function fillReceipt(hasPhoto) {
   let t = {};
-  try { t = JSON.parse(localStorage.getItem('pageTime')) || {}; } catch {}
+  try { t = JSON.parse(sessionStorage.getItem('pageTime')) || {}; } catch {}
+  times = t;
   const rc = tpl.content.firstElementChild;
+  rc.querySelector('.rc-head p').textContent = 'VISITOR';   // the number once Supabase gives it
   for (const el of rc.querySelectorAll('[data-time]')) el.textContent = fmt(t[el.dataset.time]);
   if (!hasPhoto) rc.querySelector('.rc-photo')?.remove();
+}
+
+// VISITOR #0042, on the template and every copy of the receipt already made
+function setNumber(n) {
+  const text = `VISITOR #${String(n).padStart(4, '0')}`;
+  tpl.content.firstElementChild.querySelector('.rc-head p').textContent = text;
+  for (const p of document.querySelectorAll('.rc-head p')) p.textContent = text;
 }
 
 /* ---------------- layout ---------------- */
@@ -398,6 +416,10 @@ async function finish(t) {
   await move.finished.catch(() => {});
   finalEl.classList.add('is-landed');
   stage.style.visibility = 'hidden';
+
+  // then the page opens up: scroll on down to everyone else's receipts
+  body.classList.add('is-wall');
+  showWall({ template: blank, fmt, own: await saved });
 }
 
 /* ---------------- your photo, through the Figma "Receipt print" shader (dither.js) ---------------- */
@@ -407,8 +429,24 @@ async function shadePhoto(shot) {
   const dpr = Math.min(2, devicePixelRatio || 1);
   const w = Math.round(141 * Math.max(U, finalScale()) * dpr), h = Math.round(w * 1308 / 1962);
   let src = await tryDither(shot, w, h);
-  if (!src) { body.classList.add('no-shader'); src = shot.toDataURL('image/jpeg', 0.9); }
+  if (!src) src = greyPhoto(shot, w, h);
   photoSrc = src;
+}
+
+// no WebGPU for the shader: the photo greyscale and contrasty instead, done in the pixels (not CSS) so
+// it goes onto the wall looking the same
+function greyPhoto(shot, w, h) {
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  const g = c.getContext('2d');
+  g.drawImage(shot, 0, 0, w, h);
+  const img = g.getImageData(0, 0, w, h), d = img.data;
+  for (let i = 0; i < d.length; i += 4) {
+    const y = 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2];
+    d[i] = d[i + 1] = d[i + 2] = Math.max(0, Math.min(255, (y - 128) * 1.35 + 128));
+  }
+  g.putImageData(img, 0, 0);
+  return c.toDataURL('image/jpeg', 0.88);
 }
 
 /* ---------------- sound: beeps, a shutter and a little thermal printer, in Web Audio ---------------- */
