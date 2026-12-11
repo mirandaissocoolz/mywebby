@@ -237,7 +237,7 @@ body:has(.home) { overflow-x: clip; }
    variant (.v-def) and second variant (.v-alt): the default at full strength, hovered or not
    (hovering one only blurs the other two), and the second variant once pressed */
 .settings-icons button {
-  position: relative; display: block; width: calc(20.8px * var(--k)); height: calc(20.8px * var(--k)); padding: 0; border: 0; background: none;
+  position: relative; display: block; width: calc(var(--icon) * var(--k)); height: calc(var(--icon) * var(--k)); padding: 0; border: 0; background: none;
   color: #141419; cursor: pointer; opacity: 0.5; /* the icons at half strength */
   transition: filter 0.2s ease;
 }
@@ -249,7 +249,10 @@ body:has(.home) { overflow-x: clip; }
 .settings-icons .sound { margin-left: calc(-1.3px * var(--k)); } /* the speaker's ink starts on the card's padding, as in Figma */
 .settings-icons button::before { content: ""; position: absolute; inset: -6px; }
 .settings-icons button:focus-visible { outline: 1.5px solid #141419; outline-offset: 2px; border-radius: 2px; }
-.settings-icons svg { display: block; width: 100%; height: 100%; overflow: visible; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+/* --icon: their size, 18px (was 20.8px, smaller by request). The line is thickened in the icon's own
+   units by the same factor (2 × 20.8 / 18), so on screen it stays exactly as thick as before */
+.settings-icons { --icon: 18px; }
+.settings-icons svg { display: block; width: 100%; height: 100%; overflow: visible; fill: none; stroke: currentColor; stroke-width: calc(2 * 20.8 / 18); stroke-linecap: round; stroke-linejoin: round; }
 .settings-icons svg .fill { fill: currentColor; stroke: none; }
 .settings-icons .v-alt { display: none; }
 .settings-icons button[aria-pressed="true"] .v-def { display: none; }

@@ -34,7 +34,7 @@
 .about-footer .footer-links { width: 77px; }
 /* the unicorn (Figma 713:598): 60px tall in the muted card colour, star included (footer-unicorn.js
    draws in currentColor); its burst is purple (data-burst-color in about.html) */
-.about-footer .footer-mark { color: #292930; --unicorn-glint: #b5a9f5; } /* the glint at the horn is a light purple, like the burst */
+.about-footer .footer-mark { color: #292930; }
 .about-footer .footer-mark img, .about-footer .footer-mark svg { width: 83.384px; height: 60px; }
 
 /* the name (Figma 713:599): Anonymous Pro 263.885px at 5% cream, "miranda" from the left edge and

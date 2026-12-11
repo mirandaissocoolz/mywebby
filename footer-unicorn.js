@@ -2,7 +2,7 @@
 // The unicorn itself never moves. Reaching the very bottom of the page, or clicking anywhere on it (star included), makes
 // three diamonds burst from the horn while the little star beside it does one full turn, easing in
 // and out. Hovering the unicorn spins the star on its own. Everything is drawn in the footer mark's
-// CSS colour (orange on Home, muted on About); the glint at the horn uses --unicorn-glint.
+// CSS colour (orange on Home, muted on About). No glint at the horn.
 // With Reduce Motion on, nothing animates.
 
 const SETTINGS = {
@@ -17,7 +17,6 @@ const SVG_NS = "http://www.w3.org/2000/svg";
 const BODY = "M136.299 94.1152L189.292 54.1562C195.484 49.5038 207.321 49.8802 211.461 58.1592L289.907 215.359C301.129 237.87 316.114 250.563 340.13 258.397L424.631 285.972C439.889 290.932 458.227 282.961 466.13 270.029L503.933 208.073C512.417 194.149 527.299 178.48 542.626 172.186C578.856 157.27 617.07 178.378 631.302 213.308C653.539 267.874 626.649 328.189 646.252 399.382C653.471 425.656 670.679 441.941 695.003 449.844H694.969C603.283 448.51 533.252 396.029 537.562 302.906C537.836 296.817 532.533 286.143 528.291 282.858C510.57 269.072 482.175 299.109 474.819 330.617L558.944 499.792L407.457 500.101C405.268 441.942 360.314 399.793 306.329 399.177C252.344 398.561 205.953 441.975 203.729 499.929H102.156L150.291 211.152C150.702 208.758 150.188 202.359 149.094 200.478C143.55 191.036 53.9866 201.265 5.7832 194.594C36.6757 166.301 64.4552 147.895 97.4688 123.366L8.28027 0L136.299 94.1152ZM106.121 154.452C100.075 154.452 95.174 159.353 95.1738 165.399C95.1738 171.446 100.075 176.348 106.121 176.348C112.167 176.347 117.069 171.446 117.069 165.399C117.069 159.353 112.167 154.452 106.121 154.452Z";
 const STAR_D = "M61.5117 266.528L83.8945 268.541L69.7959 286.041L84.1992 303.291L61.8555 305.696L59.8418 328.078L42.3418 313.979L25.0918 328.383L22.6875 306.039L0.304688 304.026L14.4033 286.526L0 269.276L22.3438 266.871L24.3564 244.489L41.8564 258.588L59.1074 244.185L61.5117 266.528Z";
 const DIAMOND = "M0 -30L30 0L0 30L-30 0Z";
-const GLINT = "M0 -10C1 -2 2 -1 10 0C2 1 1 2 0 10C-1 2 -2 1 -10 0C-2 -1 -1 -2 0 -10Z";
 
 const STAR = [42.1, 286.3];   // the little star's centre
 const HORN = [14, 8];         // the horn tip
@@ -39,11 +38,9 @@ if (mark && img) {
   const el = (tag, attrs) => { const n = document.createElementNS(SVG_NS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); return n; };
   const svg = el("svg", { viewBox: "0 0 695.003 500.101", "aria-hidden": "true", focusable: "false" });
   const star = el("path", { d: STAR_D, fill: INK });
-  const glint = el("path", { d: GLINT, opacity: 0 });
-  glint.style.fill = "var(--unicorn-glint, #FFF1E2)";
   // each burst gets its own three diamonds, so a new click can shoot more while earlier ones fly
   const layer = el("g", {});
-  svg.append(el("path", { d: BODY, fill: INK }), star, glint, layer);
+  svg.append(el("path", { d: BODY, fill: INK }), star, layer);
   img.replaceWith(svg);
 
   const horn = document.createElement("button");
@@ -72,7 +69,6 @@ if (mark && img) {
 
   function rest() {
     star.removeAttribute("transform");
-    glint.setAttribute("opacity", 0);
     bursts.forEach((b) => b.diamonds.forEach((d) => d.remove()));
     bursts = [];
   }
@@ -113,14 +109,6 @@ if (mark && img) {
       d.setAttribute("opacity", f2(o));
     });
     }
-
-    // a quick glint at the horn tip as the newest burst launches
-    const latest = bursts[bursts.length - 1];
-    const gt = latest ? (now - latest.at - LAUNCH + 0.06) / 0.32 : -1;
-    if (gt > 0 && gt < 1) {
-      glint.setAttribute("transform", `translate(${HORN[0]} ${HORN[1]}) rotate(${f2(45 * gt)}) scale(${f2(3.2 * Math.sin(Math.PI * gt))})`);
-      glint.setAttribute("opacity", 1);
-    } else glint.setAttribute("opacity", 0);
 
     raf = requestAnimationFrame(frame);
   }

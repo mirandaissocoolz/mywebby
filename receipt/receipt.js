@@ -392,7 +392,7 @@ async function finish(t) {
   const lerp = (a, b, x) => a + (b - a) * x;
   const move = rc.animate([
     { transform: `translate(${dx}px, ${dy}px) scale(${k0})` },
-    { transform: `translate(${lerp(dx, 0, 0.55)}px, ${lerp(dy, 0, 0.45) - 14}px) scale(${lerp(k0, 1, 0.5)}) rotate(-1.6deg)`, offset: 0.5 },
+    { transform: `translate(${lerp(dx, 0, 0.55)}px, ${lerp(dy, 0, 0.45) - 14}px) scale(${lerp(k0, 1, 0.5)})`, offset: 0.5 }, // straight up and over: no tilt, no drift sideways
     { transform: 'none' },
   ], { duration: reduced ? 1 : 1250, easing: 'cubic-bezier(0.55, 0, 0.2, 1)' });
   await move.finished.catch(() => {});
@@ -478,29 +478,33 @@ const sound = (() => {
     const g = ac.createGain(); g.gain.setValueAtTime(0.3, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.1);
     o.connect(g).connect(out); o.start(t); o.stop(t + 0.12);
   }
-  // the cutter: the blade zips across the paper (a quick rising rasp), then a crisp snip as it's free
+  // scissors through paper: the blades crunching through it (a short dry rasp that thins out, no
+  // rising pitch), then the soft tick of the blades meeting
   function cut() {
     if (!ac) return;
     const t = ac.currentTime;
-    const n = ac.createBufferSource(); n.buffer = noiseBuffer(0.2);
-    const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 1.4;
-    bp.frequency.setValueAtTime(1800, t); bp.frequency.exponentialRampToValueAtTime(4200, t + 0.13);
+    // the crunch: noise, low-mid and papery, in tiny grains like fibres giving way
+    const n = ac.createBufferSource(); n.buffer = noiseBuffer(0.16);
+    const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 0.8;
+    bp.frequency.setValueAtTime(2400, t); bp.frequency.exponentialRampToValueAtTime(1500, t + 0.11);
+    const grain = ac.createGain(); grain.gain.value = 0.6;
+    const lfo = ac.createOscillator(); lfo.type = 'square'; lfo.frequency.value = 85;
+    const depth = ac.createGain(); depth.gain.value = 0.4;
+    lfo.connect(depth).connect(grain.gain); lfo.start(t); lfo.stop(t + 0.16);
     const g = ac.createGain();
     g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(0.32, t + 0.02);
-    g.gain.setValueAtTime(0.32, t + 0.11);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
-    n.connect(bp).connect(g).connect(out); n.start(t); n.stop(t + 0.2);
-    // the snip
-    const s = ac.createBufferSource(); s.buffer = noiseBuffer(0.05);
-    const hp = ac.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 3500;
-    const sg = ac.createGain();
-    sg.gain.setValueAtTime(0.5, t + 0.15); sg.gain.exponentialRampToValueAtTime(0.0001, t + 0.19);
-    s.connect(hp).connect(sg).connect(out); s.start(t + 0.15);
-    const o = ac.createOscillator(); o.type = 'triangle';
-    o.frequency.setValueAtTime(900, t + 0.15); o.frequency.exponentialRampToValueAtTime(320, t + 0.2);
-    const og = ac.createGain(); og.gain.setValueAtTime(0.14, t + 0.15); og.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
-    o.connect(og).connect(out); o.start(t + 0.15); o.stop(t + 0.24);
+    g.gain.exponentialRampToValueAtTime(0.42, t + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.12, t + 0.07);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.12);
+    n.connect(bp).connect(grain).connect(g).connect(out); n.start(t); n.stop(t + 0.16);
+    // the blades meeting: a short, low tick, no ringing
+    const k = ac.createBufferSource(); k.buffer = noiseBuffer(0.03);
+    const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2200;
+    const kg = ac.createGain();
+    kg.gain.setValueAtTime(0.0001, t + 0.105);
+    kg.gain.exponentialRampToValueAtTime(0.35, t + 0.108);
+    kg.gain.exponentialRampToValueAtTime(0.0001, t + 0.13);
+    k.connect(lp).connect(kg).connect(out); k.start(t + 0.105);
   }
   return { unlock, motor, beep, shutter, cut };
 })();
