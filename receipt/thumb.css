@@ -1,49 +1,68 @@
-/* The receipt machine thumbnail at the end of About (moved from Home): "Click to print your receipt"
-   over the machine with a little paper out; clicking opens /receipt (receipt/leave.js). Builds on
-   receipt/parts.css. */
+/* The receipt machine thumbnail at the end of About: "Click to print / your receipt" with an arrow
+   pointing at the machine seen from above (Figma 863:247). Clicking opens /receipt (receipt/leave.js).
+   The paper is the real receipt's end (receipt/parts.css .rc). */
 
-/* ---- surprise: print your receipt (Figma 828:702), at the end of About, under Media gems
-   (the column's 100px gap): "Click to print your receipt" in Figma Hand at 14px, cream (an outlined svg, written on by
-   receipt/leave.js), then 25px under it the receipt machine (receipt/parts.css) at 448.146px wide
-   (--u 1.6005) with 54px of blank 272px paper hanging out of its slot (Figma shows 73px; less by request), over its face.
-   No card or frame round it. Hovering the machine or the paper feeds a little more out (and it goes
-   back in when you leave), quickly; the green button stays still. Clicking either opens /receipt
-   (receipt/leave.js) ---- */
+/* ---- surprise: print your receipt, top-down (Figma 863:247), at the end of About under Media gems,
+   right-aligned in the column. Every position is Figma's, from the group's top left (837, 84).
+   The machine is a tilted bar (rotated 9.75°) with the receipt coming out from under it: hovering feeds a
+   little more out; dragging the paper pulls out more blank paper (receipt/leave.js sets --pull), and
+   letting go slides it back in ---- */
 .receipt-card {
-  display: flex; flex-direction: column; align-items: center; gap: 25px;
+  /* row, not About's column for sections (about.css `section`), so flex-end puts it on the right.
+     Above the footer (its rows are z-index 1), so paper pulled down over it stays on top */
+  position: relative; z-index: 4;
+  display: flex; flex-direction: row; justify-content: flex-end;
+  padding-right: 20px; /* 20px more room on the right, inside the column's padding (by request) */
   scroll-margin-top: 48px;
 }
-.receipt-hint { display: block; width: 199px; height: 17px; overflow: visible; transition: opacity 0.35s ease, filter 0.35s ease; }
+/* 500px: Figma's group is 485.18 wide, but the turned bar reaches 495px in (its own box pokes 9.84px past
+   the group's) and its glow 5px more, so the whole drawing ends exactly at the column's padding */
+.rt { position: relative; flex: none; width: 500px; height: 167.03px; }
+
+/* the words (an outlined svg, written on by receipt/leave.js) and the arrow under them */
+.receipt-hint { position: absolute; left: 0; top: 0; display: block; width: 106px; height: 35px; overflow: visible; }
 .receipt-hint path { fill: #f4f1eb; }
+.rt-arrow { position: absolute; left: 45px; top: 52px; display: block; width: 82.1619px; height: 55.5966px; overflow: visible; pointer-events: none; }
+.rt-arrow path { stroke: #f4f1eb; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; fill: none; stroke-dasharray: 1 1; stroke-dashoffset: 0; }
+.rt-arrow.is-waiting path { stroke-dashoffset: 1; }
+
+/* the machine from above: 358.517 × 58.1, turned 9.75° about its centre (Figma's bar centre is at
+   313.43, 76.99 from the group's corner) */
 .receipt-print {
-  --u: 1.60052px; /* 448.146 / 280 */
-  position: relative; display: block; width: 448.146px; height: 109px; cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
+  --out: 39.53px;   /* paper showing past the bar's edge, as in Figma */
+  --pull: 0px;      /* extra paper pulled out by hand (receipt/leave.js) */
+  position: absolute; left: 134.17px; top: 47.94px; display: block; width: 358.517px; height: 58.1px;
+  rotate: 9.75deg; cursor: pointer;
+  -webkit-tap-highlight-color: transparent; -webkit-user-drag: none; user-select: none; -webkit-user-select: none;
 }
-.receipt-print .machine { position: absolute; left: 0; top: 0; transition: opacity 0.35s ease, filter 0.35s ease; }
-.receipt-print .machine .m-btn { cursor: pointer; scale: none; transition: none; } /* beats parts.css's :hover/:active scale */
-/* the green button holds still here: no breathing halo, no ping, no pulsing */
-.receipt-print .m-btn img { animation: none; filter: none; }
-.receipt-print .m-btn::before, .receipt-print .m-btn::after { content: none; }
-/* the paper: white, 272px wide from the slot down; hovering lengthens it, so more comes out */
+.receipt-print:is(:hover, :focus-visible) { --out: 57.53px; }
+/* the bar is vector (an svg rect with Figma's gradient, 1.6px #adadad stroke inside its edge and 5.1px
+   #adadad glow), so its edge and stroke stay sharp when turned; a CSS border and box-shadow went jagged */
+.rt-bar { position: absolute; inset: 0; z-index: 2; display: block; width: 100%; height: 100%; overflow: visible; }
+/* the paper: 262px wide, starting under the middle of the bar (its top 0.28px above the bar's centre
+   line, 1.54px right of centre, so 29.33px of it is always tucked under) */
 .receipt-out {
-  position: absolute; z-index: 3; background: #fff; left: 105px; top: 36px; width: 272px; height: 54px; overflow: hidden;
+  position: absolute; z-index: 1; left: 49.8px; top: 28.77px; width: 262px;
+  height: calc(29.33px + var(--out) + var(--pull)); overflow: hidden; background: #fff;
+  cursor: grab; touch-action: none;
   transition: height 0.28s cubic-bezier(0.25, 0.8, 0.35, 1);
 }
-.receipt-print:is(:hover, :focus-visible) .receipt-out { height: 72px; }
-/* on the paper, only the receipt's end (receipt/parts.css .rc at 272px): its dotted rule and
-   "HAVE A GOOD DAY ☺", held to the bottom so more blank paper comes out above them on hover */
-.receipt-out .rc-end { --u: 1.5028px; position: absolute; left: 0; bottom: 0; padding-bottom: 14px; }
+/* while pulled it follows the hand exactly; let go and it slides back in */
+.receipt-print.is-pulling .receipt-out { cursor: grabbing; transition: none; }
+.receipt-print.is-released .receipt-out { transition: height 0.6s cubic-bezier(0.2, 0.9, 0.25, 1); }
+.receipt-out img { -webkit-user-drag: none; pointer-events: none; }
+/* the receipt's end (receipt/parts.css .rc at 262px: --u 262 / 181): its dotted rule and "HAVE A GOOD
+   DAY ☺" ride on the paper's leading edge, so new blank paper comes out between them and the slot */
+.receipt-out .rc-end { --u: 1.44751px; position: absolute; left: 0; bottom: 0; padding-bottom: 21px; }
 .receipt-print:focus-visible { outline: none; }
-.receipt-print:focus-visible .m-body { outline: 2px solid var(--ink); outline-offset: 4px; }
-/* on the way to /receipt: the whole page fades to white (receipt/leave.js), and /receipt starts white */
-.receipt-wipe { position: fixed; inset: 0; z-index: 1000; background: #fff; opacity: 0; pointer-events: none; }
+.receipt-print:focus-visible .rt-bar { outline: 2px solid var(--ink); outline-offset: 4px; border-radius: 10px; }
+
 @media (max-width: 800px) {
   .receipt-card { padding-bottom: 40px; }
 }
-@media (max-width: 520px) {
-  .receipt-print { zoom: 0.66; }
+@media (max-width: 560px) {
+  .rt { zoom: 0.66; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .receipt-out { transition: none; }
+  .receipt-out, .receipt-print.is-released .receipt-out { transition: none; }
 }

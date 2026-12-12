@@ -59,47 +59,8 @@ let saved = Promise.resolve(null);   // your visitor number, once Supabase has i
 
 const go = (step) => { body.dataset.step = step; };
 
-// the questionnaire's box (Figma 831:762): its rule wavers a little, like a pen going round. Each side
-// is a smooth curve through points nudged off the straight line, and the corners overshoot a touch
-{
-  const box = document.querySelector('.form');
-  const rule = box?.querySelector('.form-rule');
-  if (rule) {
-    let seed = 11;
-    const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647 - 0.5; }; // the same wobble every visit
-    const draw = () => {
-      const w = box.offsetWidth, h = box.offsetHeight;
-      seed = 11;
-      const A = 0.75; // how far the line strays, px
-      const side = (x0, y0, x1, y1) => {
-        const len = Math.hypot(x1 - x0, y1 - y0), n = Math.max(2, Math.round(len / 28));
-        const nx = -(y1 - y0) / len, ny = (x1 - x0) / len, pts = [];
-        for (let i = 0; i <= n; i++) {
-          const t = i / n, off = i === 0 || i === n ? 0 : rnd() * 2 * A;
-          pts.push([x0 + (x1 - x0) * t + nx * off, y0 + (y1 - y0) * t + ny * off]);
-        }
-        return pts;
-      };
-      const o = 0.4; // the overshoot at the corners
-      const sides = [side(-o, 0, w + o * 0.6, rnd() * 0.6), side(w, -o, w + rnd() * 0.6, h + o),
-        side(w + o, h, -o * 0.7, h + rnd() * 0.6), side(0, h + o * 0.5, rnd() * 0.6, -o)];
-      let d = '';
-      for (const pts of sides) {
-        d += `M${pts[0][0].toFixed(2)} ${pts[0][1].toFixed(2)}`;
-        for (let i = 1; i < pts.length; i++) {
-          const [px, py] = pts[i - 1], [x, y] = pts[i];
-          d += ` Q${px.toFixed(2)} ${py.toFixed(2)} ${((px + x) / 2).toFixed(2)} ${((py + y) / 2).toFixed(2)}`;
-        }
-        const [lx, ly] = pts[pts.length - 1];
-        d += ` L${lx.toFixed(2)} ${ly.toFixed(2)}`;
-      }
-      rule.setAttribute('viewBox', `0 0 ${w} ${h}`);
-      rule.firstElementChild.setAttribute('d', d);
-    };
-    draw();
-    new ResizeObserver(draw).observe(box);
-  }
-}
+// the questionnaire's wobbly rule is drawn by an inline script in index.html, right after the box, so
+// it's there on the very first paint (from here, as a module, it came in a beat late)
 
 // 819:1294: Yes or No (radios), then Print
 const form = document.querySelector('.form');
