@@ -1,38 +1,46 @@
 // Home → experiments (Figma 683:2354): Recents, 1st Year and Other open and shut like the awards on
-// About. Recents starts open. Each open group shows a row of work that scrolls sideways: while there's
+// About, one at a time: opening one shuts the one that was open. Recents starts open. Each open group shows a row of work that scrolls sideways: while there's
 // more to the right, the row fades out on that side and a glass arrow there moves it along; at the end
 // the fade and arrow flip to the left and move it back. "Open me :)" writes
 // itself on beside 1st Year with the footer's pen (pen-write.js) once you've scrolled Recents to its
-// end, unless 1st Year has been opened already (on this visit or an earlier one); opening 1st Year
-// takes it away for good.
+// end, unless 1st Year has already been opened this visit; opening 1st Year takes it away until the
+// next visit.
 
 import { penWrite } from "./pen-write.js";
 
 const still = matchMedia("(prefers-reduced-motion: reduce)");
-const OPENED = "exp-opened-1st-year"; // set once 1st Year has been opened, on this browser
+const OPENED = "exp-opened-1st-year"; // set once 1st Year has been opened, for this visit (this tab)
 
-// 1st Year opened on an earlier visit: no "Open me :)" at all
-try { if (localStorage.getItem(OPENED)) document.querySelectorAll(".open-me").forEach((el) => el.remove()); } catch {}
+// 1st Year already opened this visit: no "Open me :)" at all. (It used to be remembered for good, so
+// anyone who'd ever opened 1st Year never saw it again: that old flag is cleared.)
+try { localStorage.removeItem(OPENED); } catch {}
+try { if (sessionStorage.getItem(OPENED)) document.querySelectorAll(".open-me").forEach((el) => el.remove()); } catch {}
 
 // ---- open and shut: clicking the caret or the name flips aria-expanded; CSS turns the caret and
 // folds the row open or shut (.fold in styles.css). A shut row is inert, so it can't be tabbed into.
-for (const btn of document.querySelectorAll(".exp-row")) {
+// Only one is open at a time, like the awards: opening one shuts whichever was open.
+const rows = [...document.querySelectorAll(".exp-row")];
+function setOpen(btn, open) {
   const fold = document.getElementById(btn.getAttribute("aria-controls"));
+  btn.setAttribute("aria-expanded", String(open));
+  if (fold) fold.inert = !open;
+  // videos only play while they can be seen
+  for (const v of fold?.querySelectorAll("video") ?? []) open ? v.play().catch(() => {}) : v.pause();
+}
+for (const btn of rows) {
   btn.addEventListener("click", () => {
     const open = btn.getAttribute("aria-expanded") !== "true";
-    btn.setAttribute("aria-expanded", String(open));
-    if (fold) fold.inert = !open;
-    // once 1st Year has been opened, its "Open me :)" is done with for good: it fades out and is
-    // removed, so it never shows (or writes) again, even if 1st Year is shut or the page reloaded
+    if (open) for (const other of rows) if (other !== btn && other.getAttribute("aria-expanded") === "true") setOpen(other, false);
+    setOpen(btn, open);
+    // once 1st Year has been opened, its "Open me :)" is done with: it fades out and is removed, so it
+    // doesn't show (or write) again this visit, even if 1st Year is shut or the page reloaded
     if (open && btn.querySelector(".open-me")) {
       btn.querySelectorAll(".open-me").forEach((el) => {
         el.style.opacity = "0";
         setTimeout(() => el.remove(), 350);
       });
-      try { localStorage.setItem(OPENED, "1"); } catch {} // and remembered, so later visits don't write it either
+      try { sessionStorage.setItem(OPENED, "1"); } catch {} // and remembered for the rest of this visit
     }
-    // videos only play while they can be seen
-    for (const v of fold?.querySelectorAll("video") ?? []) open ? v.play().catch(() => {}) : v.pause();
   });
 }
 for (const btn of document.querySelectorAll('.exp-row[aria-expanded="false"]')) {

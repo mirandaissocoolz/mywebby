@@ -102,7 +102,7 @@ ul { list-style: none; }
 
 .edu { display: flex; gap: 9px; align-items: flex-start; }
 .edu > div { flex: 1 1 0; }
-.edu > .dim { font-size: 12px; white-space: nowrap; }
+.edu > .dim { white-space: nowrap; } /* the sheet's 11px, like the job dates */
 
 .s-thanks { display: flex; align-items: center; gap: 2px; }
 .s-thanks img { display: block; }

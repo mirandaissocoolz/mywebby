@@ -14,6 +14,8 @@
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="about.css">
 <link rel="stylesheet" href="site-footer.css">
+<link rel="stylesheet" href="receipt/parts.css">
+<link rel="stylesheet" href="receipt/thumb.css">
 <script>
   // Same 1440px grid as Home, zoomed out (never in) so the layout is at least MIN px wide.
   (function () {
@@ -72,6 +74,7 @@
         <a href="#media" data-tab="3">Dramas</a>
       </div>
     </div>
+    <a href="#surprise">Print a receipt!</a>
   </nav>
 
   <main class="about-main">
@@ -304,6 +307,33 @@
       </div>
     </section>
 
+        <!-- surprise: print your receipt (moved here from Home, Figma 828:702): "Click to print your receipt" in Figma Hand,
+             written on as it comes into view (receipt/leave.js, the footer's pen), and 25px under it the
+             receipt machine with blank white paper hanging out of its slot. Hovering either feeds a
+             little more paper out, and it goes back in when you leave; clicking either fades the page
+             out to white and opens /receipt, which fades its question in (receipt/leave.js) -->
+        <section class="receipt-card" id="surprise">
+          <img class="receipt-hint" src="receipt/assets/click-to-print.svg" width="199" height="17" alt="Click to print your receipt">
+          <a class="receipt-print" href="/receipt" aria-label="Print your receipt">
+            <div class="machine" aria-hidden="true">
+              <div class="m-body"></div>
+              <div class="m-panel"></div>
+              <div class="m-slot"><div class="m-slot-1"></div><div class="m-slot-2"></div><div class="m-slot-3"></div></div>
+              <div class="m-btn"><img src="receipt/assets/button.svg" width="17.6222" height="17.6222" alt=""></div>
+            </div>
+            <div class="receipt-out" aria-hidden="true">
+              <!-- only the receipt's last lines: its dotted rule and "HAVE A GOOD DAY ☺" -->
+              <div class="rc rc-end">
+                <span class="rc-line" aria-hidden="true"></span>
+                <div class="rc-foot">
+                  <p>HAVE A GOOD DAY</p>
+                  <img class="rc-smiley" src="receipt/assets/smiley.svg" width="6.34921" height="6.34921" alt="">
+                </div>
+              </div>
+            </div>
+          </a>
+        </section>
+
   </main>
   </div>
 
@@ -348,6 +378,7 @@
 <script type="module" src="site-footer.js"></script>
 <script type="module" src="header.js"></script>
 <script type="module" src="about.js"></script>
+<script type="module" src="receipt/leave.js"></script>
 <script type="module" src="loves.js" blocking="render"></script>
 <script type="module" src="awards.js"></script>
 <script type="module" src="toggle.js"></script>
