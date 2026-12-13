@@ -545,7 +545,7 @@ addEventListener('resize', (() => {
 
 // the back arrow left of the name: back to the page you came from on this site (Home, usually, where
 // you were), else to Home
-document.querySelector('.r-back')?.addEventListener('click', (e) => {
+document.querySelector('.nav-back')?.addEventListener('click', (e) => {
   let fromHere = false;
   try { fromHere = !!document.referrer && new URL(document.referrer).origin === location.origin; } catch {}
   if (fromHere && history.length > 1) { e.preventDefault(); history.back(); }

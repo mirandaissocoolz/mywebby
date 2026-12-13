@@ -1,0 +1,36 @@
+/* Site nav (Figma 722:1109 / 713:462 / 724:183): the top bar on every page. "miranda su" on the
+   left (with a back arrow on every page but Home), the page links on the right; Anonymous Pro 14px,
+   15px top and bottom, 20px sides. It takes the page's text colour, so it reads cream on the dark
+   pages and dark ink on Resume and /receipt.
+
+   <header class="site-nav">
+     <div class="nav-name"><a class="nav-back" href="/" aria-label="Back"><span aria-hidden="true">←</span></a><a class="nav-home" href="/">miranda su</a></div>
+     <nav class="site-nav-links" aria-label="Main"><a href="/about">about</a><a href="/resume">resume</a></nav>
+   </header>
+
+   The current page's link carries aria-current and a hand-drawn underline (components/underline.css),
+   placed under the word with an inline left / top. Set --nav-focus on a light page. */
+
+.site-nav {
+  --nav-focus: var(--green);
+  display: flex; justify-content: space-between; align-items: center; padding: 15px 20px;
+  font: 400 14px/1.2 var(--font-mono);
+}
+.site-nav a { position: relative; display: inline-block; transition: opacity 0.2s ease, filter 0.3s ease; }
+.site-nav a > span { display: block; }
+.site-nav a:focus-visible { outline: 2px solid var(--nav-focus); outline-offset: 3px; border-radius: 2px; }
+
+.site-nav-links { display: flex; align-items: center; gap: 20px; }
+/* hover (or tab to) a link and the others blur back, like the rest of the site */
+.site-nav-links:has(a:hover, a:focus-visible) a:not(:hover, :focus-visible) { filter: blur(2px); opacity: 0.6; }
+
+.nav-name { display: flex; align-items: center; gap: 9px; white-space: nowrap; }
+/* the way back: to the page you came from on this site (back.js, receipt.js), else Home. Hovering the
+   arrow or the name opens the gap between them a little */
+.nav-back { margin-right: 1px; }
+.site-nav .nav-back span { display: inline-block; transition: translate 0.25s var(--ease-out); }
+.nav-name:has(a:hover, a:focus-visible) .nav-back span { translate: -4px 0; }
+
+/* the current page's underline sits outside the layout, so the nav never moves between pages; it
+   draws on quickly once the page is up */
+.site-nav .ul { position: absolute; --draw: 0.6s; --draw-delay: 0.35s; }

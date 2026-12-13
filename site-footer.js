@@ -9,7 +9,7 @@ const armed = "IntersectionObserver" in window && !matchMedia("(prefers-reduced-
 // "Thanks for visiting!" writes itself out letter by letter, as if by pen (pen-write.js), the first
 // time the footer comes into view.
 async function writeThanks(p) {
-  const write = await penWrite(p.querySelector("img"), { inkClass: "thanks-ink", penClass: "thanks-pen" });
+  const write = await penWrite(p.querySelector("img"), { inkClass: "thanks-ink" });
   if (!write) return;
   await new Promise((go) => {
     const io = new IntersectionObserver(([e]) => { if (e.intersectionRatio >= 0.6) { io.disconnect(); go(); } }, { threshold: [0, 0.6] });
@@ -28,7 +28,9 @@ async function writeThanks(p) {
 // so coming back down grows it again. With Reduce Motion on it's simply there.
 {
   const glow = document.querySelector(".footer-glow");
-  const name = document.querySelector(".footer-name");
+  // the big name, or on phones (where it's hidden) the footer's row
+  let name = document.querySelector(".footer-name");
+  if (name && getComputedStyle(name).display === "none") name = document.querySelector(".about-footer .footer-row");
   if (glow && name) {
     if (!("IntersectionObserver" in window) || matchMedia("(prefers-reduced-motion: reduce)").matches) glow.classList.add("is-glowing");
     else new IntersectionObserver(([e]) => {

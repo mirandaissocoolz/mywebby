@@ -1,0 +1,25 @@
+/* Hand-drawn underline: Figma's exported stroke as an <svg class="ul"> holding one or more
+   <path pathLength="1">. It draws itself on along its stroke:
+   - .ul-armed on <html> hides every line before first paint (set by the page's inline script, so
+     without JavaScript, or with Reduce Motion, the lines simply show)
+   - .is-drawn on the line or any ancestor draws it on
+   - .ul-rev on the svg when the path runs right to left, so it still grows left to right
+   --draw and --draw-delay set the pace. Used by the nav (components/site-nav.css), Home's headline
+   and About's section titles. */
+
+.ul { display: block; flex: none; overflow: visible; pointer-events: none; }
+
+.ul-armed .ul path { stroke-dasharray: 1 2; stroke-dashoffset: 1; opacity: 0; }
+.ul-armed .ul.ul-rev path { stroke-dashoffset: -1; }
+.ul-armed .is-drawn .ul path, .ul-armed .is-drawn .ul.ul-rev path {
+  stroke-dashoffset: 0; opacity: 1;
+  transition: stroke-dashoffset var(--draw, 0.9s) var(--ease-draw) var(--draw-delay, 0.15s), opacity 0s var(--draw-delay, 0.15s);
+}
+
+/* when its text is highlighted, the line follows the selection's colours (header.js) */
+svg.ul.is-selected { background: var(--green); }
+svg.ul.is-selected path { stroke: #141419; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ul-armed .ul path { stroke-dasharray: none; opacity: 1; }
+}

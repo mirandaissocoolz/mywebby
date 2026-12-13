@@ -1,0 +1,6 @@
+/* Hover blur: hover (or tab to) one item in a group and its siblings blur back, so only that one
+   stays sharp. Put .hover-blur on the parent; the items are its direct children and keep their own
+   transitions. --hover-blur sets how far (2.5px). Used by the footer's links and socials and Home's
+   fun features icons. */
+
+.hover-blur:has(> :hover, > :focus-visible) > :not(:hover, :focus-visible) { filter: blur(var(--hover-blur, 2.5px)); }

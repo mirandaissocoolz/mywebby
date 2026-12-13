@@ -1,0 +1,12 @@
+/* Fold: a toggle's contents open and shut smoothly, the grid row easing between 0 and the content's
+   full height. Put .fold right after the toggle (or after the element holding it); toggle.js and
+   friends flip the toggle's aria-expanded. Used by Home's experiments and About's awards.
+
+   <button aria-expanded="false">…</button>
+   <div class="fold"><div class="fold-inner">…</div></div> */
+
+.fold { display: grid; grid-template-rows: 1fr; transition: grid-template-rows 0.45s var(--ease-out), opacity 0.35s ease; }
+.fold-inner { min-height: 0; overflow: hidden; }
+[aria-expanded="false"] + .fold, :has(> [aria-expanded="false"]) + .fold { grid-template-rows: 0fr; opacity: 0; }
+
+@media (prefers-reduced-motion: reduce) { .fold { transition: none; } }

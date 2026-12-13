@@ -1,0 +1,151 @@
+/* Site footer (Figma "FOOTER" 713:581, Home's 722:901): the same on Home, About, /receipt and
+   /receiptwall. <footer class="footer about-footer">: a rule, then a 60px row ("Thanks for visiting!"
+   over the socials, Home / About / Resume, the muted unicorn), then the name, huge and faint, over
+   four soft blurs of colour. site-footer.js writes "Thanks for visiting!" on (components/pen.css)
+   and grows the glow; footer-unicorn.js draws the unicorn and its burst. The links and socials blur
+   their siblings on hover (components/hover-blur.css).
+
+   The first part is the footer's base (from the first Home's, "footer" 567:1083); .about-footer
+   below lays the current design over it. */
+
+/* ---- base ---- */
+.footer { padding: 0 var(--pad); display: flex; flex-direction: column; gap: 20px; }
+.footer-line { width: 100%; height: 1px; background: var(--line); }
+.footer-row { display: flex; justify-content: space-between; align-items: stretch; font-size: var(--fs-footer); line-height: normal; }
+.footer-row { min-height: 74px; }
+.find { display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 4px; }
+/* drawn as masks in currentColor */
+.socials { display: flex; align-items: center; gap: 15px; padding-top: 4px; color: var(--ink); }
+/* each icon is at 50%; hover (or tab to) one and it turns full cream and lifts a little while the
+   other two blur back (.hover-blur) */
+.socials a { display: flex; opacity: 0.5; transition: opacity 0.25s ease, transform 0.2s ease, filter 0.3s ease; }
+.socials a:hover, .socials a:focus-visible { opacity: 1; transform: translateY(-2px); }
+.socials span { display: block; background: currentColor; -webkit-mask: var(--icon) 0 0 / 100% 100% no-repeat; mask: var(--icon) 0 0 / 100% 100% no-repeat; }
+.socials .linkedin { --icon: url("../assets/linkedin.svg"); width: 19.5px; height: 19.5px; }   /* ~20% larger than Figma */
+.socials .x { --icon: url("../assets/x.svg"); width: 16.5px; height: 18px; }
+.socials .instagram { --icon: url("../assets/instagram.svg"); width: 19.5px; height: 19.5px; }
+.footer-links { width: 77px; display: flex; flex-direction: column; justify-content: space-between; color: var(--ink-50); }
+/* like the nav: hover (or tab to) a link and it goes full cream while the other two blur (.hover-blur) */
+.footer-links a { transition: color 0.2s ease, filter 0.3s ease; }
+.footer-links a:hover, .footer-links a:focus-visible { color: var(--ink); }
+.footer-mark { position: relative; display: flex; align-items: center; color: var(--orange); } /* footer-unicorn.js draws in currentColor */
+.footer-mark img, .footer-mark svg { width: 102.85px; height: 74px; }
+/* footer-unicorn.js swaps the image for a live drawing; the diamonds burst out past its box */
+.footer-mark svg { display: block; overflow: visible; }
+/* the whole unicorn (star included) is one button: clicking anywhere on it makes the sparkles shoot
+   out of the horn. Hovering it grows and tilts the unicorn a little, a hint that it can be clicked
+   (and plays the hover tap, sfx.js). */
+.footer-horn {
+  position: absolute; inset: -6px;
+  padding: 0; border: 0; border-radius: 10px; background: none; cursor: pointer;
+}
+.footer-horn:focus-visible { outline: 2px solid var(--pink); outline-offset: 2px; }
+.footer-mark svg { transform-origin: 50% 70%; transition: transform 0.45s var(--ease-spring); }
+.footer-mark:hover svg, .footer-mark:has(.footer-horn:focus-visible) svg { transform: scale(1.15) rotate(8deg); } /* the drawing is mirrored (footer-unicorn.js), so it tips this way */
+@media (prefers-reduced-motion: reduce) { .footer-mark svg { transition: none; } }
+
+@media (max-width: 800px) {
+  /* everything stacks 30px apart */
+  .footer-row { flex-direction: column; gap: 30px; }
+  .find { height: auto; gap: 9px; }
+  .socials { gap: 12px; }
+  .socials .linkedin, .socials .instagram { width: 17.277px; height: 17.277px; }
+  .socials .x { width: 14.624px; height: 15.958px; }
+  .footer-links { width: auto; height: 55px; }
+  .footer-mark img, .footer-mark svg { width: 100%; height: auto; aspect-ratio: 107.009 / 77; }
+}
+
+/* ---- the current footer (Figma "FOOTER" 713:581) ----
+   A 1300px rule, then 25px under it a 60px row: "Thanks for visiting!" over the socials on the left,
+   Home / About / Resume in the middle, the muted unicorn on the right. Under that the name, huge and
+   faint, runs off the bottom of the page over four soft blurs of colour. */
+.about-footer {
+  --fs-text: 14px;
+  --side: 30px;
+}
+.about-footer { position: relative; padding: 0; gap: 25px; }
+.about-footer .footer-line, .about-footer .footer-row { position: relative; z-index: 1; width: min(1300px, 100% - 140px); margin: 0 auto; }
+.about-footer .footer-row { min-height: 60px; height: 60px; font-size: var(--fs-text); }
+.about-footer .find { width: 181.5px; justify-content: space-between; gap: 0; }
+.thanks { height: 19px; display: flex; align-items: center; }
+.thanks img { width: 157px; height: 17px; }
+/* written out letter by letter, like a pen, the first time the footer comes into view (site-footer.js):
+   the finished lettering is uncovered through a mask of pen strokes, so it never changes shape */
+.thanks svg { display: block; width: 157px; height: 17px; overflow: visible; }
+.thanks-ink { fill: var(--ink); }
+/* Figma 713:589: LinkedIn, X and Instagram at 50%, 22.5px apart */
+.about-footer .socials { gap: 22.5px; padding-top: 0; }
+.about-footer .socials .linkedin, .about-footer .socials .instagram { width: 24.295px; height: 24.295px; }
+.about-footer .socials .x { width: 20.565px; height: 22.44px; }
+.about-footer .footer-links { width: 77px; }
+/* the unicorn (Figma 713:598): 60px tall, star included (footer-unicorn.js draws in currentColor);
+   its burst is purple (data-burst-color in the page) */
+.about-footer .footer-mark { color: rgb(244 241 235 / 0.1); } /* #F4F1EB at 10% (by request), star included */
+.about-footer .footer-mark img, .about-footer .footer-mark svg { width: 83.384px; height: 60px; }
+
+/* the name (Figma 713:599): Anonymous Pro 263.885px at 5% cream, "miranda" from the left edge and
+   "su" running 30px past the right; the page ends 242px down, right at the letters' feet */
+.footer-name {
+  position: relative; height: 242px; margin-top: -41px; overflow: hidden; pointer-events: none;
+  font: 400 263.885px/1 var(--font-mono); letter-spacing: 2.6388px; color: rgb(244 241 235 / 0.05); white-space: nowrap;
+}
+/* the bottoms of the letters (the round feet of "a" and "u", the lowest ink in "miranda su") sit
+   exactly on the page's end: in Anonymous Pro (line-height 1) that ink ends 0.8298em down the line,
+   so the line box hangs 0.1702em past the bottom */
+.footer-name .n { position: absolute; bottom: -0.1702em; }
+.footer-name .n1 { left: 0; }
+.footer-name .n2 { right: -30px; }
+/* the colour under it (Figma "grad" 713:645): four rectangles blurred 125px. Their layer reaches
+   400px above the footer so the blur fades out softly; it is cut only at the page's end.
+   It grows as you reach the end of the page (site-footer.js adds .is-glowing): each patch of colour
+   starts small, very blurred and faint, then swells to full size, sharpens and brightens, one
+   after another. Once grown, the whole glow breathes slowly. Scroll away and back to see it again. */
+.footer-glow { position: absolute; left: 0; right: 0; top: -400px; bottom: 0; overflow: hidden; pointer-events: none; }
+.footer-glow > span {
+  position: absolute; --fit: 1;
+  filter: blur(190px); opacity: 0.03; scale: calc(0.55 * var(--fit));
+  transition: filter 2.4s var(--ease-out), opacity 1.8s ease, scale 2.6s var(--ease-out);
+  transition-delay: var(--d, 0s);
+}
+.footer-glow.is-glowing > span { filter: blur(110px); opacity: 0.2; scale: var(--fit); }
+.footer-glow .g1 { --d: 0s; }
+.footer-glow .g2 { --d: 0.25s; }
+.footer-glow .g3 { --d: 0.4s; }
+.footer-glow .g4 { --d: 0.15s; }
+@keyframes glow-breathe { 0%, 100% { opacity: 1; } 50% { opacity: 0.82; } }
+.footer-glow.is-glowing { animation: glow-breathe 5s ease-in-out 2.8s infinite; }
+.footer-glow .g1 { left: -54px; top: 750px; width: 853px; height: 399px; background: rgb(255 46 158 / 0.5); transform: translateY(-50%) rotate(173.08deg); }
+.footer-glow .g2 { left: -137px; top: 569px; width: 268px; height: 207px; background: rgb(254 120 20 / 0.5); transform: translateY(-50%) rotate(168.34deg); }
+.footer-glow .g3 { left: 155px; top: 544px; width: 174px; height: 174px; background: rgb(255 72 72 / 0.5); transform: translateY(-50%) rotate(168.34deg); }
+.footer-glow .g4 { left: 539px; top: 734px; width: 794px; height: 300px; background: rgb(217 78 255 / 0.5); transform: translateY(-50%) rotate(178.98deg); }
+
+@media (max-width: 800px) {
+  /* footer: everything stacks 30px apart; the unicorn stays small; the name shrinks to the screen */
+  .about-footer .footer-line, .about-footer .footer-row { width: calc(100% - 2 * var(--side)); }
+  .about-footer .footer-row { height: auto; }
+  .about-footer .find { gap: 14px; }
+  .about-footer .footer-links { height: 60px; }
+  .about-footer .footer-mark img, .about-footer .footer-mark svg { width: 83.384px; height: 60px; aspect-ratio: auto; }
+  .footer-name { display: none; } /* no big name on phones (by request) */
+  .about-footer .find { width: auto; }
+  /* room under the row for the glow, which grows in as you reach the end (site-footer.js), as on desktop */
+  .about-footer { padding-bottom: 120px; }
+  /* the same four patches of colour, laid out for a phone: from the page's end up, across the screen */
+  .footer-glow > span { filter: blur(120px); }
+  .footer-glow.is-glowing > span { filter: blur(70px); opacity: 0.28; }
+  .footer-glow .g1 { --r: 173.08deg; top: auto; transform: rotate(var(--r)); left: -25%; bottom: -60px; width: 110%; height: 220px; }
+  .footer-glow .g2 { --r: 168.34deg; top: auto; transform: rotate(var(--r)); left: -20%; bottom: 120px; width: 55%; height: 150px; }
+  .footer-glow .g3 { --r: 168.34deg; top: auto; transform: rotate(var(--r)); left: 25%; bottom: 140px; width: 110px; height: 110px; }
+  .footer-glow .g4 { --r: 178.98deg; top: auto; transform: rotate(var(--r)); left: 35%; bottom: -40px; width: 95%; height: 190px; }
+  /* on phones the unicorn tips only while it's sparkling (footer-unicorn.js
+     adds .is-bursting), not on a tap's leftover hover */
+  .about-footer .footer-mark svg, .about-footer .footer-mark:hover svg, .about-footer .footer-mark:has(.footer-horn:focus-visible) svg { transform: none; }
+  .about-footer .footer-mark.is-bursting svg { transform: scale(1.15) rotate(8deg); }
+  .about-footer { --fs-text: 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .footer-glow > span { transition: none; }
+  .about-footer .socials a, .about-footer .socials a:is(:hover, :focus-visible) { transition: none; transform: none; }
+  .footer-glow.is-glowing { animation: none; }
+}

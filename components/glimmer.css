@@ -1,0 +1,16 @@
+/* Glimmers: tiny white twinkles with a soft glow (glimmer() in glimmer.js). They appear down the
+   page and in the footer (glimmer-zone.js, in a .glimmer-zone layer), and trail the pointer when
+   fun features' shooting star is on (glimmer-cursor.js). Used on Home, About and the receipt pages. */
+
+.glimmer { position: absolute; display: block; color: #fff; opacity: 0;
+  filter: drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 4px rgba(255, 230, 250, 0.85)); }
+.glimmer::before { content: ""; position: absolute; inset: -30%; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 245, 252, 0.55), rgba(255, 204, 232, 0.14) 45%, transparent); }
+.glimmer svg { position: relative; display: block; width: 100%; height: 100%; overflow: visible; fill: currentColor; }
+
+/* the layer glimmer-zone.js puts its twinkles in, covering its part of the page */
+.glimmer-zone { position: absolute; inset: 0; z-index: 5; overflow: hidden; pointer-events: none; }
+
+/* the glimmer cursor: the pointer becomes a twinkle and leaves a trail of glimmers */
+html.glimmer-cursor, html.glimmer-cursor * { cursor: url("../assets/header/glimmer-cursor.svg") 14 14, auto !important; }
+.cursor-glimmers { position: fixed; inset: 0; z-index: 1000; pointer-events: none; overflow: hidden; }

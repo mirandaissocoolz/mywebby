@@ -1,24 +1,21 @@
 // UI sound effects: a tap when the pointer moves onto anything hoverable, a toggle click when anything
-// clickable is pressed, and a celebration when Contact copies the email (played from contact.js).
+// clickable is pressed.
 // Uses Web Audio so the very short tap plays with no delay. Browsers keep audio muted until the
 // visitor's first click, tap or key press on the page, so hover sounds start after that.
 
 const SOUNDS = {
   hover: "/soundeffects/tap_05.wav",
   click: "/soundeffects/toggle_off.wav",
-  celebrate: "/soundeffects/celebration.wav",
 };
 // Every hoverable thing on the site plays the tap when the pointer moves onto it: links, buttons,
 // media tabs, media covers, memory photos, cards and the experiments on Home. When one sits inside another (a link inside a
 // card), only the outer one counts, so moving within it stays quiet.
 const HOVER_TARGETS = "a, button, [role='tab'], .cover, .memory, .card, .exp-item";
-// Anything clickable plays the toggle-off click when pressed. Contact plays the celebration instead.
+// Anything clickable plays the toggle-off click when pressed.
 const CLICK_TARGETS = "a[href], button, [role='tab'], summary, label, input, select, .memory";
-const CLICK_SKIP = ".contact-toggle";
 
-// How loud each sound plays (1 = the file's own level). The Contact celebration is the loudest file,
-// so it's turned down the most.
-const VOLUME = { hover: 0.4, click: 0.4, celebrate: 0.25 };
+// How loud each sound plays (1 = the file's own level).
+const VOLUME = { hover: 0.4, click: 0.4 };
 
 const Ctx = window.AudioContext || window.webkitAudioContext;
 const ctx = Ctx ? new Ctx() : null;
@@ -108,5 +105,5 @@ addEventListener("pointerout", (e) => { if (!e.relatedTarget) current = null; })
 addEventListener("pointerdown", (e) => {
   if (e.button !== 0) return;
   const el = e.target instanceof Element ? e.target.closest(CLICK_TARGETS) : null;
-  if (el && !el.matches(CLICK_SKIP + ", .sound") && !el.disabled) play("click");
+  if (el && !el.matches(".sound") && !el.disabled) play("click");
 }, { capture: true });

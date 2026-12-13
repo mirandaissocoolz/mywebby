@@ -22,6 +22,7 @@ if (hint && !reduced && "IntersectionObserver" in window) {
   penWrite(hint).then((write) => {
     if (!write) { arrow?.classList.remove("is-waiting"); return; }
     const svg = card.querySelector(".receipt-hint");
+    fitRt();
     // like the footer's "Thanks for visiting!": once it's well on screen
     const io = new IntersectionObserver(([e]) => {
       if (e.intersectionRatio < 0.6) return;
@@ -31,6 +32,26 @@ if (hint && !reduced && "IntersectionObserver" in window) {
     io.observe(svg);
   }).catch(() => arrow?.classList.remove("is-waiting"));
 }
+
+// ---- on narrow screens the drawing (arrow, printer, paper) shrinks to fit inside the card's padding,
+// never bigger than Figma's size; the words keep their 14px size
+const rt = card?.querySelector(".rt");
+const W = 500; // the drawing's own width (receipt/thumb.css .rt)
+function fitRt() {
+  if (!rt) return;
+  {
+    const cs = getComputedStyle(card);
+    const room = card.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    const z = Math.min(1, room / W);
+    rt.style.zoom = z < 1 ? z.toFixed(4) : "";
+    // the words stay at their 14px size: they undo the zoom, and the arrow and printer move down by
+    // however much taller the words now are than the shrunken drawing made room for
+    const words = rt.querySelector(".receipt-hint");
+    if (words) words.style.zoom = z < 1 ? (1 / z).toFixed(4) : "";
+    rt.style.setProperty("--dy", z < 1 ? `${((35 * (1 - z)) / z).toFixed(2)}px` : "0px");
+  }
+}
+if (rt) { fitRt(); new ResizeObserver(fitRt).observe(card); }
 
 // ---- the arrow: hidden until the words are written, then drawn in, the curve and then its head
 const arrow = card?.querySelector(".rt-arrow");

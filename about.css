@@ -2,10 +2,8 @@
    footer). Headings and the nav are Anonymous Pro; body text is Instrument Sans 14px. */
 
 .about {
-  --font-mono: "Anonymous Pro", ui-monospace, Menlo, monospace;
   --fs-text: 14px;        /* Figma "text" */
   --fs-larger: 16px;      /* Figma "larger text": media tabs */
-  --green: #b6ff00;       /* the section you're on, in the side nav */
   --toc-top: 48px;        /* where the side nav rides once it reaches the top of the window */
   padding: 0; gap: 100px; /* nav → content → footer, 100px apart; the footer runs to the page's end */
 }
@@ -14,26 +12,7 @@
    from sticking; clip trims the same overflow without that */
 body:has(.about) { overflow-x: clip; }
 
-/* switching between About and Resume cross-fades (Chrome, Safari) */
-@view-transition { navigation: auto; }
-
-/* ---- top nav (Figma 713:462): 15px top and bottom, 50px sides, Anonymous Pro 14px ---- */
-.about-nav {
-  display: flex; justify-content: space-between; align-items: center; padding: 15px 20px; /* 20px sides; the page content below keeps its 50px */
-  font: 400 14px/1.2 var(--font-mono); color: var(--ink);
-}
-.about-links { display: flex; align-items: center; gap: 20px; }
-.nav-name { display: flex; align-items: center; gap: 9px; white-space: nowrap; }
-/* the way back, left of the name, as on /receipt (receipt.css): back to the page you came from on this
-   site (back.js), else Home. Hovering the arrow or the name opens the gap between them a little */
-.r-back { margin-right: 1px; }
-.r-back span { display: inline-block; transition: translate 0.25s cubic-bezier(0.22, 1, 0.36, 1); }
-.nav-name:has(.r-back:hover, .r-back:focus-visible, .about-name:hover, .about-name:focus-visible) .r-back span { translate: -4px 0; }
-.about-nav a { position: relative; display: inline-block; transition: opacity 0.2s ease, filter 0.3s ease; }
-.about-links a > span { display: block; }
-.about-nav a:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; border-radius: 2px; }
-/* hover a link and the others blur back, like the rest of the site */
-.about-links:has(a:hover, a:focus-visible) a:not(:hover, :focus-visible) { filter: blur(2px); opacity: 0.6; }
+/* the top nav (Figma 713:462) is components/site-nav.css */
 
 /* ---- the body: side nav (128px, 50px in) + the content column 48px after it, 50px from the right:
    laid out exactly like Home's projects, so the column is the same width as Home's (1164px on the
@@ -47,19 +26,19 @@ body:has(.about) { overflow-x: clip; }
 .toc a { color: var(--ink-50); width: fit-content; transition: color 0.25s ease; }
 .toc a:hover { color: var(--ink); }
 .toc a[aria-current="true"] { color: var(--green); }
-.toc a:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; border-radius: 2px; }
+.toc a:focus-visible { outline: var(--focus-ring); outline-offset: 2px; border-radius: 2px; }
 /* the shelves under Media Gems (Figma 719:773): 14px in, 5px apart. Folded away until you reach
    Media Gems (about.js adds .in-media), then they unfold and drift in one by one, from blurred and
    faint to sharp. The shelf that's showing is green, and Media Gems
    itself stays grey while one of them is. */
-.toc-sub { display: grid; grid-template-rows: 0fr; margin-top: -5px; transition: grid-template-rows 0.55s cubic-bezier(0.22, 1, 0.36, 1), margin-top 0.55s cubic-bezier(0.22, 1, 0.36, 1); }
+.toc-sub { display: grid; grid-template-rows: 0fr; margin-top: -5px; transition: grid-template-rows 0.55s var(--ease-out), margin-top 0.55s var(--ease-out); }
 .toc-sub-inner { position: relative; min-height: 0; display: flex; flex-direction: column; gap: 5px; padding: 0 14px; }
 .toc-sub a { visibility: hidden; opacity: 0; filter: blur(5px); transform: translate(-6px, -3px);
   transition: opacity 0.3s ease, filter 0.3s ease, transform 0.3s ease, color 0.25s ease, visibility 0s 0.3s; }
 .toc.in-media .toc-sub { grid-template-rows: 1fr; margin-top: 0; }
 .toc.in-media .toc-sub a {
   visibility: visible; opacity: 1; filter: none; transform: none;
-  transition: opacity 0.6s ease, filter 0.7s ease, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1), color 0.25s ease, visibility 0s;
+  transition: opacity 0.6s ease, filter 0.7s ease, transform 0.7s var(--ease-out), color 0.25s ease, visibility 0s;
   transition-delay: calc(0.12s + var(--i, 0) * 0.14s), calc(0.12s + var(--i, 0) * 0.14s), calc(0.12s + var(--i, 0) * 0.14s), 0s, 0s;
 }
 .toc-sub a:nth-child(2) { --i: 1; }
@@ -81,15 +60,7 @@ body:has(.about) { overflow-x: clip; }
    its place under the text at any width. */
 .hl-title { display: flex; flex-direction: column; align-items: flex-start; gap: var(--gap, 4px); align-self: flex-start; font: 400 var(--fs-heading)/24px var(--font-mono); color: var(--ink); white-space: nowrap; }
 .hl-text { position: relative; }
-.ul { display: block; flex: none; overflow: visible; pointer-events: none; }
-.about-nav .ul { position: absolute; transform-origin: 50% 50%; }
-.ul-armed .ul path { stroke-dasharray: 1 2; stroke-dashoffset: 1; opacity: 0; }
-.ul-armed .ul.ul-rev path { stroke-dashoffset: -1; } /* drawn from its right end: grow from the left one */
-.ul-armed .is-drawn .ul path, .ul-armed .is-drawn .ul.ul-rev path {
-  stroke-dashoffset: 0; opacity: 1;
-  transition: stroke-dashoffset var(--draw, 0.9s) cubic-bezier(0.55, 0.1, 0.35, 1) var(--draw-delay, 0.15s), opacity 0s var(--draw-delay, 0.15s);
-}
-.about-nav .ul { --draw: 0.6s; --draw-delay: 0.35s; }
+/* the underlines themselves are components/underline.css (about.js marks .ul-rev and .is-drawn) */
 /* a line made of two strokes (my awards: a line along the top, then one sloping down under it) is
    split into two paths, each drawn left to right: the top one first, then the lower one */
 .ul-two path { --draw: 0.5s; }
@@ -211,14 +182,14 @@ section { display: flex; flex-direction: column; gap: 25px; }
   background: none; font-family: inherit; text-align: left; cursor: pointer;
 }
 .award-row > span:first-child { display: inline-flex; align-items: center; }
-.award-row:focus-visible { outline: 2px solid var(--green); outline-offset: 4px; }
+.award-row:focus-visible { outline: var(--focus-ring); outline-offset: 4px; }
 /* Figma 687:3190 / 687:3194: awards with photos have a thin caret 10px before the name, pointing
    right; it turns down while the photos are open */
 .award-caret { flex: none; display: flex; width: 10.24px; height: 10.24px; margin-right: 10px; }
 .award-caret > span {
   flex: none; width: 100%; height: 100%;
   background: url("assets/about/caret-right.svg") center / 100% 100% no-repeat;
-  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.35s var(--ease-out);
 }
 .award-row:hover .award-caret > span { transform: translateX(2px); }
 .award-row[aria-expanded="true"] .award-caret > span { transform: rotate(90deg); }
@@ -267,7 +238,7 @@ section { display: flex; flex-direction: column; gap: 25px; }
 .award-next > span {
   display: block; width: 100%; height: 100%;
   background: url("assets/about/award-next-chevron.svg") center / 100% 100% no-repeat;
-  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.35s var(--ease-out);
   /* a ">" is centred by its box but looks left of centre (its weight is on the open side), so it's
      nudged 3.5% (about 1.5px) towards its point to sit optically centred in the circle */
   translate: 3.5% 0;
@@ -294,7 +265,7 @@ section { display: flex; flex-direction: column; gap: 25px; }
   display: inline-flex; align-items: center; padding: 8px 0; border: 0; border-radius: 27.188px;
   background: rgba(217, 217, 217, 0); color: rgba(255, 255, 255, 0.5); font: 400 var(--fs-larger)/normal var(--font-body);
   cursor: pointer;
-  transition: background-color 0.3s ease, color 0.2s ease, padding 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: background-color 0.3s ease, color 0.2s ease, padding 0.35s var(--ease-out);
 }
 .media-tab.is-active { padding: 8px 15px; } /* the pill's room; the next words slide over to make space */
 .media-tab:hover { color: var(--white); }
@@ -325,7 +296,7 @@ section { display: flex; flex-direction: column; gap: 25px; }
   background: currentColor;
   -webkit-mask: var(--ic) center / contain no-repeat;
   mask: var(--ic) center / contain no-repeat;
-  transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1), margin-right 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+  transition: width 0.35s var(--ease-out), margin-right 0.35s var(--ease-out), opacity 0.25s ease;
 }
 .media-tab.is-active .ic { width: 18px; margin-right: 8px; opacity: 1; }
 
@@ -354,12 +325,12 @@ a.cover { cursor: pointer; }
 .cover .cover-cap > span { display: block; }
 .cover:hover .cover-cap, .cover:focus-visible .cover-cap { opacity: 1; transform: none; }
 /* the cover itself hops up a little while hovered */
-.cover img { transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.cover img { transition: transform 0.3s var(--ease-spring); }
 .cover:hover img, .cover:focus-visible img { transform: translateY(-8px); }
 .cover:focus-visible img { outline: 2px solid var(--pink); outline-offset: 4px; }
 /* covers deal in one after another when a shelf opens (about.js adds .is-entering) */
 @keyframes cover-in { from { opacity: 0; transform: translateY(14px) scale(0.98); } to { opacity: 1; transform: none; } }
-.media-grid.is-entering > .cover { animation: cover-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: calc(var(--i) * 45ms); }
+.media-grid.is-entering > .cover { animation: cover-in 0.5s var(--ease-out) both; animation-delay: calc(var(--i) * 45ms); }
 
 /* tiny glimmers twinkle in whatever part of the page is on screen (about.js); the layer covers the
    whole page and sits over everything, but never takes the pointer */
@@ -374,7 +345,6 @@ a.cover { cursor: pointer; }
 @media (max-width: 800px) {
   .about { --side: 30px; --fs-text: 12px; gap: 50px; } /* phones keep the 12px body text */
   .about-body { padding: 0 var(--side); }
-  .about-nav { padding: 15px 20px; } /* 20px sides, like the desktop nav */
   .toc { display: none; }
   .about-main { gap: 100px; }
 
@@ -388,7 +358,7 @@ a.cover { cursor: pointer; }
   .award-row > span:first-child { flex: 1 1 auto; min-width: 0; }
   .award-row > span:last-child { flex-shrink: 0; max-width: 55%; text-align: right; }
   .award-photo { width: 78%; } /* a little of the next box peeks in, so it reads as swipeable */
-  .award-next { width: 36px; height: 36px; margin-top: -18px; }
+  .award-next { display: none !important; } /* no slide buttons on phones: the photos are swiped (by request) */
   /* the role keeps its line (up to 55% of the row); the name takes what is left and wraps if it must */
   .award-list li > span:first-child { flex: 1 1 auto; min-width: 0; }
   .award-list li > span:last-child { flex-shrink: 0; max-width: 55%; text-align: right; }
@@ -415,17 +385,17 @@ a.cover { cursor: pointer; }
 
   /* swipe sideways to spin the ring; vertical swipes still scroll the page */
   .memory-field { touch-action: pan-y; user-select: none; -webkit-user-select: none; }
-  /* the ring runs edge to edge, past the 30px padding, and the right half of it (off-screen) is cut
-     away; about.js sizes it so the left half fills the screen */
-  .memory-field.is-cropped { width: calc(100% + 2 * var(--side)); margin-left: calc(-1 * var(--side)); align-self: flex-start; overflow-x: clip; overflow-y: visible; }
+  /* the ring stays inside the page's padding, with 20px more on the left (by request): the right half
+     of it is cut away at the padding's edge, and about.js sizes it so the left half fills the space */
+  .memory-field.is-cropped { width: calc(100% - 20px); margin-left: 20px; align-self: flex-start; overflow-x: clip; overflow-y: visible; }
+  /* whichever orb is furthest left is in colour (about.js marks it .is-lead) */
+  .memory.is-lead .memory-orb { filter: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ul-armed .ul path { stroke-dasharray: none; opacity: 1; }
   .memory-orb { transition: none; }
   .toc-sub, .toc-sub a, .toc.in-media .toc-sub a { transition: none; }
-  .logo, .logo-mark, .media-tab, .media-tab .ic { transition: none; }
-  .logo:hover .logo-mark { transform: none; }
+  .media-tab, .media-tab .ic { transition: none; }
   .memory-cap { transition: none; }
   .memory.is-focus .memory-wiggle { opacity: 0; } /* no rocking: keep the still photo */
   .media-grid.is-entering > .cover { animation: none; }
@@ -443,11 +413,11 @@ a.cover { cursor: pointer; }
   margin: 0; padding: 20px; box-sizing: border-box; border: 0; background: none; outline: none;
   display: none; align-items: center; justify-content: center; cursor: zoom-out;
 }
-.memory-view[open] { display: flex; animation: mv-in 0.3s ease both; }
-.memory-view::backdrop { background: rgb(20 20 25 / 0.8); animation: mv-in 0.3s ease both; }
-.memory-view.is-closing, .memory-view.is-closing::backdrop { animation: mv-out 0.2s ease both; }
+.memory-view[open] { display: flex; animation: fade-in 0.3s ease both; }
+.memory-view::backdrop { background: var(--scrim); animation: fade-in 0.3s ease both; }
+.memory-view.is-closing, .memory-view.is-closing::backdrop { animation: fade-out 0.2s ease both; }
 /* the photo and caption rise up from lower down as they fade in: quick and soft */
-.mv-figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 15px; animation: mv-rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.mv-figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 15px; animation: mv-rise 0.5s var(--ease-out) both; }
 /* Size: about half the window. The photos are prepared at two heights (landscapes 1090px,
    portraits 1283px), and keep that relationship on screen: a portrait is 54% of the window's
    height, a landscape 46% (--hf, set in about.js). Never wider than the window less 20px a side. */
@@ -457,8 +427,6 @@ a.cover { cursor: pointer; }
 }
 .mv-cap { font: 400 14px/normal var(--font-body); color: #fff; text-align: center; }
 .mv-close { position: absolute; width: 1px; height: 1px; padding: 0; border: 0; opacity: 0; overflow: hidden; }
-@keyframes mv-in { from { opacity: 0; } }
-@keyframes mv-out { to { opacity: 0; } }
 @keyframes mv-rise { from { opacity: 0; transform: translateY(60px); } }
 @media (prefers-reduced-motion: reduce) {
   .memory-view[open], .memory-view::backdrop, .mv-figure { animation: none; }

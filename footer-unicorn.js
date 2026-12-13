@@ -40,7 +40,10 @@ if (mark && img) {
   const star = el("path", { d: STAR_D, fill: INK });
   // each burst gets its own three diamonds, so a new click can shoot more while earlier ones fly
   const layer = el("g", {});
-  svg.append(el("path", { d: BODY, fill: INK }), star, layer);
+  // the unicorn faces the other way (by request): the whole drawing, sparkles included, mirrored
+  const flip = el("g", { transform: "translate(695.003 0) scale(-1 1)" });
+  flip.append(el("path", { d: BODY, fill: INK }), star, layer);
+  svg.append(flip);
   img.replaceWith(svg);
 
   const horn = document.createElement("button");
@@ -68,6 +71,7 @@ if (mark && img) {
   let bursts = []; // { at, diamonds }
 
   function rest() {
+    mark.classList.remove("is-bursting");
     star.removeAttribute("transform");
     bursts.forEach((b) => b.diamonds.forEach((d) => d.remove()));
     bursts = [];
@@ -83,6 +87,8 @@ if (mark && img) {
     }
     if (starAt != null && now - starAt > S.seconds) { starAt = null; star.removeAttribute("transform"); }
     bursts = bursts.filter((b) => { if (now - b.at <= burstLen) return true; b.diamonds.forEach((d) => d.remove()); return false; });
+    // the mark tips while it's sparkling (site-footer.css, phones) and settles once the last burst is gone
+    mark.classList.toggle("is-bursting", bursts.length > 0);
     if (starAt == null && !bursts.length) { raf = 0; rest(); return; }
 
     // the star: one turn on its centre, easing in and out

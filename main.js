@@ -148,7 +148,7 @@ if (card) {
 
 // ---- the hand-drawn underline under "miranda su" draws on once the page has painted ---------------------------------
 requestAnimationFrame(() => requestAnimationFrame(() => {
-  document.querySelectorAll(".hd-name").forEach((el) => el.classList.add("is-drawn"));
+  document.querySelectorAll(".nav-home").forEach((el) => el.classList.add("is-drawn"));
 }));
 
 // ---- glimmers (glimmer-zone.js), as on About: tiny twinkles all down the page, and more of them
@@ -160,10 +160,10 @@ requestAnimationFrame(() => requestAnimationFrame(() => {
 }
 
 glimmerZone(document.querySelector(".page.home"), {
-  avoid: ".hd-nav a, .nav-name, .hd-text h1, .hd-text p, .settings, .proj-nav a, .proj-nav p, .proj-head, .exp-row, .exp-item, .card, .footer-row a, .footer-row img, .footer-row svg, .thanks",
+  avoid: ".site-nav a, .nav-name, .hd-text h1, .hd-text p, .settings, .proj-nav a, .proj-nav p, .proj-head, .exp-row, .exp-item, .card, .footer-row a, .footer-row img, .footer-row svg, .thanks",
 });
 glimmerZone(document.querySelector(".hd"), {
-  avoid: ".hd-nav a, .nav-name, .hd-text h1, .hd-text p, .settings",
+  avoid: ".site-nav a, .nav-name, .hd-text h1, .hd-text p, .settings",
   // half as many in the header as before: with the page's own (about one a second) this adds about
   // one every 2.9s, where it used to add one every 0.65s
   every: [1.8, 4.0], maxGroups: 2, start: 1.6,

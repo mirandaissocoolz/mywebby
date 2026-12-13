@@ -1,7 +1,7 @@
 // About → "my media gems": clicking Albums / Books / Movies / Dramas shows that shelf.
 // Arrow keys, Home and End move between tabs (WAI-ARIA tabs pattern).
 
-import { glimmer } from "./header-glimmer.js";
+import { glimmer } from "./glimmer.js";
 
 const tabs = [...document.querySelectorAll(".media-tab")];
 const panels = tabs.map((t) => document.getElementById(t.getAttribute("aria-controls")));
@@ -19,7 +19,7 @@ if (armed) {
     if (p.getPointAtLength(0).x > p.getPointAtLength(n).x) p.closest(".ul").classList.add("ul-rev");
   }
   document.documentElement.classList.add("ul-armed");
-  const navLink = document.querySelector(".about-links a[aria-current]");
+  const navLink = document.querySelector(".site-nav-links a[aria-current]");
   requestAnimationFrame(() => requestAnimationFrame(() => navLink?.classList.add("is-drawn")));
 }
 
@@ -339,15 +339,15 @@ viewer?.addEventListener("cancel", (e) => { e.preventDefault(); closeMemory(); }
   const fit = () => {
     phone = narrow.matches;
     field.classList.toggle("is-cropped", phone);
-    const w = field.clientWidth; // on phones the field runs edge to edge (about.css)
-    const half = phone ? w : w / 2; // phones: the ring is 2 × the screen, centred on its right edge
+    const w = field.clientWidth; // on phones the field sits inside the padding (about.css)
+    const half = phone ? w : w / 2; // phones: the ring is 2 × the field, centred on its right edge
     K = phone ? (2 * w) / 1200 : 1; // the same proportions as the 1200px laptop ring
     field.style.setProperty("--k", K);
     field.style.height = K !== 1 ? `${Math.round(680 * K)}px` : "";
     CX = phone ? w : half;
     // laptops: the ring stays inside the content column with room to spare for each orb's glow
     // and for the hovered orb growing (LIFT), so nothing reaches past the column's edges
-    const room = phone ? half : half - EDGE;
+    const room = phone ? half - 20 : half - EDGE; // phones: room for the leftmost orb's glow and its growing (LEAD)
     RX = Math.max(0, room - 125 * K);
     for (let i = 0; i < 4; i++) RX = Math.max(0, RX - (reach(RX) - room));
   };
@@ -355,6 +355,8 @@ viewer?.addEventListener("cancel", (e) => { e.preventDefault(); closeMemory(); }
   let focus = -1, t = 0, eff = 1, last = 0, raf = 0, onScreen = true;
   let spin = 0; // extra turn speed from a swipe, easing away
   const dims = orbs.map(() => 1); // eases 1 → 0 as an orb fades back for another's focus
+  const leads = orbs.map(() => 0); // eases 0 → 1 while an orb is the coloured one furthest left (phones)
+  const LEAD = 1.12; // how much bigger the coloured orb grows
   // only touch an orb's style when a value actually changes (each write costs a restyle)
   const last3 = orbs.map(() => ({}));
   const set = (o, st, k, v) => { if (st[k] !== v) { st[k] = v; o.style[k] = v; } };
@@ -382,13 +384,25 @@ viewer?.addEventListener("cancel", (e) => { e.preventDefault(); closeMemory(); }
     if (!still) t += dt * eff * SPEED + spin * dt;
     spin *= Math.exp(-dt * 2.5);
     const n = orbs.length;
+    // phones: the orb furthest left (its centre nearest the ring's left end) is in colour
+    let lead = -1;
+    if (phone) {
+      let minX = Infinity;
+      orbs.forEach((o, i) => {
+        const ang = t * 0.6 + (i * TAU) / n;
+        const cx = RX * Math.cos(ang) * COS - RY * K * Math.sin(ang) * SIN;
+        if (cx < minX) { minX = cx; lead = i; }
+      });
+    }
     orbs.forEach((o, i) => {
+      if (o.classList.contains("is-lead") !== (i === lead)) o.classList.toggle("is-lead", i === lead);
       const phase = (SYNC * i * TAU) / n;
       const ang = t * 0.6 + (i * TAU) / n;
       const d = (Math.sin(ang) + 1) / 2; // 0 at the back of the ring, 1 at the front
       const on = focus === i;
       const breath = 1 + BREATHE * Math.sin(t * 2.2 + phase * 1.3);
-      const scale = breath * (on ? LIFT : 1) * sizeAt(d) * K;
+      leads[i] += ((i === lead ? 1 : 0) - leads[i]) * Math.min(1, dt * 4);
+      const scale = breath * (on ? LIFT : 1) * (1 + (LEAD - 1) * leads[i]) * sizeAt(d) * K;
       dims[i] += ((focus >= 0 && !on ? 0 : 1) - dims[i]) * Math.min(1, dt * 6);
       const back = 1 - dims[i];
       const ex = RX * Math.cos(ang), ey = RY * K * Math.sin(ang);
@@ -495,7 +509,7 @@ viewer?.addEventListener("cancel", (e) => { e.preventDefault(); closeMemory(); }
 
 
 // Glimmers follow you down the page: every second or so a small group of tiny twinkles (the same
-// ones as Home's header, header-glimmer.js) appears somewhere in the part of the page you're
+// ones as Home's header, glimmer.js) appears somewhere in the part of the page you're
 // looking at, around the awards, the ring, the covers..., never on text or photos. Up to four
 // groups at once. None with Reduce Motion on, on phones, or while the tab is hidden.
 {
@@ -505,7 +519,7 @@ viewer?.addEventListener("cancel", (e) => { e.preventDefault(); closeMemory(); }
   if (page && "animate" in Element.prototype) {
     const G = { every: [0.55, 1.3], maxGroups: 4, perGroup: [2, 5], radius: 44, size: [6, 15], seconds: [1.2, 2.0], keepClear: 14 };
     // what the twinkles stay off: text, photos, covers and the orbs
-    const AVOID = ".about-nav a, .toc a, .hl-title, .prose p, .award-list li > span, .award-row > span, .award-photo, " +
+    const AVOID = ".site-nav a, .toc a, .hl-title, .prose p, .award-list li > span, .award-row > span, .award-photo, " +
       ".media-tab, .media-grid:not([hidden]) .cover img, .cover-cap, .memory-orb, .footer-row a, .footer-row img, .footer-row svg, .thanks";
     const layer = document.createElement("div");
     layer.className = "page-glimmers";

@@ -1,5 +1,5 @@
 // Glimmers in a part of the page: every second or so a small group of tiny twinkles (the same ones
-// as About, from header-glimmer.js) appears somewhere in the zone, in the part of it that's on
+// as About, from glimmer.js) appears somewhere in the zone, in the part of it that's on
 // screen, never on text, links or photos. Several zones can run at once (the whole page, plus
 // extra in the header and the footer). None with Reduce Motion on, on phones, or while the tab is
 // hidden.
@@ -8,7 +8,7 @@
 //   zone:  a positioned element; the twinkles go in a layer covering it
 //   avoid: a selector for what they stay off
 
-import { glimmer } from "./header-glimmer.js";
+import { glimmer } from "./glimmer.js";
 
 const still = matchMedia("(prefers-reduced-motion: reduce)");
 const narrow = matchMedia("(max-width: 800px)");

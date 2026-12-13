@@ -3,48 +3,22 @@
    edge. Nav is Anonymous Pro; the sheet is Instrument Sans with a Mulish subtitle. */
 
 :root {
-  --ink: #141419;
+  color-scheme: light;
+  --ink: #141419;   /* a light page: dark ink on white */
   --dim: rgba(0, 0, 0, 0.5);
-  --font-mono: "Anonymous Pro", ui-monospace, Menlo, monospace;
-  --font-body: "Instrument Sans", system-ui, sans-serif;
 }
-@view-transition { navigation: auto; } /* switching between About and Resume cross-fades */
-::selection { background: #b6ff00; color: #141419; }
-html, body { margin: 0; }
-html { overflow-y: scroll; }
 body {
-  background: #fff; color: var(--ink); font-family: var(--font-body);
+  background: #fff;
   display: flex; flex-direction: column; align-items: center; gap: 50px; /* nav → sheet 50px (Figma 724:174 has 100px) */
-  -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
 }
-a { color: inherit; text-decoration: none; }
 p, h1, h2, ul { margin: 0; padding: 0; font: inherit; }
 ul { list-style: none; }
 
-/* ---- nav (Figma 724:183): the same as About's, in dark ink. "resume" is a column with its
-   hand-drawn underline (Figma 724:330) centred under it, drawn on left to right on arrival ---- */
-.r-nav {
-  box-sizing: border-box; width: 100%; zoom: var(--s, 1); /* shrinks with the window exactly like About's (resume.html) */
-  display: flex; justify-content: space-between; align-items: center; padding: 15px 20px; /* 20px sides, like About */
-  font: 400 14px/1.2 var(--font-mono);
-}
-.r-links { display: flex; align-items: center; gap: 20px; }
-.nav-name { display: flex; align-items: center; gap: 9px; white-space: nowrap; }
-/* the way back, left of the name, as on /receipt (receipt.css): back to the page you came from on this
-   site (back.js), else Home. Hovering the arrow or the name opens the gap between them a little */
-.r-back { margin-right: 1px; }
-.r-back span { display: inline-block; transition: translate 0.25s cubic-bezier(0.22, 1, 0.36, 1); }
-.nav-name:has(.r-back:hover, .r-back:focus-visible, .r-name:hover, .r-name:focus-visible) .r-back span { translate: -4px 0; }
-.r-nav a { position: relative; display: inline-block; transition: opacity 0.2s ease, filter 0.3s ease; }
-.r-nav a:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 2px; }
-.r-links:has(a:hover, a:focus-visible) a:not(:hover, :focus-visible) { filter: blur(2px); opacity: 0.6; }
-.r-links a > span { display: block; }
-/* the svg is Figma's export of the underline frame (724:330), centred under the word just below it;
-   it sits outside the layout like About's, so the nav doesn't move between the two pages */
-.r-links .ul { position: absolute; left: 1.68px; top: 16.3px; overflow: visible; pointer-events: none; }
-/* the path runs right to left, so a dash that starts at -1 grows from its far (left) end */
-.r-links .ul path { stroke-dasharray: 1 2; stroke-dashoffset: -1; }
-.ul-drawn .r-links .ul path { stroke-dashoffset: 0; transition: stroke-dashoffset 0.6s cubic-bezier(0.55, 0.1, 0.35, 1) 0.15s; }
+/* ---- nav (Figma 724:183): components/site-nav.css in dark ink, shrinking with the window exactly
+   like About's (resume.html sets --s). "resume"'s hand-drawn underline (Figma 724:330) draws on
+   left to right on arrival, a little sooner than About's ---- */
+.site-nav { width: 100%; zoom: var(--s, 1); --nav-focus: currentColor; }
+.site-nav .ul { --draw-delay: 0.15s; }
 
 /* ---- Download PDF above the sheet's right edge (Figma 724:566 / 724:576): 50% until hovered or
    pressed, then full strength ---- */
@@ -111,7 +85,7 @@ ul { list-style: none; }
 @page { size: letter; margin: 0; }
 @media print {
   body { display: block; background: #fff; }
-  .r-nav, .download { display: none; }
+  .site-nav, .download { display: none; }
   .r-main { display: block; padding: 0; }
   .sheet-fit { zoom: 1.333333; } /* 612 × 792 px → 8.5 × 11 in */
   .sheet { border: 0; }
@@ -119,9 +93,42 @@ ul { list-style: none; }
 
 @media (max-width: 800px) {
   body { gap: 60px; }
-  .r-nav { padding: 15px 20px; } /* 20px sides, like About */
   .r-main { padding: 0 20px 60px; }
 }
-@media (prefers-reduced-motion: reduce) {
-  .r-links .ul path { stroke-dasharray: none; }
+/* ---- phones (screen only; printing keeps the Letter sheet): the sheet no longer shrinks to fit one
+   screen. It runs the full width at a readable size and as long as it needs: each section's label
+   sits over it, and the rows reflow so nothing overlaps ---- */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; } /* no iOS text inflation (it made the lines collide) */
+@media screen and (max-width: 800px) {
+  .r-main { align-items: stretch; }
+  .download { align-self: flex-end; }
+  .sheet-fit { zoom: 1; }
+  .sheet { width: 100%; height: auto; padding: 28px 20px; justify-content: flex-start; gap: 32px; font-size: 13px; }
+
+  /* name and title, the unicorn top right, the links under them */
+  .s-head { position: relative; flex-direction: column; height: auto; gap: 14px; }
+  .s-name { width: auto; height: auto; gap: 4px; padding-right: 70px; }
+  .s-name h1 { font-size: 26px; line-height: 1.15; }
+  .s-links { width: auto; height: auto; gap: 4px; }
+  .s-unicorn { position: absolute; top: 0; right: 0; height: 40px; }
+
+  /* each section: its label, then everything under it at full width */
+  .s-row { flex-direction: column; gap: 12px; }
+  .s-row h2 br { display: none; } /* "Other Experiences" on one line */
+  .s-col { width: 100%; flex: 1 1 auto; }
+
+  .jobs { gap: 22px; }
+  .job { gap: 8px; }
+  .job-head { gap: 12px; }
+  .job-head > div { gap: 2px; }
+  .job ul { gap: 4px; }
+  .job li { padding-left: 14px; line-height: 1.4; }
+  .job li::before { top: calc(0.7em - 1.5px); }
+
+  .awards { gap: 10px; }
+  .awards li { gap: 12px; align-items: flex-start; }
+  .awards li .dim { flex: none; }
+  .s-col.dim { line-height: 1.5; }
+  .edu { gap: 12px; }
+  .edu > div { display: flex; flex-direction: column; gap: 2px; }
 }

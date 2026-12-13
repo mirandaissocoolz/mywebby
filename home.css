@@ -3,16 +3,11 @@
    (the same as About and Resume) at the top, the headline in the middle, the settings tab at the
    bottom; Figma's glass unicorn bleeds off the right, and the ribbons lie over it all. */
 
-/* moving between Home, About and Resume cross-fades (Chrome, Safari), as between About and Resume */
-@view-transition { navigation: auto; }
-
 /* body's overflow-x: hidden (styles.css) would stop the projects list from sticking; clip trims
    the same overflow without that */
 body:has(.home) { overflow-x: clip; }
 
 .home {
-  --font-mono: "Anonymous Pro", ui-monospace, Menlo, monospace;
-  --green: #b6ff00;
   padding: 0; gap: 0; /* header → projects → footer spacing is set on each below; the footer runs to the page's end */
 }
 
@@ -21,38 +16,18 @@ body:has(.home) { overflow-x: clip; }
   display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start;
 }
 
-/* ---- nav (Figma 722:1109): as on About, 15px top and bottom, 20px sides ---- */
-.hd-nav {
-  position: relative; z-index: 2; box-sizing: border-box; width: 100%;
-  display: flex; justify-content: space-between; align-items: center; padding: 15px 20px;
-  font: 400 14px/1.2 var(--font-mono); color: var(--ink);
-}
-.hd-links { display: flex; align-items: center; gap: 20px; }
-.hd-nav a { position: relative; display: inline-block; transition: opacity 0.2s ease, filter 0.3s ease; }
-.hd-nav a > span { display: block; }
-.hd-nav a:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; border-radius: 2px; }
-.hd-links:has(a:hover, a:focus-visible) a:not(:hover, :focus-visible) { filter: blur(2px); opacity: 0.6; }
-.nav-name { display: flex; align-items: center; gap: 9px; white-space: nowrap; }
+/* ---- nav (Figma 722:1109): components/site-nav.css, over the unicorn ---- */
+.hd .site-nav { position: relative; z-index: 2; width: 100%; }
 
-/* ---- the hand-drawn underlines: under "miranda su" (Figma 722:1112, 1px under its 16.8px line)
-   and "magical" (722:1120). Each svg is Figma's export, its margins taking off the stroke's
-   overhang. "miranda su"'s draws on left to right once the page has painted (main.js adds
-   .is-drawn); the path runs right to left, so the dash grows from its far end. "magical"'s is
-   just there. ---- */
-.ul { position: absolute; display: block; overflow: visible; pointer-events: none; }
-.hd-name .ul { left: -0.5px; top: 15.2px; }
+/* ---- the hand-drawn underlines (components/underline.css): under "miranda su" in the nav (Figma
+   722:1112, 1px under its 16.8px line; drawn on once the page has painted, main.js) and under
+   "magical" (722:1120), which is simply there. ---- */
 /* "magical"'s sits 8.5px in from the word and 34px down its line (at 35px; in em so it follows the
    type size), drawn at Figma's 116.5 × 5.6 plus the 1px stroke overhang all round */
 .hd-magical { position: relative; display: inline-block; }
-.hd-magical .ul { left: calc(0.2434em - 1px); top: calc(0.9729em - 1px); width: calc(3.3295em + 2px); height: calc(0.1597em + 2px); }
-.ul-armed .ul path { stroke-dasharray: 1 2; stroke-dashoffset: -1; opacity: 0; }
+.hd-magical .ul { position: absolute; left: calc(0.2434em - 1px); top: calc(0.9729em - 1px); width: calc(3.3295em + 2px); height: calc(0.1597em + 2px); }
 /* "magical"'s line doesn't draw on: it's simply there from the start */
 .ul-armed .hd-magical .ul path { stroke-dasharray: none; stroke-dashoffset: 0; opacity: 1; transition: none; }
-.ul-armed .is-drawn .ul path {
-  stroke-dashoffset: 0; opacity: 1;
-  transition: stroke-dashoffset var(--draw, 0.9s) cubic-bezier(0.55, 0.1, 0.35, 1) var(--draw-delay, 0.15s), opacity 0s var(--draw-delay, 0.15s);
-}
-.hd-name { --draw: 0.6s; --draw-delay: 0.35s; }
 
 /* ---- headline and intro (Figma 722:1117): 200px in, 20px apart, the paragraph as wide as the
    headline's 428px ---- */
@@ -236,8 +211,8 @@ body:has(.home) { overflow-x: clip; }
   color: var(--ink); cursor: pointer; opacity: 0.5; /* each icon at half strength until it's hovered */
   transition: filter 0.2s ease, opacity 0.2s ease;
 }
-/* like the footer's links and icons: hover (or tab to) one and the other two blur back */
-.settings-icons:has(button:hover, button:focus-visible) button:not(:hover, :focus-visible) { filter: blur(2px); }
+/* like the footer's links and icons: hover (or tab to) one and the other two blur back (.hover-blur) */
+.settings-icons { --hover-blur: 2px; }
 /* always half strength, switched on or not (beats styles.css's [aria-pressed="true"] { opacity: 1 }), and
    full strength only while hovered (or tabbed to) */
 .settings-icons button:not(:hover, :focus-visible) { opacity: 0.5; }
@@ -260,6 +235,7 @@ body:has(.home) { overflow-x: clip; }
    rides beside the cards as you scroll, the part on screen in green (main.js); 48px on, the cards:
    492px tall, 48px apart, one wide then two side by side ---- */
 .home .projects {
+  position: relative; z-index: 1; /* above the ribbons' tail */
   margin-top: 100px; padding: 0 50px; display: flex; flex-direction: row; align-items: flex-start; gap: 48px;
   font: 400 14px/normal var(--font-body);
 }
@@ -268,7 +244,7 @@ body:has(.home) { overflow-x: clip; }
 /* each part's list stays folded away until you reach that part (main.js adds .in-projects or
    .in-experiments to the nav), then unfolds and its names drift in one by one, from blurred and faint
    to sharp: About's Media Gems shelves (about.css .toc-sub) */
-.proj-sub { display: grid; grid-template-rows: 0fr; margin-top: -5px; transition: grid-template-rows 0.55s cubic-bezier(0.22, 1, 0.36, 1), margin-top 0.55s cubic-bezier(0.22, 1, 0.36, 1); }
+.proj-sub { display: grid; grid-template-rows: 0fr; margin-top: -5px; transition: grid-template-rows 0.55s var(--ease-out), margin-top 0.55s var(--ease-out); }
 .proj-sub-inner { min-height: 0; display: flex; flex-direction: column; gap: 5px; padding-left: 14px; }
 .proj-sub a {
   width: fit-content; color: var(--ink-50);
@@ -280,14 +256,14 @@ body:has(.home) { overflow-x: clip; }
 .proj-nav.in-projects .proj-sub[data-group="projects"] a,
 .proj-nav.in-experiments .proj-sub[data-group="experiments"] a {
   visibility: visible; opacity: 1; filter: none; transform: none;
-  transition: opacity 0.6s ease, filter 0.7s ease, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1), color 0.25s ease, visibility 0s;
+  transition: opacity 0.6s ease, filter 0.7s ease, transform 0.7s var(--ease-out), color 0.25s ease, visibility 0s;
   transition-delay: calc(0.12s + var(--i, 0) * 0.14s), calc(0.12s + var(--i, 0) * 0.14s), calc(0.12s + var(--i, 0) * 0.14s), 0s, 0s;
 }
 .proj-sub a:nth-child(2) { --i: 1; }
 .proj-sub a:nth-child(3) { --i: 2; }
 .proj-sub a:hover { color: var(--ink); }
 .proj-sub a[aria-current="true"] { color: var(--green); }
-.proj-sub a:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; border-radius: 2px; }
+.proj-sub a:focus-visible { outline: var(--focus-ring); outline-offset: 2px; border-radius: 2px; }
 /* Figma 771:852: the header, its rule, the cards, the next header... 25px apart; the cards 48px apart */
 .proj-list { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 25px; }
 .proj-cards { display: flex; flex-direction: column; gap: 48px; }
@@ -300,17 +276,17 @@ body:has(.home) { overflow-x: clip; }
 .proj-row > .card { flex: 1 1 0; min-width: 0; }
 
 /* a card: its thumbnail (#292930, 5px corners; no covers yet) and, over it, the glass tag */
-.home .card { position: relative; display: block; height: 492px; aspect-ratio: auto; border-radius: 5px; container-type: size; }
+.home .card { position: relative; display: block; min-height: 0; height: 492px; aspect-ratio: auto; border-radius: 5px; container-type: size; }
 /* the wide cards (Photos, Common Ground) are taller than Figma's 492: 655px, 16:9 at the 1164px
    they are on the 1440 frame */
 .proj-row:not(.proj-row--2) > .card { height: 655px; }
 .thumb {
   position: absolute; inset: 0; overflow: hidden; border-radius: inherit; background: var(--card);
-  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.5s var(--ease-out);
 }
 /* hover: the thumbnail shrinks a little and the tag fades up into place */
 .home .card:is(:hover, :focus-visible) .thumb { transform: scale(0.985); }
-.home .card:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+.home .card:focus-visible { outline: var(--focus-ring); outline-offset: 3px; }
 
 /* the glass tag (Figma 722:1212): 15px in from the left and up from the bottom; the name, a dot,
    the kind of work at 50%. Figma's glass is drawn as a backdrop blur and a light rim */
@@ -322,7 +298,7 @@ body:has(.home) { overflow-x: clip; }
   background: rgba(0, 0, 0, 0.1); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
   font: 400 14px/normal var(--font-body); color: var(--ink); white-space: nowrap; pointer-events: none;
   opacity: 0; transform: translateY(8px);
-  transition: opacity 0.3s ease, transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 0.3s ease, transform 0.5s var(--ease-out);
 }
 .tag::before {
   content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; padding: 1px;
@@ -344,13 +320,13 @@ body:has(.home) { overflow-x: clip; }
   display: flex; align-items: center; gap: 10px; width: 100%; margin: 0; padding: 0 0 25px; border: 0;
   background: none; font: 400 14px/normal var(--font-body); color: var(--ink); text-align: left; cursor: pointer;
 }
-.exp-row:focus-visible { outline: 2px solid var(--green); outline-offset: 4px; border-radius: 2px; }
+.exp-row:focus-visible { outline: var(--focus-ring); outline-offset: 4px; border-radius: 2px; }
 /* the thin caret (About's), pointing right while shut and down while open */
 .exp-caret { flex: none; display: flex; width: 10.24px; height: 10.24px; }
 .exp-caret > span {
   flex: none; width: 100%; height: 100%;
   background: url("assets/about/caret-right.svg") center / 100% 100% no-repeat;
-  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.35s var(--ease-out);
 }
 .exp-row:hover .exp-caret > span { transform: translateX(2px); }
 .exp-row[aria-expanded="true"] .exp-caret > span { transform: rotate(90deg); }
@@ -362,7 +338,6 @@ body:has(.home) { overflow-x: clip; }
    the pen (exp.js); it fades away while the group is open */
 .open-me { display: block; flex: none; width: 84px; height: 17px; overflow: visible; transition: opacity 0.3s ease; }
 .exp-row[aria-expanded="true"] .open-me { opacity: 0; }
-.pen-stroke { fill: none; stroke: #fff; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 
 /* the row of work: each piece --h tall (415px for Recents, 450px for the others, as in Figma) at its
    own width, 32px apart, 12.86px corners, its name (18px) and year (at 50%) 13px under it. It runs
@@ -370,7 +345,7 @@ body:has(.home) { overflow-x: clip; }
 .exp-strip { position: relative; margin-bottom: 25px; }
 .exp-items { display: flex; align-items: flex-start; gap: 32px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
 .exp-items::-webkit-scrollbar { display: none; }
-.exp-item { flex: none; margin: 0; display: flex; flex-direction: column; gap: 13px; transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1); }
+.exp-item { flex: none; margin: 0; display: flex; flex-direction: column; gap: 13px; transition: transform 0.5s var(--ease-out); }
 /* hover a piece and it (picture and name together) shrinks a little, as the project cards do */
 .exp-item:hover { transform: scale(0.97); }
 .exp-img { position: relative; height: var(--h); overflow: hidden; border-radius: 12.86px; background: var(--card); }
@@ -409,10 +384,10 @@ body:has(.home) { overflow-x: clip; }
   display: block; width: 100%; height: 100%;
   background: url("assets/about/award-next-chevron.svg") center / 100% 100% no-repeat;
   translate: 3.5% 0; /* optically centred, as on About */
-  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.35s var(--ease-out);
 }
 .exp-next:hover { transform: scale(1.06); }
-.exp-next:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+.exp-next:focus-visible { outline: var(--focus-ring); outline-offset: 3px; }
 .exp-strip.no-more :is(.exp-fade, .exp-next) { opacity: 0; pointer-events: none; }
 .exp-strip.is-back .exp-fade { right: auto; left: 0; background: linear-gradient(to right, var(--bg), rgba(20, 20, 25, 0)); }
 .exp-strip.is-back .exp-next { right: auto; left: 17px; }
@@ -425,15 +400,15 @@ body:has(.home) { overflow-x: clip; }
    its bottom right behind the text ---- */
 @media (max-width: 800px) {
   .page.home { padding: 0; gap: 0; }
-  .hd { height: max(640px, 100svh); justify-content: flex-start; }
-  .hd-nav { padding: 15px 20px; }
+  .hd { height: auto; justify-content: flex-start; } /* as tall as the text, the 50px gap and the unicorn */
   .hd-text { padding: 0 20px; margin-top: 72px; gap: 16px; }
   .hd-text h1 { width: auto; max-width: 340px; font-size: 26px; }
   .hd-text p { width: auto; max-width: 320px; font-size: 15px; }
-  .hd-settings { margin-top: auto; }
-  /* the shape at 52% (560px wide), feet on the header's bottom, its head under the text */
-  .hd-unicorn-box { left: calc(50% - 130px); top: auto; bottom: 0; width: 560px; height: 401.08px; }
-  .hd-gradient { left: -330px; top: auto; bottom: -40px; transform: scale(0.62); transform-origin: 0 100%; }
+  .hd-settings { display: none; } /* no fun features on phones (by request) */
+  /* the shape at 52% (560px wide), in the flow after the text (order), its horn always 50px under
+     the text whatever the screen's height (by request); its feet end the header */
+  .hd-unicorn-box { position: relative; order: 1; flex: none; left: auto; top: auto; bottom: auto; margin: 50px 0 0 calc(50% - 130px); width: 560px; height: 401.08px; }
+  .hd-gradient { display: none; } /* no ribbons on phones (by request) */
     /* projects: no room for the list; the cards stack, 30px in, their tags always showing (no hover) */
   .home .projects { margin-top: 60px; padding: 0 30px; }
   .proj-nav { display: none; }
@@ -446,7 +421,7 @@ body:has(.home) { overflow-x: clip; }
   .exp-items { gap: 16px; scroll-snap-type: x mandatory; }
   .exp-item { scroll-snap-align: start; }
   .exp-fade { width: 80px; }
-  .exp-next { width: 36px; height: 36px; margin-top: -18px; }
+  .exp-next { display: none; } /* no slide buttons on phones: the row is swiped (by request) */
   .home .footer { margin-top: 60px; }
 }
 @media (hover: none) {
@@ -464,10 +439,8 @@ body:has(.home) { overflow-x: clip; }
   display: none; align-items: center; justify-content: center;
 }
 .inspo-view[open] { display: block; }
-.inspo-view::backdrop { background: rgb(20 20 25 / 0.8); animation: mv-in 0.3s ease both; }
-.inspo-view.is-closing::backdrop { animation: mv-out 0.3s ease both; }
-@keyframes mv-in { from { opacity: 0; } }
-@keyframes mv-out { to { opacity: 0; } }
+.inspo-view::backdrop { background: var(--scrim); animation: fade-in 0.3s ease both; }
+.inspo-view.is-closing::backdrop { animation: fade-out 0.3s ease both; }
 /* placed by main.js on whole pixels (--x, --y): centred by flex it can land on a half pixel, and
    the browser then nudges it sideways by that half pixel when the rise ends */
 .inspo-fly { position: absolute; left: var(--x, 0); top: var(--y, 0); will-change: transform, opacity; }
@@ -496,6 +469,5 @@ body:has(.home) { overflow-x: clip; }
   .inspo-view::backdrop { animation: none; }
   .settings, .settings-icons, .settings-icons button, .proj-sub, .proj-sub a, .thumb, .tag, .proj-sub a, .exp, .exp-item, .exp-caret > span, .exp-img :is(img, video), .exp-next, .exp-next > span, .exp-fade, .open-me { transition: none; }
   .hd-gradient svg { -webkit-mask: none; mask: none; animation: ribbon-fade 1.2s ease both; }
-  .ul-armed .ul path { stroke-dasharray: none; opacity: 1; }
 }
 

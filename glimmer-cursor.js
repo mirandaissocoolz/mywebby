@@ -1,9 +1,9 @@
 // The shooting star on Home turns the pointer into a glimmer: the cursor becomes a small white
 // twinkle and moving it leaves a trail of glimmers (the same twinkles as the header,
-// header-glimmer.js) that fade behind it. Clicking the star again puts the normal cursor back.
+// glimmer.js) that fade behind it. Clicking the star again puts the normal cursor back.
 // The choice is remembered on this device. With Reduce Motion on, only the cursor changes.
 
-import { glimmer } from "./header-glimmer.js";
+import { glimmer } from "./glimmer.js";
 
 const TRAIL = {
   every: 22,             // px of pointer travel between glimmers

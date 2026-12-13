@@ -17,12 +17,12 @@
 }
 /* 500px: Figma's group is 485.18 wide, but the turned bar reaches 495px in (its own box pokes 9.84px past
    the group's) and its glow 5px more, so the whole drawing ends exactly at the column's padding */
-.rt { position: relative; flex: none; width: 500px; height: 167.03px; }
+.rt { --dy: 0px; position: relative; flex: none; width: 500px; height: calc(167.03px + var(--dy)); } /* --dy: room for the full-size words when the drawing is shrunk (leave.js) */
 
 /* the words (an outlined svg, written on by receipt/leave.js) and the arrow under them */
 .receipt-hint { position: absolute; left: 0; top: 0; display: block; width: 106px; height: 35px; overflow: visible; }
 .receipt-hint path { fill: #f4f1eb; }
-.rt-arrow { position: absolute; left: 45px; top: 52px; display: block; width: 82.1619px; height: 55.5966px; overflow: visible; pointer-events: none; }
+.rt-arrow { position: absolute; left: 45px; top: calc(52px + var(--dy)); display: block; width: 82.1619px; height: 55.5966px; overflow: visible; pointer-events: none; }
 .rt-arrow path { stroke: #f4f1eb; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; fill: none; stroke-dasharray: 1 1; stroke-dashoffset: 0; }
 .rt-arrow.is-waiting path { stroke-dashoffset: 1; }
 
@@ -31,7 +31,7 @@
 .receipt-print {
   --out: 39.53px;   /* paper showing past the bar's edge, as in Figma */
   --pull: 0px;      /* extra paper pulled out by hand (receipt/leave.js) */
-  position: absolute; left: 134.17px; top: 47.94px; display: block; width: 358.517px; height: 58.1px;
+  position: absolute; left: 134.17px; top: calc(47.94px + var(--dy)); display: block; width: 358.517px; height: 58.1px;
   rotate: 9.75deg; cursor: pointer;
   -webkit-tap-highlight-color: transparent; -webkit-user-drag: none; user-select: none; -webkit-user-select: none;
 }
@@ -58,10 +58,9 @@
 .receipt-print:focus-visible .rt-bar { outline: 2px solid var(--ink); outline-offset: 4px; border-radius: 10px; }
 
 @media (max-width: 800px) {
-  .receipt-card { padding-bottom: 40px; }
-}
-@media (max-width: 560px) {
-  .rt { zoom: 0.66; }
+  /* 20px more room on the left too (by request); the drawing shrinks to fit between (receipt/leave.js
+     sets its zoom), so the words and the printer stay inside the page's padding */
+  .receipt-card { padding-bottom: 40px; padding-left: 20px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .receipt-out, .receipt-print.is-released .receipt-out { transition: none; }
