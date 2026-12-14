@@ -435,8 +435,8 @@ async function shadePhoto(shot) {
   photoSrc = src;
 }
 
-// no WebGPU for the shader: the photo greyscale and contrasty instead, done in the pixels (not CSS) so
-// it goes onto the wall looking the same
+// if the print effect ever fails (dither.js): the photo greyscale and contrasty instead, done in the
+// pixels (not CSS) so it goes onto the wall looking the same
 function greyPhoto(shot, w, h) {
   const c = document.createElement('canvas');
   c.width = w; c.height = h;
