@@ -153,10 +153,11 @@ if ("IntersectionObserver" in window && !still.matches) {
   const view = document.querySelector(".exp-view");
   const sheet = view?.querySelector(".ev-sheet");
   let from = null; // the piece that opened it, to hand focus back to
-  const open = (item) => {
+  let byKey = false; // opened from the keyboard (only then does focus go back to it, ring and all)
+  const open = (item, key = false) => {
     const tpl = document.getElementById(item.dataset.open);
     if (!view || !tpl || view.open) return;
-    from = item;
+    from = item; byKey = key;
     sheet.replaceChildren(tpl.content.cloneNode(true));
     sheet.querySelectorAll(".ev-related").forEach(slider);
     view.setAttribute("aria-label", item.querySelector("figcaption")?.textContent.trim() || "Experiment");
@@ -171,7 +172,12 @@ if ("IntersectionObserver" in window && !still.matches) {
   const close = () => {
     if (!view?.open || view.classList.contains("is-closing")) return;
     play("close");
-    const done = () => { view.close(); view.classList.remove("is-closing"); sheet.replaceChildren(); from?.focus({ preventScroll: true }); };
+    const done = () => {
+      view.close(); view.classList.remove("is-closing"); sheet.replaceChildren();
+      // closing hands focus back to the piece; after a click or tap that would light up its focus ring
+      // (the green outline), so then let go of it
+      if (byKey) from?.focus({ preventScroll: true }); else if (document.activeElement === from) from.blur();
+    };
     if (still.matches) return done();
     view.classList.add("is-closing"); // drop down, then close
     setTimeout(done, 290);
@@ -211,7 +217,7 @@ if ("IntersectionObserver" in window && !still.matches) {
   }
   for (const item of document.querySelectorAll(".exp-item[data-open]")) {
     item.addEventListener("click", () => open(item));
-    item.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(item); } });
+    item.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(item, true); } });
   }
   view?.addEventListener("click", (e) => { if (e.target === view) close(); }); // outside the sheet
   view?.addEventListener("cancel", (e) => { e.preventDefault(); close(); });

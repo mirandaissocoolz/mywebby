@@ -499,7 +499,7 @@ html:has(.exp-view[open]) { overflow: hidden; }
 .exp-view.is-closing::backdrop { animation: fade-out 0.35s ease both; }
 .ev-sheet {
   --sb: 16.4px; /* the scrollbar's lane, taken out of the right padding so the content stays centred */
-  box-sizing: border-box; width: min(692px, 100% - 40px); max-height: calc(100dvh - 2 * min(120px, 12vh)); /* room above and below */
+  box-sizing: border-box; width: min(692px, 100% - 40px); max-height: calc(100dvh - 2 * max(56px, min(120px, 12vh))); /* room above and below, always enough to click off */
   padding: 60px calc(60px - var(--sb)) 60px 60px;
   display: flex; flex-direction: column; gap: 20px;
   overflow-y: scroll; overscroll-behavior: contain;
@@ -586,7 +586,8 @@ html:has(.exp-view[open]) { overflow: hidden; }
 
 @media (max-width: 800px) {
   /* phone scrollbars float over the content, so no lane is kept for one */
-  .ev-sheet { --sb: 0px; width: calc(100% - 24px); max-height: calc(100dvh - 48px); padding: 24px; gap: 16px; border-radius: 20px; }
+  /* a clear band of dimmed page on every side (most at top and bottom) to tap to close it */
+  .ev-sheet { --sb: 0px; width: calc(100% - 48px); max-height: calc(100dvh - 2 * max(72px, 12dvh)); padding: 24px; gap: 16px; border-radius: 20px; }
   .ev-title { font-size: 18px; }
   .ev-pair { gap: 12px; }
 }
