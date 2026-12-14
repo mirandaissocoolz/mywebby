@@ -247,7 +247,8 @@ async function loadMe() {
     img.alt = ""; // the caption below names it
     const caption = clean(row.caption);
     if (caption) memory.querySelector(".memory-cap").textContent = caption;
-    // the wiggle clip that plays on hover; it loads the first time the orb is focused
+    // the wiggle clip that plays on hover (on phones, while the orb is the one in colour); it loads
+    // the first time it's wanted
     const clip = clean(row.heic);
     if (clip && !memory.querySelector(".memory-wiggle")) {
       const v = document.createElement("video");
@@ -258,7 +259,7 @@ async function loadMe() {
       v.setAttribute("aria-hidden", "true");
       v.addEventListener("playing", () => v.classList.add("is-ready"), { once: true });
       img.after(v);
-      if (memory.classList.contains("is-focus")) playWiggle(memory, true);
+      if (memory.classList.contains("is-focus") || memory.classList.contains("is-lead")) playWiggle(memory, true);
     }
   }
 }
@@ -336,9 +337,27 @@ viewer?.addEventListener("cancel", (e) => { e.preventDefault(); closeMemory(); }
     }
     return m;
   };
+  // Phones: no ring. The orbs sit in a row across the screen (LINE below): the middle one big and in
+  // colour with its caption under it, smaller black-and-white ones either side on a gentle curve,
+  // fading into the page at the edges. Swipe to move along; it settles with an orb in the middle, and
+  // that orb plays its wiggle clip.
+  let pos = 0, target = 0, SP = 150, MID = 0; // pos: which orb is in the middle (fractional while moving)
+  // the orb in colour (the middle one on phones) plays its wiggle clip while it's there
+  const setLead = (o, on) => {
+    if (o.classList.contains("is-lead") === on) return;
+    o.classList.toggle("is-lead", on);
+    if (!o.classList.contains("is-focus")) playWiggle(o, on);
+  };
+  const LINE = { big: 0.8, small: 0.44, curve: 40, top: 128 }; // curve: px the orbs either side sit lower, so the row arcs up to the middle
   const fit = () => {
     phone = narrow.matches;
-    field.classList.toggle("is-cropped", phone);
+    field.classList.toggle("is-line", phone);
+    if (phone) {
+      const w = field.clientWidth;
+      MID = w / 2; SP = Math.max(150, w * 0.47); // room between the orbs
+      K = 1; field.style.setProperty("--k", 1); field.style.height = "";
+      return;
+    }
     const w = field.clientWidth; // on phones the field sits inside the padding (about.css)
     const half = phone ? w : w / 2; // phones: the ring is 2 × the field, centred on its right edge
     K = phone ? (2 * w) / 1200 : 1; // the same proportions as the 1200px laptop ring
@@ -373,29 +392,50 @@ viewer?.addEventListener("cancel", (e) => { e.preventDefault(); closeMemory(); }
   };
   orbs.forEach((o, i) => {
     o.style.left = o.style.top = "0";
-    o.addEventListener("mouseenter", () => setFocus(i));
+    o.addEventListener("mouseenter", () => { if (!phone) setFocus(i); });
     o.addEventListener("mouseleave", () => { if (focus === i) setFocus(-1); });
-    o.addEventListener("focus", () => setFocus(i));
+    o.addEventListener("focus", () => { if (!phone) setFocus(i); });
     o.addEventListener("blur", () => { if (focus === i) setFocus(-1); });
   });
 
+  // the row on phones: d is each orb's distance from the middle, in orbs (wrapping round, so the row
+  // never ends); the nearest to the middle is in colour with its caption showing (about.css .is-lead)
+  const wrapD = (i) => { const n = orbs.length; let d = (((i - pos) % n) + n) % n; if (d >= n / 2) d -= n; return d; };
+  const placeLine = (dt) => {
+    if (!drag) {
+      pos += (target - pos) * (still ? 1 : Math.min(1, dt * 4)); // gliding onto the target orb
+      if (Math.abs(target - pos) < 0.001) pos = target;
+    }
+    const lead = Math.round(((pos % orbs.length) + orbs.length) % orbs.length) % orbs.length;
+    orbs.forEach((o, i) => {
+      const d = wrapD(i), ad = Math.abs(d);
+      setLead(o, i === lead);
+      const near = Math.max(0, 1 - ad); // 1 in the middle, 0 a whole orb away
+      const scale = LINE.small + (LINE.big - LINE.small) * near * near * (3 - 2 * near) - Math.max(0, ad - 1) * 0.06;
+      const x = MID + d * SP - SIZE / 2;
+      const y = LINE.top + LINE.curve * d * d - SIZE / 2; // the ends dip a little: a gentle curve
+      const st = last3[i];
+      set(o, st, "transform", `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) scale(${Math.max(0.2, scale).toFixed(3)})`);
+      set(o, st, "filter", "none");
+      set(o, st, "opacity", (ad > 2.6 ? 0 : 0.55 + 0.45 * near).toFixed(2));
+      set(o, st, "zIndex", String(Math.round(100 - ad * 10)));
+      const z = scale.toFixed(2); if (st.z !== z) { st.z = z; o.style.setProperty("--z", z); }
+      if (!LITE) {
+        const sheen = Math.round(((t * SHIMMER * 90 + i * 47) % 360) / 4) * 4;
+        if (st.sheen !== sheen) { st.sheen = sheen; o.style.setProperty("--sheen", `${sheen}deg`); }
+      }
+    });
+    if (!still) t += dt * 0.4; // only the sheen keeps turning
+  };
   const place = (dt) => {
+    if (phone) { placeLine(dt); return; }
     eff += ((focus >= 0 ? 1 - CALM : 1) - eff) * Math.min(1, dt * 3.5);
     if (!still) t += dt * eff * SPEED + spin * dt;
     spin *= Math.exp(-dt * 2.5);
     const n = orbs.length;
-    // phones: the orb furthest left (its centre nearest the ring's left end) is in colour
-    let lead = -1;
-    if (phone) {
-      let minX = Infinity;
-      orbs.forEach((o, i) => {
-        const ang = t * 0.6 + (i * TAU) / n;
-        const cx = RX * Math.cos(ang) * COS - RY * K * Math.sin(ang) * SIN;
-        if (cx < minX) { minX = cx; lead = i; }
-      });
-    }
+    const lead = -1;
     orbs.forEach((o, i) => {
-      if (o.classList.contains("is-lead") !== (i === lead)) o.classList.toggle("is-lead", i === lead);
+      setLead(o, i === lead);
       const phase = (SYNC * i * TAU) / n;
       const ang = t * 0.6 + (i * TAU) / n;
       const d = (Math.sin(ang) + 1) / 2; // 0 at the back of the ring, 1 at the front
@@ -456,6 +496,7 @@ viewer?.addEventListener("cancel", (e) => { e.preventDefault(); closeMemory(); }
     const dx = e.clientX - drag.last, now = performance.now();
     if (Math.abs(e.clientX - drag.x) > 6) drag.moved = true;
     if (!drag.moved) return;
+    if (phone) { pos -= dx / SP; drag.v = (-dx / SP) / Math.max(0.008, (now - drag.time) / 1000); drag.last = e.clientX; drag.time = now; if (still) place(0); return; }
     const turn = -dx * 0.0075; // a swipe across the phone turns the ring about a quarter
     t += turn;
     drag.v = turn / Math.max(0.008, (now - drag.time) / 1000);
@@ -463,8 +504,14 @@ viewer?.addEventListener("cancel", (e) => { e.preventDefault(); closeMemory(); }
     if (still) place(0);
   });
   const endDrag = () => {
-    if (drag?.moved) { swiped = true; if (!still) spin = Math.max(-6, Math.min(6, drag.v)); }
+    if (drag?.moved) {
+      swiped = true;
+      // phones: settle on the orb it's heading for (a quick flick carries on a little further)
+      if (phone) target = Math.round(pos + Math.max(-2, Math.min(2, drag.v * 0.12)));
+      else if (!still) spin = Math.max(-6, Math.min(6, drag.v));
+    }
     drag = null;
+    if (phone && still) place(0);
   };
   addEventListener("pointerup", endDrag);
   addEventListener("pointercancel", endDrag);
@@ -474,6 +521,11 @@ viewer?.addEventListener("cancel", (e) => { e.preventDefault(); closeMemory(); }
     o.addEventListener("click", (e) => {
       e.preventDefault();
       if (swiped) return;
+      if (phone) {
+        if (o.classList.contains("is-lead")) openMemory(o);
+        else { target = Math.round(pos + wrapD(i)); if (still) place(0); }
+        return;
+      }
       if (matchMedia("(hover: hover)").matches || tapFrom === i) { openMemory(o); return; }
       setFocus(i);
       if (still) place(1);

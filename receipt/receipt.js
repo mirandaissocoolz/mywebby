@@ -28,6 +28,15 @@ const camText = document.querySelector('[data-camera-text]');
 const camHint = document.querySelector('[data-camera-hint]');
 const finalEl = document.querySelector('.final');
 const finalRc = document.querySelector('.final-rc');
+const wallGrid = document.querySelector('.after .wall-grid');
+const phone = matchMedia('(max-width: 800px)');
+// on phones the wall under yours has its receipts at your receipt's size; on bigger screens they're
+// 25% over Figma's 181px, three to a row (receipt.css)
+function sizeWall() {
+  if (!wallGrid) return;
+  if (phone.matches) wallGrid.style.setProperty('--u', finalScale() + 'px');
+  else wallGrid.style.removeProperty('--u');
+}
 // the receipt as designed, before it's filled in with yours: the wall makes everyone else's from it
 const blank = tpl.content.firstElementChild.cloneNode(true);
 
@@ -215,6 +224,7 @@ function fit() {
   stage.style.setProperty('--u', U + 'px');
   stage.style.setProperty('--top', Math.max(90, (h - tall * U) / 2 + 20) + 'px');
   if (finalRc.firstChild) finalRc.style.setProperty('--u', finalScale() + 'px');
+  sizeWall();
 }
 // the receipt in the middle: Figma's 272px, smaller if the window's too short for it and the button
 const finalScale = () => Math.min(FINAL_U, (innerHeight - 180) / H, (innerWidth - 60) / 181);
@@ -280,14 +290,14 @@ function draw(t) {
   for (let i = 0; i < segs.length; i++) {
     const { seg, face, rc } = segs[i];
     const s = i * SEG;
-    const shown = Math.min(SEG + 0.5, L - s);
+    const shown = Math.min(SEG + 1, L - s);   // a little past the next hinge, so no seam opens between strips
     if (shown <= 0) { face.style.height = '0px'; continue; }
     const a = angle(s, L, t);
     const twist = reduced ? 0 : 0.22 * Math.sin(t * 0.9 + 1) * Math.min(1, L / 120) * (1 - flat);
     seg.style.transform = `rotateX(${(a - prev).toFixed(3)}deg) rotateY(${twist.toFixed(3)}deg)`;
     prev = a;
     face.style.height = (shown * U).toFixed(2) + 'px';
-    rc.style.transform = `translate3d(0, ${(-(H - L + s) * U).toFixed(2)}px, 0)`;
+    rc.style.transform = `translate(0, ${(-(H - L + s) * U).toFixed(2)}px)`;
     face.style.setProperty('--a0', shade(a, s));
     face.style.setProperty('--a1', shade(angle(s + SEG, L, t), s + SEG));
   }
@@ -354,6 +364,7 @@ async function finish(t) {
   rc.style.transformOrigin = '0 0';
   finalRc.append(rc);
   finalRc.style.setProperty('--u', finalScale() + 'px');
+  sizeWall();
   finalEl.classList.add('is-on');
   const to = rc.getBoundingClientRect();
   const from = segs[0].face.getBoundingClientRect();

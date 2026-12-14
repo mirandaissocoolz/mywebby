@@ -48,6 +48,7 @@ for (const btn of document.querySelectorAll('.exp-row[aria-expanded="false"]')) 
 }
 
 // ---- the rows of work ----------------------------------------------------------------------------
+const phone = matchMedia("(max-width: 800px)");
 for (const strip of document.querySelectorAll(".exp-strip")) {
   const row = strip.querySelector(".exp-items");
   const btn = strip.querySelector(".exp-next");
@@ -99,9 +100,26 @@ for (const strip of document.querySelectorAll(".exp-strip")) {
     anim = requestAnimationFrame(step);
   }
 
-  row.addEventListener("scroll", sync, { passive: true });
-  new ResizeObserver(sync).observe(row);
-  sync();
+  // On phones the piece you can see is in colour (home.css .is-seen), one at a time: the one with
+  // the most of it in view, left of the fade (which covers the row's last 80px while there's more)
+  const seen = () => {
+    if (!phone.matches) { items.forEach((el) => el.classList.remove("is-seen")); return; }
+    const r = row.getBoundingClientRect();
+    const right = r.right - (strip.classList.contains("no-more") || back ? 0 : 80);
+    let best = null, most = 0;
+    for (const el of items) {
+      const b = el.getBoundingClientRect();
+      const vis = Math.min(b.right, right) - Math.max(b.left, r.left);
+      if (vis > most) { most = vis; best = el; }
+    }
+    items.forEach((el) => el.classList.toggle("is-seen", el === best));
+  };
+  const update = () => { sync(); seen(); };
+
+  row.addEventListener("scroll", update, { passive: true });
+  new ResizeObserver(update).observe(row);
+  phone.addEventListener("change", update);
+  update();
 }
 
 // ---- "Open me :)" beside 1st Year: written on once you've scrolled the Recents row to its end

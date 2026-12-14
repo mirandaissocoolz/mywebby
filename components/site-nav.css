@@ -21,8 +21,8 @@
 .site-nav a:focus-visible { outline: 2px solid var(--nav-focus); outline-offset: 3px; border-radius: 2px; }
 
 .site-nav-links { display: flex; align-items: center; gap: 20px; }
-/* hover (or tab to) a link and the others blur back, like the rest of the site */
-.site-nav-links:has(a:hover, a:focus-visible) a:not(:hover, :focus-visible) { filter: blur(2px); opacity: 0.6; }
+/* hover (or tab to) a link and the others blur back, like the rest of the site (not on phones) */
+@media (min-width: 801px) { .site-nav-links:has(a:hover, a:focus-visible) a:not(:hover, :focus-visible) { filter: blur(2px); opacity: 0.6; } }
 
 .nav-name { display: flex; align-items: center; gap: 9px; white-space: nowrap; }
 /* the way back: to the page you came from on this site (back.js, receipt.js), else Home. Hovering the

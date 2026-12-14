@@ -144,7 +144,9 @@ body[data-step="ask"] .step[data-for="ask"] { transition: none; }
   content: ""; position: absolute; inset: 0; pointer-events: none;
   background: linear-gradient(rgba(30, 28, 34, var(--a0, 0)), rgba(30, 28, 34, var(--a1, 0)));
 }
-.face > .rc { position: absolute; left: 0; top: 0; will-change: transform; }
+/* no layer of its own (no will-change, a 2D translate): each strip, its print and its shading
+   are drawn as one piece, so no unshaded white shows at the seams between strips */
+.face > .rc { position: absolute; left: 0; top: 0; }
 
 /* Figma 833:140: "Your photo will be displayed on a receipt wall", centred, its top 63px above the
    bottom of the page, Instrument Sans 14px at 50% */
@@ -181,6 +183,8 @@ body.is-wall { overflow: visible; overflow-x: clip; }   /* the window scrolls */
   display: flex; flex-wrap: wrap; justify-content: center; gap: 100px;
   max-width: calc(4 * 181px + 3 * 100px); margin: 0 auto;
 }
+/* on /receipt, under yours: 25% bigger and three to a row (by request); phones: receipt.js */
+.after .wall-grid { --u: 1.25px; max-width: calc(3 * 181 * 1.25px + 2 * 100px); }
 .wall-grid:empty { display: none; }
 /* each drifts in from blurred, a beat after the one before */
 .wall-item { animation: wallIn 0.9s var(--ease-out) both; animation-delay: calc(var(--i, 0) * 70ms + 0.2s); }
@@ -193,7 +197,9 @@ body.is-wall { overflow: visible; overflow-x: clip; }   /* the window scrolls */
 
 @media (max-width: 800px) {
   .wall { padding: 0 20px 80px; }
-  .wall-grid { gap: 40px 24px; }
+  .wall-grid { gap: 100px 24px; } /* 100px between receipts (by request); on /receipt they're your receipt's size (receipt.js) */
+  /* the footer as on every other page: its glow rises above the line rather than being cut off there */
+  .after .about-footer { overflow: visible; }
 }
 @media (prefers-reduced-motion: reduce) {
   .site-nav { animation-duration: 0.01s; }

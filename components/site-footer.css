@@ -121,19 +121,25 @@
 .footer-glow .g4 { left: 539px; top: 734px; width: 794px; height: 300px; background: rgb(217 78 255 / 0.5); transform: translateY(-50%) rotate(178.98deg); }
 
 @media (max-width: 800px) {
-  /* footer: everything stacks 30px apart; the unicorn stays small; the name shrinks to the screen */
+  /* footer: one row (below); the unicorn stays small; no big name */
   .about-footer .footer-line, .about-footer .footer-row { width: calc(100% - 2 * var(--side)); }
-  .about-footer .footer-row { height: auto; }
+  /* one row: "Thanks for visiting!" over the socials on the left, the unicorn on the right; no page
+     links on phones (by request) */
+  .about-footer .footer-row { height: auto; flex-direction: row; align-items: center; justify-content: space-between; gap: 20px; }
   .about-footer .find { gap: 14px; }
-  .about-footer .footer-links { height: 60px; }
+  .about-footer .footer-links { display: none; }
   .about-footer .footer-mark img, .about-footer .footer-mark svg { width: 83.384px; height: 60px; aspect-ratio: auto; }
   .footer-name { display: none; } /* no big name on phones (by request) */
   .about-footer .find { width: auto; }
   /* room under the row for the glow, which grows in as you reach the end (site-footer.js), as on desktop */
   .about-footer { padding-bottom: 120px; }
   /* the same four patches of colour, laid out for a phone: from the page's end up, across the screen */
-  .footer-glow > span { filter: blur(120px); }
+  /* the blur stays put and only the fade and size grow in: phone browsers draw a blur that's
+     changing differently from one at rest, so the colour dimmed once it settled. No breathing
+     afterwards either, for the same reason */
+  .footer-glow > span { filter: blur(70px); transition: opacity 1.8s ease, scale 2.6s var(--ease-out); transition-delay: var(--d, 0s); will-change: opacity, scale; }
   .footer-glow.is-glowing > span { filter: blur(70px); opacity: 0.28; }
+  .footer-glow.is-glowing { animation: none; }
   .footer-glow .g1 { --r: 173.08deg; top: auto; transform: rotate(var(--r)); left: -25%; bottom: -60px; width: 110%; height: 220px; }
   .footer-glow .g2 { --r: 168.34deg; top: auto; transform: rotate(var(--r)); left: -20%; bottom: 120px; width: 55%; height: 150px; }
   .footer-glow .g3 { --r: 168.34deg; top: auto; transform: rotate(var(--r)); left: 25%; bottom: 140px; width: 110px; height: 110px; }

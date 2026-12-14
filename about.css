@@ -196,8 +196,10 @@ section { display: flex; flex-direction: column; gap: 25px; }
 /* hover (or tab to) one award and the others blur back, like the nav */
 /* (rows without photos, like Figma Waterloo x SFU Surge, blur too, and hovering one blurs the rest) */
 .award, .award-plain { transition: filter 0.3s ease, opacity 0.3s ease; }
-.award-list:has(.award-row:hover, .award-row:focus-visible, .award-plain:hover) > li:not(:has(.award-row:hover, .award-row:focus-visible), .award-plain:hover) {
-  filter: blur(2.5px); opacity: 0.6;
+@media (min-width: 801px) { /* not on phones */
+  .award-list:has(.award-row:hover, .award-row:focus-visible, .award-plain:hover) > li:not(:has(.award-row:hover, .award-row:focus-visible), .award-plain:hover) {
+    filter: blur(2.5px); opacity: 0.6;
+  }
 }
 /* the photos: 570 × 342 with 5.816px corners, 25px apart, in a row that scrolls sideways. Each photo
    is cropped where Figma crops it (inline left / top / size, in % of its box). While there are more
@@ -385,11 +387,19 @@ a.cover { cursor: pointer; }
 
   /* swipe sideways to spin the ring; vertical swipes still scroll the page */
   .memory-field { touch-action: pan-y; user-select: none; -webkit-user-select: none; }
-  /* the ring stays inside the page's padding, with 20px more on the left (by request): the right half
-     of it is cut away at the padding's edge, and about.js sizes it so the left half fills the space */
-  .memory-field.is-cropped { width: calc(100% - 20px); margin-left: 20px; align-self: flex-start; overflow-x: clip; overflow-y: visible; }
-  /* whichever orb is furthest left is in colour (about.js marks it .is-lead) */
+  /* no ring on phones: the orbs sit in a row across the whole screen (about.js .is-line), the middle
+     one big and in colour with its caption under it (about.js marks it .is-lead), the others smaller,
+     black and white, on a gentle curve. Swipe along it. The row fades into the page at both edges,
+     like the awards' photos, so the eye goes to the middle */
+  .memory-field.is-line { width: 100vw; height: 275px; align-self: center; overflow-x: clip; overflow-y: visible; }
+  .memory-field.is-line::before, .memory-field.is-line::after {
+    content: ""; position: absolute; z-index: 150; top: -30px; bottom: 0; width: 18%; pointer-events: none;
+  }
+  .memory-field.is-line::before { left: 0; background: linear-gradient(to right, var(--bg) 10%, rgba(20, 20, 25, 0)); }
+  .memory-field.is-line::after { right: 0; background: linear-gradient(to left, var(--bg) 10%, rgba(20, 20, 25, 0)); }
   .memory.is-lead .memory-orb { filter: none; }
+  .is-line .memory.is-lead .memory-cap { opacity: 1; transform: none; }
+  .is-line .memory.is-lead .memory-wiggle.is-ready { opacity: 1; } /* its wiggle clip plays (about.js) */
 }
 
 @media (prefers-reduced-motion: reduce) {
