@@ -481,3 +481,118 @@ body:has(.home) { overflow-x: clip; }
   .hd-gradient svg { -webkit-mask: none; mask: none; animation: ribbon-fade 1.2s ease both; }
 }
 
+
+/* ---- an experiment, opened (Figma "open experiment" 890:1686; exp.js) ----
+   The page dims (#141419 at 80%) and a dark card (#292930) 692px wide, 24px corners and 60px in, softly shadowed, rises
+   from a little below and fades in quickly, settling softly, and floats in the middle of it with
+   room above and below; what's on it drifts in just after. A tall one scrolls inside the card, on
+   a slim scrollbar of its own (the page under it stays put). Click outside it or press Esc and it
+   drops back down. */
+html:has(.exp-view[open]) { overflow: hidden; }
+.exp-view {
+  position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none;
+  margin: 0; padding: 0; border: 0; background: none; outline: none;
+  display: none; align-items: center; justify-content: center; overflow: hidden;
+}
+.exp-view[open] { display: flex; }
+.exp-view::backdrop { background: var(--scrim); animation: fade-in 0.45s ease both; }
+.exp-view.is-closing::backdrop { animation: fade-out 0.35s ease both; }
+.ev-sheet {
+  --sb: 16.4px; /* the scrollbar's lane, taken out of the right padding so the content stays centred */
+  box-sizing: border-box; width: min(692px, 100% - 40px); max-height: calc(100dvh - 2 * min(120px, 12vh)); /* room above and below */
+  padding: 60px calc(60px - var(--sb)) 60px 60px;
+  display: flex; flex-direction: column; gap: 20px;
+  overflow-y: scroll; overscroll-behavior: contain;
+  background: #292930; border-radius: 24px; color: var(--ink);
+  box-shadow: 0 12px 40px rgb(0 0 0 / 0.28), 0 2px 8px rgb(0 0 0 / 0.16);
+  font: 400 14px/normal var(--font-body);
+  animation: ev-up 0.55s cubic-bezier(0.16, 1, 0.3, 1) both, fade-in 0.2s ease-out both;
+}
+/* the scrollbar: a 6.4px pill with fully round ends, kept clear of the card's edge and corners */
+.ev-sheet::-webkit-scrollbar { width: var(--sb); }
+.ev-sheet::-webkit-scrollbar-track { background: none; margin: 19px 0; }
+.ev-sheet::-webkit-scrollbar-thumb {
+  background: rgb(244 241 235 / 0.2); background-clip: padding-box;
+  border: 5px solid transparent; border-radius: 999px; min-height: 40px;
+}
+.ev-sheet::-webkit-scrollbar-thumb:hover { background-color: rgb(244 241 235 / 0.35); }
+@supports not selector(::-webkit-scrollbar) {
+  .ev-sheet { --sb: 10px; scrollbar-width: thin; scrollbar-color: rgb(244 241 235 / 0.2) transparent; }
+}
+.ev-sheet > * { flex: none; }
+.ev-sheet:focus { outline: none; }
+.exp-view.is-closing .ev-sheet { animation: ev-down 0.28s cubic-bezier(0.5, 0, 0.75, 0) both, fade-out 0.2s ease-in 0.08s both; }
+@keyframes ev-up { from { transform: translateY(120px); } }
+@keyframes ev-down { to { transform: translateY(80px); } }
+/* what's on the card drifts in, one part after another, as it lands */
+.ev-head, .ev-body > * { animation: ev-in 0.5s var(--ease-out) 0.12s both; }
+.ev-body > :nth-child(1) { animation-delay: 0.17s; }
+.ev-body > :nth-child(2) { animation-delay: 0.22s; }
+.ev-body > :nth-child(3) { animation-delay: 0.28s; }
+.ev-body > :nth-child(4) { animation-delay: 0.34s; }
+@keyframes ev-in { from { opacity: 0; transform: translateY(14px); } }
+
+/* the header: the name and year (at 50%) with the "Link to Luma" chip at the right, then a rule */
+.ev-head { display: flex; flex-direction: column; gap: 10px; }
+.ev-title-row { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+.ev-title { margin: 0; font: 400 20px/normal var(--font-body); }
+.ev-title span, .ev-tools, .ev-section h3 { color: rgb(244 241 235 / 0.5); }
+.ev-link {
+  display: flex; flex: none; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 7px;
+  background: rgb(244 241 235 / 0.1); color: rgb(244 241 235 / 0.5); text-decoration: none; white-space: nowrap;
+  transition: color 0.2s ease;
+}
+.ev-link img { display: block; width: 10.9091px; height: 10.9091px; margin: -0.45px; opacity: 0.5; transition: opacity 0.2s ease; }
+/* on hover its words and icon come to full cream; nothing moves */
+.ev-link:hover { color: var(--ink); }
+.ev-link:hover img { opacity: 1; }
+.ev-link:focus-visible, .ev-section p a:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
+.ev-rule { width: 100%; height: 0; margin: 0; border: 0; border-top: 1px solid rgb(244 241 235 / 0.5); }
+/* the work: the tools, the final design full width, the earlier versions side by side, my thoughts */
+.ev-body { display: flex; flex-direction: column; gap: 20px; }
+.ev-body img { display: block; width: 100%; height: auto; }
+.ev-tools { display: flex; gap: 20px; margin: 0; }
+.ev-tools span { color: var(--ink); }
+.ev-section { display: flex; flex-direction: column; gap: 10px; }
+.ev-section h3 { margin: 0; font: inherit; }
+.ev-section p { margin: 0; font-size: 18px; } /* my final thoughts */
+/* the people thanked, to their LinkedIn: like the words around them; on hover a faint line drops in
+   under the name, a little further down, and the name shrinks a touch */
+.ev-section p a {
+  display: inline-block; color: inherit; text-decoration: underline 1px transparent; text-underline-offset: 2px;
+  border-radius: 2px; transition: text-decoration-color 0.2s ease, text-underline-offset 0.25s var(--ease-out), transform 0.25s var(--ease-out);
+}
+.ev-section p a:hover { text-decoration-color: rgb(244 241 235 / 0.4); text-underline-offset: 5px; transform: scale(0.95); }
+.ev-pair { display: flex; gap: 20px; }
+.ev-pair img { flex: 1 1 0; min-width: 0; }
+/* related works (Figma 895:1761): a label and rule, then one piece at a time, sliding sideways.
+   Under it, the piece's name and "‹ 2/4 ›": tap an arrow (or swipe) to move; on the first or last
+   piece only the arrow that goes somewhere shows. */
+.ev-slides { margin-top: 10px; overflow: hidden; touch-action: pan-y; }
+.ev-track { --gap: 32px; display: flex; gap: var(--gap); transform: translateX(calc(var(--i, 0) * (-100% - var(--gap)))); transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1); }
+.ev-body .ev-track img { flex: none; width: 100%; user-select: none; -webkit-user-drag: none; }
+.ev-slide-bar { display: flex; align-items: center; justify-content: space-between; gap: 20px; color: rgb(244 241 235 / 0.5); }
+.ev-section .ev-slide-name { font-size: 14px; } /* not the 18px of my thoughts */
+.ev-pager { display: flex; align-items: center; gap: 5px; font-variant-numeric: tabular-nums; }
+.ev-pager button { display: flex; padding: 4px; margin: -4px; border: 0; background: none; border-radius: 4px; cursor: pointer; }
+.ev-pager button[hidden] { display: none; }
+.ev-pager button img { display: block; width: 15px; height: 15px; opacity: 0.5; transition: opacity 0.2s ease; }
+.ev-pager button:hover img { opacity: 1; }
+.ev-pager button:focus-visible { outline: var(--focus-ring); outline-offset: 0; }
+.ev-next img { transform: scaleX(-1); }
+/* the pieces that open, on Home */
+.exp-item[data-open] { cursor: pointer; }
+.exp-item[data-open]:focus-visible { outline: var(--focus-ring); outline-offset: 4px; border-radius: 14px; }
+
+@media (max-width: 800px) {
+  /* phone scrollbars float over the content, so no lane is kept for one */
+  .ev-sheet { --sb: 0px; width: calc(100% - 24px); max-height: calc(100dvh - 48px); padding: 24px; gap: 16px; border-radius: 20px; }
+  .ev-title { font-size: 18px; }
+  .ev-pair { gap: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ev-sheet, .exp-view.is-closing .ev-sheet, .ev-head, .ev-body > * { animation: none; }
+  .ev-track { transition: none; }
+  .exp-view::backdrop, .exp-view.is-closing::backdrop { animation: none; }
+}
+

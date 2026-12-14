@@ -6,16 +6,17 @@
 const SOUNDS = {
   hover: "/soundeffects/tap_05.wav",
   click: "/soundeffects/toggle_off.wav",
+  close: "/photos/sound-effects/select.wav", // clicking off something opened (same as closing a photo on /photos)
 };
 // Every hoverable thing on the site plays the tap when the pointer moves onto it: links, buttons,
 // media tabs, media covers, memory photos, cards and the experiments on Home. When one sits inside another (a link inside a
 // card), only the outer one counts, so moving within it stays quiet.
 const HOVER_TARGETS = "a, button, [role='tab'], .cover, .memory, .card, .exp-item";
 // Anything clickable plays the toggle-off click when pressed.
-const CLICK_TARGETS = "a[href], button, [role='tab'], summary, label, input, select, .memory";
+const CLICK_TARGETS = "a[href], button, [role='tab'], summary, label, input, select, .memory, .card, .exp-item";
 
 // How loud each sound plays (1 = the file's own level).
-const VOLUME = { hover: 0.4, click: 0.4 };
+const VOLUME = { hover: 0.4, click: 0.4, close: 0.7 };
 
 const Ctx = window.AudioContext || window.webkitAudioContext;
 const ctx = Ctx ? new Ctx() : null;
@@ -104,6 +105,7 @@ addEventListener("pointerout", (e) => { if (!e.relatedTarget) current = null; })
 
 addEventListener("pointerdown", (e) => {
   if (e.button !== 0) return;
-  const el = e.target instanceof Element ? e.target.closest(CLICK_TARGETS) : null;
+  if (!(e.target instanceof Element)) return;
+  const el = e.target.closest(CLICK_TARGETS);
   if (el && !el.matches(".sound") && !el.disabled) play("click");
 }, { capture: true });

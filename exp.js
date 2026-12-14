@@ -7,6 +7,7 @@
 // next visit.
 
 import { penWrite } from "./pen-write.js";
+import { play } from "./sfx.js";
 
 const still = matchMedia("(prefers-reduced-motion: reduce)");
 const OPENED = "exp-opened-1st-year"; // set once 1st Year has been opened, for this visit (this tab)
@@ -142,4 +143,76 @@ if ("IntersectionObserver" in window && !still.matches) {
       recents.addEventListener("scroll", go, { passive: true });
     }).catch(() => {});
   }
+}
+
+// ---- a piece of work, opened (Figma "open experiment" 890:1686; home.css .exp-view): click (or
+// press Enter on) a piece with data-open and a dark card with its story rises from the bottom of
+// the window to float in the middle, filled from the <template> of that id. It scrolls inside; click outside it or press Esc and
+// it drops back down.
+{
+  const view = document.querySelector(".exp-view");
+  const sheet = view?.querySelector(".ev-sheet");
+  let from = null; // the piece that opened it, to hand focus back to
+  const open = (item) => {
+    const tpl = document.getElementById(item.dataset.open);
+    if (!view || !tpl || view.open) return;
+    from = item;
+    sheet.replaceChildren(tpl.content.cloneNode(true));
+    sheet.querySelectorAll(".ev-related").forEach(slider);
+    view.setAttribute("aria-label", item.querySelector("figcaption")?.textContent.trim() || "Experiment");
+    view.classList.remove("is-closing");
+    // focus the sheet itself (not its first link, which showModal would pick and, the sheet being still
+    // below the window as it starts to rise, scroll the view down to)
+    sheet.setAttribute("tabindex", "-1");
+    sheet.setAttribute("autofocus", "");
+    view.showModal();
+    sheet.scrollTop = 0;
+  };
+  const close = () => {
+    if (!view?.open || view.classList.contains("is-closing")) return;
+    play("close");
+    const done = () => { view.close(); view.classList.remove("is-closing"); sheet.replaceChildren(); from?.focus({ preventScroll: true }); };
+    if (still.matches) return done();
+    view.classList.add("is-closing"); // drop down, then close
+    setTimeout(done, 290);
+  };
+  // related works: one piece at a time; the arrows (or a swipe) move along, and at either end only
+  // the arrow that goes somewhere shows
+  function slider(box) {
+    const track = box.querySelector(".ev-track"), pics = [...track.children];
+    const name = box.querySelector(".ev-slide-name"), count = box.querySelector(".ev-count");
+    const prev = box.querySelector(".ev-prev"), next = box.querySelector(".ev-next");
+    let i = 0;
+    const go = (n) => {
+      i = Math.max(0, Math.min(pics.length - 1, n));
+      track.style.setProperty("--i", i);
+      name.textContent = pics[i].dataset.name || "";
+      count.textContent = `${i + 1}/${pics.length}`;
+      const pFocus = document.activeElement === prev, nFocus = document.activeElement === next;
+      prev.hidden = i === 0;
+      next.hidden = i === pics.length - 1;
+      // an arrow that just hid can't keep focus: hand it to the one that's left
+      if (pFocus && prev.hidden) next.focus(); else if (nFocus && next.hidden) prev.focus();
+      pics.forEach((p, k) => p.toggleAttribute("inert", k !== i));
+      if (pics[i + 1]) pics[i + 1].loading = "eager"; // fetch the next one before it's needed
+    };
+    prev.addEventListener("click", () => go(i - 1));
+    next.addEventListener("click", () => go(i + 1));
+    let x0 = null;
+    const slides = box.querySelector(".ev-slides");
+    slides.addEventListener("pointerdown", (e) => { x0 = e.clientX; });
+    slides.addEventListener("pointerup", (e) => {
+      if (x0 === null) return;
+      const dx = e.clientX - x0; x0 = null;
+      if (Math.abs(dx) > 40) go(i + (dx < 0 ? 1 : -1));
+    });
+    slides.addEventListener("pointercancel", () => { x0 = null; });
+    go(0);
+  }
+  for (const item of document.querySelectorAll(".exp-item[data-open]")) {
+    item.addEventListener("click", () => open(item));
+    item.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(item); } });
+  }
+  view?.addEventListener("click", (e) => { if (e.target === view) close(); }); // outside the sheet
+  view?.addEventListener("cancel", (e) => { e.preventDefault(); close(); });
 }
