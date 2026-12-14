@@ -53,8 +53,6 @@ body:has(.home) { overflow-x: clip; }
   -webkit-mask: url(assets/home/pencil-grain.svg) 0 0 / 160px 160px; mask: url(assets/home/pencil-grain.svg) 0 0 / 160px 160px;
 }
 .uni-sketch .pen { stroke-linecap: round; stroke-linejoin: round; }
-/* the boil (unicorn-sketch.js): its lines wobble a little, frame by frame like stop motion */
-.uni-sketch.is-boiling { filter: url(#uni-boil); }
 .uni-sketch:not(.is-ready) .pen { visibility: hidden; }
 /* the colourful glass (Figma 755:503) and its light, which follows the mouse (unicorn-light.js sets
    --lx/--ly, where the light is in the box, --dx/--dy, a small step pointing away from it, and --lit,
