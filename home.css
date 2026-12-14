@@ -12,7 +12,7 @@ body:has(.home) { overflow-x: clip; }
 }
 
 .hd {
-  position: relative; height: 771px; overflow: clip;
+  position: relative; height: var(--hd-h, 771px); /* the window's height (index.html), 771px on the Figma grid */ overflow: clip;
   display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start;
 }
 
@@ -32,13 +32,16 @@ body:has(.home) { overflow-x: clip; }
 /* ---- headline and intro (Figma 722:1117): 200px in, 20px apart, the paragraph as wide as the
    headline's 428px ---- */
 .hd-text { position: relative; z-index: 2; display: flex; flex-direction: column; gap: 20px; padding: 0 200px; }
+/* its top level with the point of the unicorn's face (299.2px down the 771px-high drawing, which
+   fills the header: index.html), out of the flow so the nav and fun features keep their edges */
+@media (min-width: 801px) { .hd-text { position: absolute; left: 0; top: calc(var(--hd-h, 771px) * 299.2 / 771); } }
 .hd-text h1 { width: 428px; margin: 0; font: 400 35px/1.2 var(--font-mono); color: var(--ink); }
 .hd-text p { width: 428px; font: 400 16px/normal var(--font-body); color: var(--ink); }
 
 /* ---- the unicorn (Figma 722:1103): the shape's box starts 3.3px right of the middle (728.35 on
    the 1440 frame, less the export's 0.47% overhang) and is as tall as the header. It's Figma's glass
    shape drawn as SVG (index.html) ---- */
-.hd-unicorn-box { position: absolute; left: calc(50% + 3.3px); top: 0; width: 1076.56px; height: 771px; pointer-events: none; }
+.hd-unicorn-box { position: absolute; left: calc(50% + 3.3px); top: 0; width: calc(1076.56px * var(--hk, 1)); height: var(--hd-h, 771px); pointer-events: none; } /* horn tip on the top edge, feet on the bottom */
 .hd-unicorn { display: block; width: 100%; height: 100%; overflow: visible; }
 /* which unicorn (data-unicorn on the box, index.html): the pencil sketch or the colourful glass one */
 .hd-unicorn-box[data-unicorn="sketch"] > :not(.uni-sketch) { display: none; }
@@ -50,6 +53,8 @@ body:has(.home) { overflow-x: clip; }
   -webkit-mask: url(assets/home/pencil-grain.svg) 0 0 / 160px 160px; mask: url(assets/home/pencil-grain.svg) 0 0 / 160px 160px;
 }
 .uni-sketch .pen { stroke-linecap: round; stroke-linejoin: round; }
+/* the boil (unicorn-sketch.js): its lines wobble a little, frame by frame like stop motion */
+.uni-sketch.is-boiling { filter: url(#uni-boil); }
 .uni-sketch:not(.is-ready) .pen { visibility: hidden; }
 /* the colourful glass (Figma 755:503) and its light, which follows the mouse (unicorn-light.js sets
    --lx/--ly, where the light is in the box, --dx/--dy, a small step pointing away from it, and --lit,
@@ -165,6 +170,7 @@ body:has(.home) { overflow-x: clip; }
 .hd-gradient {
   --paint: 5s;
   position: absolute; z-index: 3; left: calc(-507px + min(0px, var(--off))); top: 0; width: calc(1857.87px + max(0px, var(--off))); height: 771px; pointer-events: none;
+  transform: scale(var(--hk, 1)); transform-origin: calc(1230.3px + max(0px, var(--off))) 0; /* grows with the unicorn, from its top-left corner */
   will-change: transform; /* its own layer: the glimmers and the sketch drawing over it never make it redraw */
 }
 .hd-gradient svg {
@@ -312,10 +318,10 @@ body:has(.home) { overflow-x: clip; }
 
 /* ---- experiments (Figma 772:858 on): like the awards on About. Each group is a caret and its name
    (14px, 10px apart); click it and a row of work folds open 25px under it, with a rule (cream at
-   50%) 25px under that, and the next group 25px on. Shut, it's just the name over its rule. exp.js
+   20%) 25px under that, and the next group 25px on. Shut, it's just the name over its rule. exp.js
    does the opening and the arrows. ---- */
 .exp-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 25px; }
-.exp { border-bottom: 1px solid var(--ink-50); scroll-margin-top: 48px; transition: filter 0.3s ease, opacity 0.3s ease; }
+.exp { border-bottom: 1px solid rgb(244 241 235 / 0.2); scroll-margin-top: 48px; transition: filter 0.3s ease, opacity 0.3s ease; }
 .exp-row {
   display: flex; align-items: center; gap: 10px; width: 100%; margin: 0; padding: 0 0 25px; border: 0;
   background: none; font: 400 14px/normal var(--font-body); color: var(--ink); text-align: left; cursor: pointer;

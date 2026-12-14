@@ -1,6 +1,6 @@
 // The pencil-sketch unicorn (index.html, data-unicorn="sketch") draws itself on when the page opens,
-// as if someone were drawing it: one stroke at a time in the order they sit in the markup (the star,
-// the horn, the face and jaw, the eye, then the rest of the body from left to right), every stroke drawn left to right (or
+// as if someone were drawing it: one stroke at a time in the order they sit in the markup
+// (the horn, the face and jaw, the eye, then the rest of the body from left to right), every stroke drawn left to right (or
 // top to bottom where it's upright), so it always moves towards the right, where wide pages cut the
 // unicorn off. Each is pulled along
 // at a pencil's pace, quicker through the middle than where it starts and stops, with a short lift
@@ -45,4 +45,33 @@ if (svg) {
     };
     requestAnimationFrame(frame);
   }
+}
+
+// ---- the boil: the lines never quite sit still, like a pencil drawing filmed frame by frame. A fine
+// noise nudges every line a px or two in small, tight waves, and ~6 times a second the noise is swapped for another
+// (a new seed), so the wobble jumps in steps rather than flowing. Paused while the header is off
+// screen or the tab is hidden; with Reduce Motion on, the lines stay still.
+if (svg && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  const NS = "http://www.w3.org/2000/svg";
+  const FPS = 6, SEEDS = [1, 2, 3, 4], WOBBLE = 1.8; // frames a second, the frames, px of wobble
+  const mk = (tag, attrs) => { const n = document.createElementNS(NS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); return n; };
+  const filter = mk("filter", { id: "uni-boil", x: "-2%", y: "-2%", width: "104%", height: "104%" });
+  const noise = mk("feTurbulence", { type: "fractalNoise", baseFrequency: "0.05", numOctaves: "2", seed: "1", result: "n" });
+  filter.append(noise, mk("feDisplacementMap", { in: "SourceGraphic", in2: "n", scale: String(WOBBLE * 2), xChannelSelector: "R", yChannelSelector: "G" }));
+  (svg.querySelector("defs") || svg.insertBefore(mk("defs", {}), svg.firstChild)).append(filter);
+  svg.classList.add("is-boiling");
+
+  let frame = 0, timer = 0, onScreen = true;
+  const tick = () => {
+    frame = (frame + 1 + Math.floor(Math.random() * (SEEDS.length - 1))) % SEEDS.length; // never the same frame twice
+    noise.setAttribute("seed", SEEDS[frame]);
+  };
+  const run = () => {
+    const go = onScreen && !document.hidden;
+    if (go && !timer) timer = setInterval(tick, 1000 / FPS);
+    if (!go && timer) { clearInterval(timer); timer = 0; }
+  };
+  new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; run(); }).observe(svg);
+  document.addEventListener("visibilitychange", run);
+  run();
 }

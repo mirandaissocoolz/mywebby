@@ -313,16 +313,14 @@
       </div>
     </section>
 
-        <!-- surprise: print your receipt, top-down (Figma 863:247), right-aligned in the column:
-             "Click to print / your receipt" in Figma Hand, written on as it comes into view, then its
-             arrow drawn in (receipt/leave.js, the footer's pen), pointing at the receipt machine seen
-             from above, tilted, with the end of the real receipt out of its slot. Hovering feeds a little
+        <!-- surprise: print your receipt, top-down (Figma 828:702), centred in the column:
+             "Click to print your receipt!" in Figma Hand, written on as it comes into view
+             (receipt/leave.js, the footer's pen), stacked over the receipt machine seen from above, with the end of the real receipt out of its slot. Hovering feeds a little
              more paper out; dragging the paper pulls more blank paper out, and letting go lets it slide
              back in. A click (not a pull) fades the page to white and opens /receipt (receipt/leave.js) -->
         <section class="receipt-card" id="surprise">
           <div class="rt">
-            <img loading="lazy" decoding="async" class="receipt-hint" src="receipt/assets/click-to-print-2line.svg" width="106" height="35" alt="Click to print your receipt!">
-            <svg class="rt-arrow" aria-hidden="true" width="82.1619" height="55.5966" viewBox="0 0 82.1619 55.5966" fill="none"><path pathLength="1" d="M1.00005 1.00005L1.00775 1.09975C1.14759 3.01364 1.18172 4.47307 1.11014 5.47802C1.03856 6.48298 1.16683 7.46298 1.49495 8.41802C1.82306 9.37306 2.09135 10.3336 2.29981 11.2997C2.50826 12.2657 2.82218 13.1939 3.24155 14.0843C3.66092 14.9748 4.03816 15.8981 4.37326 16.8542C4.70836 17.8104 5.26212 18.6147 6.03454 19.2671C6.80697 19.9194 7.51972 20.6198 8.17281 21.3682C8.8259 22.1165 9.56442 22.7689 10.3884 23.3254C11.2123 23.8818 12.0169 24.4637 12.8022 25.0709C13.5875 25.6781 14.3934 26.2563 15.22 26.8055C16.0467 27.3547 16.8724 27.9091 17.6971 28.4686C18.5219 29.0282 19.3737 29.5413 20.2527 30.008C21.1317 30.4746 21.9927 30.9727 22.8356 31.5022C23.6786 32.0317 24.5368 32.5324 25.4104 33.0044C26.2839 33.4763 27.183 33.9 28.1076 34.2755C29.0322 34.6509 29.9228 35.1033 30.7794 35.6327C31.636 36.162 32.5376 36.5786 33.4844 36.8825C34.4312 37.1864 35.3821 37.4774 36.3369 37.7556C37.2918 38.0339 38.2492 38.3026 39.2093 38.5618C40.1693 38.821 41.1236 39.0984 42.0721 39.394C43.0206 39.6896 43.9821 39.9407 44.9566 40.1473C45.9311 40.3539 46.8695 40.6859 47.7717 41.1433C48.674 41.6006 49.6054 41.9599 50.566 42.2212C51.5267 42.4824 52.5133 42.6376 53.526 42.6868C54.5388 42.7359 55.5296 42.8676 56.4985 43.0818C57.4674 43.2961 58.4136 43.6139 59.3372 44.0355C60.2607 44.457 61.2198 44.7194 62.2145 44.8225C63.2091 44.9257 64.2024 44.9464 65.1944 44.8846C66.1863 44.8229 67.1778 44.8717 68.1689 45.0311C69.16 45.1905 70.1517 45.1916 71.1441 45.0344C72.1365 44.8772 73.1299 44.8604 74.1245 44.9841C75.119 45.1078 76.1109 45.0927 77.1003 44.9386C78.0896 44.7846 79.0117 44.6989 79.8667 44.6815C80.7216 44.6642 81.1512 44.7106 81.1555 44.8208L81.0619 44.9883L81.1619 44.986"/><path pathLength="1" d="M69.8668 35.5123L69.9408 35.5796C71.3575 36.8645 72.4251 37.8479 73.1436 38.53C73.8621 39.2121 74.5984 39.8771 75.3525 40.5251C76.1066 41.1731 76.9096 41.7533 77.7614 42.2657C78.6132 42.7781 79.1702 43.4293 79.4325 44.2195C79.6947 45.0097 79.3666 45.6121 78.4482 46.0268C77.5298 46.4415 76.7257 47.0199 76.0357 47.762C75.3458 48.5041 74.5561 49.1116 73.6665 49.5846C72.777 50.0575 72.0435 50.7022 71.4661 51.5186C70.8887 52.3351 70.2642 53.0361 69.5927 53.6215C68.9212 54.2069 68.6087 54.5158 68.6551 54.5481L68.7952 54.5257L68.7247 54.5966"/></svg>
+            <img loading="lazy" decoding="async" class="receipt-hint" src="receipt/assets/click-to-print.svg" width="199" height="17" alt="Click to print your receipt!">
             <a class="receipt-print" href="/receipt" aria-label="Print your receipt" draggable="false">
               <div class="receipt-out" aria-hidden="true">
                 <!-- the end of the real receipt: its dotted rule and "HAVE A GOOD DAY ☺", riding on the

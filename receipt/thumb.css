@@ -1,49 +1,42 @@
-/* The receipt machine thumbnail at the end of About: "Click to print / your receipt" with an arrow
-   pointing at the machine seen from above (Figma 863:247). Clicking opens /receipt (receipt/leave.js).
+/* The receipt machine thumbnail at the end of About: "Click to print your receipt!" stacked over
+   the machine seen from above (after Figma 828:702). Clicking opens /receipt (receipt/leave.js).
    The paper is the real receipt's end (receipt/parts.css .rc). */
 
-/* ---- surprise: print your receipt, top-down (Figma 863:247), at the end of About under Media gems,
-   right-aligned in the column. Every position is Figma's, from the group's top left (837, 84).
-   The machine is a tilted bar (rotated 9.75°) with the receipt coming out from under it: hovering feeds a
-   little more out; dragging the paper pulls out more blank paper (receipt/leave.js sets --pull), and
-   letting go slides it back in ---- */
+/* ---- surprise: print your receipt, top-down, at the end of About under Media gems, centred in the
+   column. The words sit centred 16px above the machine (a level bar, 358.517 × 58.1) with the receipt
+   coming out from under it. Hovering feeds a little more paper out; dragging the paper pulls out more
+   blank paper (receipt/leave.js sets --pull), and letting go slides it back in ---- */
 .receipt-card {
-  /* row, not About's column for sections (about.css `section`), so flex-end puts it on the right.
-     Above the footer (its rows are z-index 1), so paper pulled down over it stays on top */
+  /* a row, not About's column for sections (about.css `section`), so it centres sideways. Above the
+     footer (its rows are z-index 1), so paper pulled down over it stays on top */
   position: relative; z-index: 4;
-  display: flex; flex-direction: row; justify-content: flex-end;
-  padding-right: 20px; /* 20px more room on the right, inside the column's padding (by request) */
+  display: flex; flex-direction: row; justify-content: center;
   scroll-margin-top: 48px;
 }
-/* 500px: Figma's group is 485.18 wide, but the turned bar reaches 495px in (its own box pokes 9.84px past
-   the group's) and its glow 5px more, so the whole drawing ends exactly at the column's padding */
-.rt { --dy: 0px; position: relative; flex: none; width: 500px; height: calc(167.03px + var(--dy)); } /* --dy: room for the full-size words when the drawing is shrunk (leave.js) */
+/* the words over the machine; the padding under it is room for the paper showing past the bar */
+.rt { position: relative; flex: none; display: flex; flex-direction: column; align-items: center; gap: 16px; padding-bottom: 39.82px; }
 
-/* the words (an outlined svg, written on by receipt/leave.js) and the arrow under them */
-.receipt-hint { position: absolute; left: 0; top: 0; display: block; width: 106px; height: 35px; overflow: visible; }
+/* the words (an outlined svg, written on by receipt/leave.js) */
+.receipt-hint { position: relative; display: block; width: 199px; height: 17px; overflow: visible; } /* on one line */
 .receipt-hint path { fill: #f4f1eb; }
-.rt-arrow { position: absolute; left: 45px; top: calc(52px + var(--dy)); display: block; width: 82.1619px; height: 55.5966px; overflow: visible; pointer-events: none; }
-.rt-arrow path { stroke: #f4f1eb; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; fill: none; stroke-dasharray: 1 1; stroke-dashoffset: 0; }
-.rt-arrow.is-waiting path { stroke-dashoffset: 1; }
 
-/* the machine from above: 358.517 × 58.1, turned 9.75° about its centre (Figma's bar centre is at
-   313.43, 76.99 from the group's corner) */
+/* the machine from above: 358.517 × 58.1, level */
 .receipt-print {
-  --out: 39.53px;   /* paper showing past the bar's edge, as in Figma */
+  --out: 39.82px;   /* paper showing past the bar's edge, as in Figma */
   --pull: 0px;      /* extra paper pulled out by hand (receipt/leave.js) */
-  position: absolute; left: 134.17px; top: calc(47.94px + var(--dy)); display: block; width: 358.517px; height: 58.1px;
-  rotate: 9.75deg; cursor: pointer;
+  position: relative; display: block; flex: none; width: 358.517px; height: 58.1px;
+  cursor: pointer;
   -webkit-tap-highlight-color: transparent; -webkit-user-drag: none; user-select: none; -webkit-user-select: none;
 }
-.receipt-print:is(:hover, :focus-visible) { --out: 57.53px; }
+.receipt-print:is(:hover, :focus-visible) { --out: 57.82px; }
 /* the bar is vector (an svg rect with Figma's gradient, 1.6px #adadad stroke inside its edge and 5.1px
-   #adadad glow), so its edge and stroke stay sharp when turned; a CSS border and box-shadow went jagged */
+   #adadad glow), so its edge and stroke stay sharp at any zoom */
 .rt-bar { position: absolute; inset: 0; z-index: 2; display: block; width: 100%; height: 100%; overflow: visible; }
-/* the paper: 262px wide, starting under the middle of the bar (its top 0.28px above the bar's centre
-   line, 1.54px right of centre, so 29.33px of it is always tucked under) */
+/* the paper: 262px wide, 48.67px in, starting just under the middle of the bar, so 29.04px of it is
+   always tucked under */
 .receipt-out {
-  position: absolute; z-index: 1; left: 49.8px; top: 28.77px; width: 262px;
-  height: calc(29.33px + var(--out) + var(--pull)); overflow: hidden; background: #fff;
+  position: absolute; z-index: 1; left: 48.67px; top: 29.06px; width: 262px;
+  height: calc(29.04px + var(--out) + var(--pull)); overflow: hidden; background: #fff;
   cursor: grab; touch-action: none;
   transition: height 0.28s cubic-bezier(0.25, 0.8, 0.35, 1);
 }
@@ -58,9 +51,9 @@
 .receipt-print:focus-visible .rt-bar { outline: 2px solid var(--ink); outline-offset: 4px; border-radius: 10px; }
 
 @media (max-width: 800px) {
-  /* 20px more room on the left too (by request); the drawing shrinks to fit between (receipt/leave.js
-     sets its zoom), so the words and the printer stay inside the page's padding */
-  .receipt-card { padding-bottom: 40px; padding-left: 20px; }
+  /* 20px more room on each side (by request); the machine shrinks to fit between (receipt/leave.js
+     sets its zoom), so it stays inside the page's padding; the words keep their size */
+  .receipt-card { padding: 0 20px 40px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .receipt-out, .receipt-print.is-released .receipt-out { transition: none; }

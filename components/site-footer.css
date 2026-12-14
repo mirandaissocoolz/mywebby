@@ -33,15 +33,16 @@
 /* footer-unicorn.js swaps the image for a live drawing; the diamonds burst out past its box */
 .footer-mark svg { display: block; overflow: visible; }
 /* the whole unicorn (star included) is one button: clicking anywhere on it makes the sparkles shoot
-   out of the horn. Hovering it grows and tilts the unicorn a little, a hint that it can be clicked
-   (and plays the hover tap, sfx.js). */
+   out of the horn. Hovering it shrinks the unicorn a little (no tilt, by request), a hint that it can
+   be clicked (and plays the hover tap, sfx.js), and a faint grainy glow comes up round it. */
 .footer-horn {
   position: absolute; inset: -6px;
   padding: 0; border: 0; border-radius: 10px; background: none; cursor: pointer;
 }
 .footer-horn:focus-visible { outline: 2px solid var(--pink); outline-offset: 2px; }
 .footer-mark svg { transform-origin: 50% 70%; transition: transform 0.45s var(--ease-spring); }
-.footer-mark:hover svg, .footer-mark:has(.footer-horn:focus-visible) svg { transform: scale(1.15) rotate(8deg); } /* the drawing is mirrored (footer-unicorn.js), so it tips this way */
+.footer-mark:hover svg, .footer-mark:has(.footer-horn:focus-visible) svg { transform: scale(0.9); }
+.footer-mark.is-pressed svg, .footer-mark.is-pressed:has(.footer-horn:focus-visible) svg { transform: none; } /* clicked: back to full size (footer-unicorn.js) */
 @media (prefers-reduced-motion: reduce) { .footer-mark svg { transition: none; } }
 
 @media (max-width: 800px) {
@@ -140,7 +141,7 @@
   /* on phones the unicorn tips only while it's sparkling (footer-unicorn.js
      adds .is-bursting), not on a tap's leftover hover */
   .about-footer .footer-mark svg, .about-footer .footer-mark:hover svg, .about-footer .footer-mark:has(.footer-horn:focus-visible) svg { transform: none; }
-  .about-footer .footer-mark.is-bursting svg { transform: scale(1.15) rotate(8deg); }
+  .about-footer .footer-mark.is-bursting svg { transform: scale(0.9); }
   .about-footer { --fs-text: 12px; }
 }
 

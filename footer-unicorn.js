@@ -1,8 +1,8 @@
 // Footer unicorn sparkle (from "Unicorn motion playground.html", with the settings tuned there).
 // The unicorn itself never moves. Reaching the very bottom of the page, or clicking anywhere on it (star included), makes
 // three diamonds burst from the horn while the little star beside it does one full turn, easing in
-// and out. Hovering the unicorn spins the star on its own. Everything is drawn in the footer mark's
-// CSS colour (orange on Home, muted on About). No glint at the horn.
+// and out. Hovering the unicorn spins the star on its own. Everything else is drawn in
+// the footer mark's CSS colour. No glint at the horn.
 // With Reduce Motion on, nothing animates.
 
 const SETTINGS = {
@@ -15,10 +15,10 @@ const SVG_NS = "http://www.w3.org/2000/svg";
 
 // The footer drawing (assets/footer-unicorn.svg) at its large size (assets/unicorn.svg), split into body + eye and star.
 const BODY = "M136.299 94.1152L189.292 54.1562C195.484 49.5038 207.321 49.8802 211.461 58.1592L289.907 215.359C301.129 237.87 316.114 250.563 340.13 258.397L424.631 285.972C439.889 290.932 458.227 282.961 466.13 270.029L503.933 208.073C512.417 194.149 527.299 178.48 542.626 172.186C578.856 157.27 617.07 178.378 631.302 213.308C653.539 267.874 626.649 328.189 646.252 399.382C653.471 425.656 670.679 441.941 695.003 449.844H694.969C603.283 448.51 533.252 396.029 537.562 302.906C537.836 296.817 532.533 286.143 528.291 282.858C510.57 269.072 482.175 299.109 474.819 330.617L558.944 499.792L407.457 500.101C405.268 441.942 360.314 399.793 306.329 399.177C252.344 398.561 205.953 441.975 203.729 499.929H102.156L150.291 211.152C150.702 208.758 150.188 202.359 149.094 200.478C143.55 191.036 53.9866 201.265 5.7832 194.594C36.6757 166.301 64.4552 147.895 97.4688 123.366L8.28027 0L136.299 94.1152ZM106.121 154.452C100.075 154.452 95.174 159.353 95.1738 165.399C95.1738 171.446 100.075 176.348 106.121 176.348C112.167 176.347 117.069 171.446 117.069 165.399C117.069 159.353 112.167 154.452 106.121 154.452Z";
-const STAR_D = "M61.5117 266.528L83.8945 268.541L69.7959 286.041L84.1992 303.291L61.8555 305.696L59.8418 328.078L42.3418 313.979L25.0918 328.383L22.6875 306.039L0.304688 304.026L14.4033 286.526L0 269.276L22.3438 266.871L24.3564 244.489L41.8564 258.588L59.1074 244.185L61.5117 266.528Z";
+const STAR_D = "M42.099 245.2148L52.2406 276.6611L85.2817 276.5889L58.5084 295.9515L68.7874 327.3532L42.099 307.8737L15.4106 327.3532L25.6896 295.9515L-1.0837 276.5889L31.9574 276.6611Z";
 const DIAMOND = "M0 -30L30 0L0 30L-30 0Z";
 
-const STAR = [42.1, 286.3];   // the little star's centre
+const STAR = [42.1, 290.6];   // the little star's centre
 const HORN = [14, 8];         // the horn tip
 const LAUNCH = 0.16;
 const DIRS = [{ a: -168, d: 1, s: 1, o: 1 }, { a: -128, d: 0.82, s: 0.72, o: 0.5 }, { a: -88, d: 0.66, s: 0.56, o: 0 }];
@@ -37,13 +37,12 @@ const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
 if (mark && img) {
   const el = (tag, attrs) => { const n = document.createElementNS(SVG_NS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); return n; };
   const svg = el("svg", { viewBox: "0 0 695.003 500.101", "aria-hidden": "true", focusable: "false" });
+  // the unicorn faces left, horn and star on the left, as drawn (by request; it was mirrored before)
+  const body = el("path", { d: BODY, fill: INK });
   const star = el("path", { d: STAR_D, fill: INK });
   // each burst gets its own three diamonds, so a new click can shoot more while earlier ones fly
   const layer = el("g", {});
-  // the unicorn faces the other way (by request): the whole drawing, sparkles included, mirrored
-  const flip = el("g", { transform: "translate(695.003 0) scale(-1 1)" });
-  flip.append(el("path", { d: BODY, fill: INK }), star, layer);
-  svg.append(flip);
+  svg.append(body, star, layer);
   img.replaceWith(svg);
 
   const horn = document.createElement("button");
@@ -132,6 +131,11 @@ if (mark && img) {
   }
 
   horn.addEventListener("click", sparkle);
+  // hovering shrinks it a little (site-footer.css); a click springs it back to full size until the
+  // pointer leaves (or focus moves on)
+  horn.addEventListener("click", () => mark.classList.add("is-pressed"));
+  mark.addEventListener("mouseleave", () => mark.classList.remove("is-pressed"));
+  horn.addEventListener("blur", () => mark.classList.remove("is-pressed"));
   mark.addEventListener("mouseenter", spinStar);
 
   // reaching the very bottom of the page sets it off; scrolling back up a little re-arms it
