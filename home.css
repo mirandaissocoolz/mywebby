@@ -578,7 +578,7 @@ html:has(.exp-view[open]) { overflow: hidden; }
   position: absolute; left: 50%; top: 50%; width: 64px; height: 64px; margin: -32px 0 0 -32px; border-radius: 50%;
   display: flex; align-items: center; justify-content: center; transition: transform 0.2s ease;
 }
-.ev-play svg { display: block; fill: var(--ink); stroke: var(--ink); stroke-width: 1.5; stroke-linejoin: round; }
+.ev-play svg { display: block; fill: var(--ink); } /* sharp corners */
 .ev-play:hover > span { transform: scale(1.06); }
 .ev-play:focus-visible { outline: var(--focus-ring); outline-offset: 3px; }
 .ev-film.is-loading .ev-play > span { animation: ev-wait 0.9s ease-in-out infinite alternate; }
