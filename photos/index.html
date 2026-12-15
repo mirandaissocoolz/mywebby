@@ -483,6 +483,9 @@
       color: rgba(20, 20, 25, 0.5);
     }
 
+    /* Text highlight: same neon green as the main site (global.css). */
+    ::selection { background: #b6ff00; color: #141419; }
+
     /* ── Loading screen ──
        Full-screen white panel with just the pixel star loader centered.
        Hidden by default — only revealed if photos aren't ready within a
@@ -1908,7 +1911,7 @@
       const loadingProgress = document.getElementById('loadingProgress');
       function updateLoadingProgress(ready, total) {
         const percent = total > 0
-          ? Math.min(100, Math.round((ready / total) * 200))
+          ? Math.min(100, Math.round((ready / total) * 100))
           : 0;
         loadingProgress.textContent = `photos are ${percent}% ready.`;
       }
@@ -1933,10 +1936,13 @@
         loadingScreen.remove();
         return;
       }
-      updateLoadingProgress(0, 1);
+      // Share of the photos that must be ready before the gallery opens.
+      const LOAD_SHARE = 1;
+      const upfront = photos.slice(0, Math.ceil(photos.length * LOAD_SHARE));
+      updateLoadingProgress(0, upfront.length);
 
-      // Lazy loading: only the first photo loads behind the loading screen.
-      // After that, each photo warms its nearest neighbours once it has
+      // LOAD_SHARE of the photos load behind the loading screen, and its
+      // percentage counts those. Any left over load lazily: each photo warms its nearest neighbours once it has
       // finished loading itself (see preloadNearby), so nothing competes
       // with the photo on screen. Two reasons to go beyond a plain
       // `new Image().src = ...`:
@@ -1964,7 +1970,16 @@
         preloadedImages.set(src, img);
       }
       await preloadOne(photoUrl(photos[0].file_name));
-      updateLoadingProgress(1, 1);
+      let readyCount = 1;
+      updateLoadingProgress(readyCount, upfront.length);
+      // The rest of the upfront batch, six at a time, in viewing order.
+      const queue = upfront.slice(1);
+      await Promise.all(Array.from({ length: 6 }, async () => {
+        while (queue.length) {
+          await preloadOne(photoUrl(queue.shift().file_name));
+          updateLoadingProgress(++readyCount, upfront.length);
+        }
+      }));
 
       // Neighbours to warm, in order: next, previous, then one further on.
       const NEARBY = [1, -1, 2];
