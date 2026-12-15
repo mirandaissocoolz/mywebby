@@ -1681,15 +1681,23 @@
       'July', 'August', 'September', 'October', 'November', 'December'
     ];
 
-    function photoUrl(fileName) {
-      return `${SUPABASE_URL}/storage/v1/object/public/photos/${encodeURIComponent(fileName)}`;
+    // Originals are full camera files (up to 16 MB), so the gallery shows
+    // screen-size copies that Supabase resizes on the fly. The box covers
+    // the 720px-wide stage at 2x; aspect ratio is kept, never cropped.
+    const RESIZE = 'width=1440&height=1800&resize=contain&quality=80';
+
+    // Paths can include a folder ("raw/IMG_0132.JPG"), so encode each
+    // segment but keep the slashes.
+    const encodePath = (path) => path.split('/').map(encodeURIComponent).join('/');
+
+    function photoUrl(path) {
+      return `${SUPABASE_URL}/storage/v1/render/image/public/photos/${encodePath(path)}?${RESIZE}`;
     }
 
-    // raw_path is a folder path inside the same bucket ("raw/IMG_0132.JPG"),
-    // so encode each segment but keep the slashes.
-    function rawPhotoUrl(path) {
-      return `${SUPABASE_URL}/storage/v1/object/public/photos/` +
-        path.split('/').map(encodeURIComponent).join('/');
+    // The untouched upload: used by the lightbox, and as a fallback if a
+    // resized copy can't be served.
+    function originalUrl(path) {
+      return `${SUPABASE_URL}/storage/v1/object/public/photos/${encodePath(path)}`;
     }
 
     async function fetchPhotos() {
@@ -1925,14 +1933,16 @@
         loadingScreen.remove();
         return;
       }
-      updateLoadingProgress(0, photos.length);
+      updateLoadingProgress(0, 1);
 
-      // Preload EVERY photo up-front, behind the loading screen. Two
-      // reasons to go beyond a plain `new Image().src = ...`:
+      // Lazy loading: only the first photo loads behind the loading screen.
+      // After that, each photo warms its nearest neighbours once it has
+      // finished loading itself (see preloadNearby), so nothing competes
+      // with the photo on screen. Two reasons to go beyond a plain
+      // `new Image().src = ...`:
       //   1. Chrome mobile has a small memory cache and will EVICT
       //      images it thinks aren't in use. Keeping a live `Image`
-      //      reference in `preloadedImages` prevents eviction — the
-      //      browser can't drop an image that's still referenced.
+      //      reference in `preloadedImages` prevents eviction.
       //   2. Even a cached image has to be decoded when it appears in a
       //      new `<img>`. `img.decode()` runs the decode up-front so the
       //      main stage swap doesn't stall on it.
@@ -1953,50 +1963,44 @@
         try { await img.decode(); } catch (_) {}
         preloadedImages.set(src, img);
       }
-      // Resolves once `targetCount` sources have finished loading — the
-      // remaining downloads keep running in the background so the strip
-      // fills in behind the user without holding the loading screen.
-      function preloadUntil(srcs, targetCount, onProgress, concurrency = 6) {
-        return new Promise((resolveOuter) => {
-          if (srcs.length === 0) return resolveOuter();
-          let cursor = 0;
-          let loaded = 0;
-          let released = targetCount <= 0;
-          if (released) resolveOuter();
-          const worker = async () => {
-            while (cursor < srcs.length) {
-              const i = cursor++;
-              await preloadOne(srcs[i]);
-              loaded++;
-              onProgress(loaded);
-              if (!released && loaded >= targetCount) {
-                released = true;
-                resolveOuter();
-              }
-            }
-          };
-          for (let n = 0; n < concurrency; n++) worker();
-        });
+      await preloadOne(photoUrl(photos[0].file_name));
+      updateLoadingProgress(1, 1);
+
+      // Neighbours to warm, in order: next, previous, then one further on.
+      const NEARBY = [1, -1, 2];
+      const pendingNearby = new Map();  // url -> Image still downloading
+      const nearbyUrls = (i) => NEARBY
+        .map((offset) => photos[i + offset])
+        .filter(Boolean)
+        .map((p) => photoUrl(p.file_name));
+
+      // Stop neighbour downloads the viewer has already scrolled away from.
+      function cancelFarPreloads(i) {
+        const keep = new Set(nearbyUrls(i));
+        if (photos[i]) keep.add(photoUrl(photos[i].file_name));
+        for (const [url, img] of pendingNearby) {
+          if (keep.has(url)) continue;
+          pendingNearby.delete(url);
+          img.onload = img.onerror = null;
+          img.removeAttribute('src');
+        }
       }
-      // First photo has priority so the stage can populate as soon as
-      // possible; the rest download in parallel behind it. The viewer
-      // releases after the first photo while the remaining images continue
-      // downloading in the background.
-      const firstSrc = photoUrl(photos[0].file_name);
-      const restSrcs = photos.slice(1).map(p => photoUrl(p.file_name));
-      await preloadOne(firstSrc);
-      let loadedCount = 1;
-      updateLoadingProgress(loadedCount, photos.length);
-      const targetLoaded = 0;
-      await preloadUntil(
-        restSrcs,
-        Math.max(0, targetLoaded - 1),
-        (loaded) => {
-          loadedCount = loaded + 1;
-          updateLoadingProgress(loadedCount, photos.length);
-        },
-        6
-      );
+
+      function preloadNearby(i) {
+        for (const url of nearbyUrls(i)) {
+          if (preloadedImages.has(url) || pendingNearby.has(url)) continue;
+          const img = new Image();
+          img.decoding = 'async';
+          pendingNearby.set(url, img);
+          img.onload = () => {
+            pendingNearby.delete(url);
+            preloadedImages.set(url, img);
+            img.decode().catch(() => {});
+          };
+          img.onerror = () => pendingNearby.delete(url);
+          img.src = url;
+        }
+      }
       clearTimeout(showTimer);
 
       const ticksEl = document.getElementById('ticks');
@@ -2192,14 +2196,31 @@
       gearCard.addEventListener('mouseenter', () => { playSelect(); });
       const lightboxOverlay = document.getElementById('lightboxOverlay');
       const lightboxImage = document.getElementById('lightboxImage');
+      let lightboxRun = 0;       // bumps on open/close so stale originals are ignored
+      let lightboxFull = null;   // original still downloading
       function openLightbox() {
         if (!mainPhoto.src) return;
+        // Open instantly with the copy already on screen, then swap in the
+        // full-resolution original once it has downloaded.
         lightboxImage.src = mainPhoto.src;
+        const run = ++lightboxRun;
+        const p = photos[selectedIdx];
+        if (p) {
+          const full = new Image();
+          lightboxFull = full;
+          full.onload = () => {
+            if (run === lightboxRun) lightboxImage.src = full.src;
+          };
+          full.src = originalUrl(p.file_name);
+        }
         lightboxOverlay.classList.add('open');
         playCelebration();
       }
       function closeLightbox() {
         lightboxOverlay.classList.remove('open');
+        lightboxRun++;
+        if (lightboxFull && !lightboxFull.complete) lightboxFull.removeAttribute('src');
+        lightboxFull = null;
         playSelect();
       }
       mainPhotoWrap.addEventListener('click', openLightbox);
@@ -2585,6 +2606,7 @@
           playType(sliderDragging ? 1 : Math.abs(i - selectedIdx));
         }
         selectedIdx = i;
+        cancelFarPreloads(i);
 
         // Final slide — the thank-you card. Blank the photo-meta so the
         // old title/date doesn't bleed through the stage's opacity-0,
@@ -2625,10 +2647,17 @@
           clearTimeout(shimmerTimer);
           mainPhotoWrap.classList.remove('loading');
           mainPhoto.style.opacity = '1';
-          // Edited photo is in — now fetch its unedited version in the
-          // background so the wipe starts instantly on click. Waiting for
-          // onload means scrubbing past photos never queues raw downloads.
-          if (selectedIdx === i) preloadRaw();
+          if (selectedIdx !== i) return;
+          // This photo is in: warm its unedited version so the wipe starts
+          // instantly on click, plus the photos either side. Waiting for
+          // onload means scrubbing past photos never queues downloads.
+          preloadRaw();
+          preloadNearby(i);
+        };
+        mainPhoto.onerror = () => {
+          // Resized copy unavailable: fall back to the original, once.
+          const original = originalUrl(p.file_name);
+          if (selectedIdx === i && mainPhoto.src !== original) mainPhoto.src = original;
         };
         mainPhoto.src = photoUrl(p.file_name);
         if (!mainPhoto.complete) {
@@ -2655,7 +2684,14 @@
         // Raw icon only for photos that have an unedited version.
         const rawPath = (p.raw_path || '').toString();
         rawToggle.hidden = !rawPath;
-        resetRaw(rawPath ? rawPhotoUrl(rawPath) : null);
+        resetRaw(rawPath ? photoUrl(rawPath) : null);
+        rawPhoto.onerror = () => {
+          // Resized copy unavailable: fall back to the original, once.
+          const original = rawPath && originalUrl(rawPath);
+          if (!original || rawPhoto.dataset.src === original) return;
+          rawPhoto.dataset.src = original;
+          rawPhoto.src = original;
+        };
 
         newBadge.classList.toggle('visible', p.new === true);
 
