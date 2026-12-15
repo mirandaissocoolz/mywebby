@@ -63,6 +63,7 @@ let flat = 0, flatFrom = 0;            // 0 curled … 1 flat, as it comes off t
 let swayKick = 0, kickAt = 0;
 let pauseUntil = 0, paused = false;
 let photoSrc = null;      // your photo after the Figma "Receipt print" shader
+let photoReady = null;    // that photo, already decoded
 let running = false;
 let saved = Promise.resolve(null);   // your visitor number, once Supabase has it
 
@@ -182,9 +183,9 @@ async function toPrint(shot, shutter) {
 
   // no waiting about: the machine's there straight after the shutter and starts feeding as it fades in
   if (!shutter) await wait(300);
-  go('print');
-  await wait(300);
+  // and already feeding as it appears, so the machine never sits there still
   print();
+  go('print');
 }
 
 /* ---------------- the receipt: your time on each page, your photo ---------------- */
@@ -297,7 +298,10 @@ function draw(t) {
     const { seg, face, rc } = segs[i];
     const s = i * SEG;
     const shown = Math.min(SEG + 1, L - s);   // a little past the next hinge, so no seam opens between strips
-    if (shown <= 0) { face.style.height = '0px'; continue; }
+    // strips still inside the machine aren't there at all (each holds the next), so nothing is drawn for them
+    const out = shown > 0;
+    if (segs[i].out !== out) { segs[i].out = out; seg.style.display = out ? '' : 'none'; }
+    if (!out) break;
     const a = angle(s, L, t);
     const twist = reduced ? 0 : 0.22 * Math.sin(t * 0.9 + 1) * Math.min(1, L / 120) * (1 - flat);
     seg.style.transform = `rotateX(${(a - prev).toFixed(3)}deg) rotateY(${twist.toFixed(3)}deg)`;
@@ -316,7 +320,7 @@ let last = 0;
 function tick(now) {
   if (!running) return;
   const t = now / 1000;
-  const dt = Math.min(0.05, last ? t - last : 0);
+  const dt = Math.min(0.2, last ? t - last : 0);   // keeps up with the clock when the browser drops frames
   last = t;
 
   if (phase === 'printing') {
@@ -333,8 +337,8 @@ function tick(now) {
       // thermal printers feed in quick line-by-line bursts, not at a smooth speed
       const step = 0.5 + 0.5 * Math.sin(t * Math.PI * 2 * 7);
       const v = (H / PRINT_S) * (0.45 + 0.85 * step);
-      const ease = Math.min(1, (L - STUB + 9) / 14);   // the first line or two start slowly
-      L = Math.min(H, L + v * dt * ease);
+      const rush = 1 + 1.6 * (1 - smooth(25, 65, L));   // the first lines come out quicker, so there's paper to see straight away
+      L = Math.min(H, L + v * dt * rush);
       if (L >= H) finish(t);
     }
   }
@@ -458,6 +462,9 @@ async function shadePhoto(shot) {
   let src = await tryDither(shot, w, h);
   if (!src) src = greyPhoto(shot, w, h);
   photoSrc = src;
+  // unpacked now and kept, so it's ready when the paper reaches it
+  photoReady = new Image(); photoReady.src = src;
+  await photoReady.decode().catch(() => {});
 }
 
 // if the print effect ever fails (dither.js): the photo greyscale and contrasty instead, done in the
@@ -487,6 +494,7 @@ const sound = (() => {
     if (!AC) return;
     ac = new AC();
     out = ac.createGain(); out.gain.value = 0.5; out.connect(ac.destination);
+    makeMotor();   // silent until it prints; made now so nothing's left to set up then
   }
   function noiseBuffer(sec) {
     const b = ac.createBuffer(1, Math.ceil(ac.sampleRate * sec), ac.sampleRate);

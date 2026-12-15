@@ -42,8 +42,10 @@ body[data-step="print"] .step[data-for="print"] {
   opacity: 1; filter: none; translate: 0 0; visibility: visible;
   transition: opacity 0.8s ease 0.2s, filter 0.9s ease 0.2s, translate 1s var(--ease-out) 0.2s, visibility 0s;
 }
-/* the machine comes in quicker, so the printing starts right after the photo */
-body[data-step="print"] .step[data-for="print"] { transition: opacity 0.35s ease, filter 0.4s ease, translate 0.5s var(--ease-out), visibility 0s; }
+/* the machine: sharp from its first frame, only a quick fade. Blurring it in meant re-blurring the
+   whole window with the paper's 3D strips every frame, and it hung there blurred before printing */
+.step[data-for="print"] { filter: none; translate: none; }
+body[data-step="print"] .step[data-for="print"] { transition: opacity 0.2s ease; }
 /* arriving from About: the question is simply there, no fade, blur or drift (instant, by request) */
 .step[data-for="ask"] { filter: none; translate: none; }
 body[data-step="ask"] .step[data-for="ask"] { transition: none; }
