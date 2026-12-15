@@ -3,20 +3,21 @@
 // receipt by itself, photo and all. Once it's out, the machine fades away and the receipt
 // comes off it to the middle of the window.
 //
-// The paper is a chain of thin strips hinged one under the other (.seg inside .seg …), each a
-// window onto its own copy of the receipt. Every frame each hinge gets a small rotateX, so the
-// strips together make one smooth 3D curve: stiff and leaning towards you where it leaves the slot,
-// hanging under its own weight in the middle, and curling up again at the free end. As it feeds,
-// the receipt slides through the windows (bottom of the receipt first, so it reads the right way
-// up when it's hanging), the machine hums and the paper buzzes a little. To come off, the curve
-// relaxes flat, and a flat copy of the receipt takes the paper's place and glides to the middle.
+// The paper is one canvas. The receipt is drawn once, flat, as a picture (png.js), and every frame that
+// picture is laid down in thin strips, each turned a little more than the one above and seen in
+// perspective, so together they make one smooth 3D curve: stiff and leaning towards you where it leaves
+// the slot, hanging under its own weight in the middle, and curling up again at the free end. As it
+// feeds, more of the picture comes out (bottom of the receipt first, so it reads the right way up when
+// it's hanging), the machine hums and the paper buzzes a little. To come off, the curve relaxes flat,
+// and a real copy of the receipt takes the paper's place and glides to the middle. (It used to be ~40
+// nested 3D elements, each holding a whole receipt: slow enough to freeze some computers.)
 //
 // All lengths here are in Figma px ("u"); U is how many CSS px one of them is right now.
 
 import { tryDither } from './dither.js';
 import { saveReceipt } from './save.js';
 import { showWall, fmt } from './wall.js';
-import { receiptPng } from './png.js';
+import { receiptPng, receiptCanvas } from './png.js';
 import { confetti } from '/confetti.js';
 
 const body = document.body;
@@ -47,7 +48,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 // the speaker on Home mutes every sound on the site (sfx.js keeps the choice here)
 const muted = () => { try { return localStorage.getItem('muted') === '1'; } catch { return false; } };
 
-const SEG = 8;            // strip height, u
+const SEG = 2;            // strip height, u
 const STUB = 2.5;         // blank paper sticking out of the slot before it prints, u
 const SLOT_Y = 22.503;    // slot line in the machine, u
 const PRINT_S = reduced ? 1.2 : 3.8;   // feeding time for the whole receipt, s (plus the pause)
@@ -56,7 +57,7 @@ const FINAL_U = 272 / 181;             // the printed receipt in the middle is 2
 let U = 2;                // px per u
 let H = 290;              // receipt height, u (measured)
 let PHOTO_END = -1;       // receipt length below the photo, u: feeding pauses before it (-1: no photo)
-let segs = [];            // { seg, face, rc }
+let sheet = null;         // the receipt as a flat picture (a canvas), as wide as the paper in screen pixels
 let L = STUB;             // paper out of the slot, u
 let phase = 'idle';       // idle → printing → done → leaving
 let flat = 0, flatFrom = 0;            // 0 curled … 1 flat, as it comes off the machine
@@ -66,6 +67,9 @@ let photoSrc = null;      // your photo after the Figma "Receipt print" shader
 let photoReady = null;    // that photo, already decoded
 let running = false;
 let saved = Promise.resolve(null);   // your visitor number, once Supabase has it
+
+// the receipt's little pictures, fetched now so they're here by the time it prints
+const pics = [...tpl.content.querySelectorAll('img[src]')].map((i) => { const p = new Image(); p.src = i.getAttribute('src'); return p; });
 
 /* ---------------- the steps ---------------- */
 
@@ -84,6 +88,10 @@ for (const c of choices) {
     want = c.dataset.choice;
     for (const o of choices) o.setAttribute('aria-checked', String(o === c));
     goBtn.classList.add('is-on');
+    // the camera switches on now, not at the countdown: browsers can stop drawing for a moment while it
+    // does, and here nothing's moving (a beat later, so Print is on screen first)
+    if (want === 'yes') setTimeout(() => { if (want === 'yes' && !started) startCamera(); }, 250);
+    else dropCamera();
   });
 }
 // arrow keys move between the two, as in any radio group
@@ -96,14 +104,17 @@ form.querySelector('.options').addEventListener('keydown', (e) => {
 });
 
 let started = false;
+// left for another tab before printing: the camera goes off, and comes back on with Print
+document.addEventListener('visibilitychange', () => { if (document.hidden && !started) dropCamera(); });
 form.addEventListener('submit', async (e) => {
   e.preventDefault();
   if (!want) { choices[0].focus(); return; }   // Enter before picking: point at the question
   if (started) return; started = true;
   sound.unlock();
   if (want === 'yes') {
-    go('camera');
+    const ask = setTimeout(() => { if (body.dataset.step === 'ask') go('camera'); }, 120);   // not if it's already allowed
     const shot = await takePhoto();
+    clearTimeout(ask);
     toPrint(shot, !!shot);
   } else {
     toPrint(null, false);
@@ -112,28 +123,25 @@ form.addEventListener('submit', async (e) => {
 
 async function takePhoto() {
   if (!navigator.mediaDevices?.getUserMedia) return noCamera('This browser can’t open a camera here.');
-  let stream;
-  try {
-    // show "Give us access to your camera" for a moment even when the browser doesn't need to ask
-    [stream] = await Promise.all([
-      navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false }),
-      wait(900),
-    ]);
-  } catch (e) {
-    return noCamera(e && e.name === 'NotAllowedError' ? 'No camera, no problem.' : 'We couldn’t find a camera.');
-  }
-  video.srcObject = stream;
-  try { await video.play(); } catch {}
+  // the camera's usually on by now (since Yes). If not, the count starts the moment we're allowed to use
+  // it, and only the photo itself waits for it
+  const cam = startCamera();
+  let failed = null;
+  cam.catch((e) => { failed = e; });
+  const refused = (e) => noCamera(e && e.name === 'NotAllowedError' ? 'No camera, no problem.' : 'We couldn’t find a camera.');
+  try { await Promise.race([cam, cameraAllowed()]); } catch (e) { return refused(e); }
 
   go('count');
-  warmUp();
-  await wait(500);
+  await wait(150);
   for (const n of [3, 2, 1]) {
+    if (failed) return refused(failed);
     countEl.textContent = n;
     countEl.classList.remove('tick'); void countEl.offsetWidth; countEl.classList.add('tick');
     sound.beep(n);
     await wait(1000);
   }
+  let stream;
+  try { stream = await cam; } catch (e) { return refused(e); }
   sound.shutter();
   const shot = capture(video);
   stream.getTracks().forEach((t) => t.stop());
@@ -141,7 +149,37 @@ async function takePhoto() {
   return shot;
 }
 
+let camera = null;        // a promise of its stream, once it's been asked for
+function startCamera() {
+  if (!camera && navigator.mediaDevices?.getUserMedia) { camera = openCamera(); camera.catch(() => {}); }
+  return camera;
+}
+function dropCamera() {
+  camera?.then((s) => { s.getTracks().forEach((t) => t.stop()); if (video.srcObject === s) video.srcObject = null; }, () => {});
+  camera = null;
+}
+
+// the camera, on and giving pictures
+async function openCamera() {
+  const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
+  video.srcObject = stream;
+  try { await video.play(); } catch {}
+  return stream;
+}
+
+// resolves once the browser says the camera may be used, which is well before the camera is on: straight
+// away if it was allowed on an earlier visit, or on pressing Allow. Never, in browsers that can't tell
+// (the count then starts when the camera's on)
+async function cameraAllowed() {
+  try {
+    const p = await navigator.permissions.query({ name: 'camera' });
+    if (p.state === 'granted') return;
+    await new Promise((res) => p.addEventListener('change', () => { if (p.state === 'granted') res(); }));
+  } catch { await new Promise(() => {}); }
+}
+
 async function noCamera(msg) {
+  go('camera');
   camText.textContent = msg;
   camHint.textContent = 'We’ll print your receipt without a photo.';
   await wait(2200);
@@ -167,23 +205,18 @@ async function toPrint(shot, shutter) {
   body.classList.add('is-dark');
   go('dark');
 
-  if (!segs.length) {   // no countdown, so nothing's warmed up yet
-    fillReceipt(!!shot);
-    await document.fonts.ready;
-    measure();
-    fit();
-  }
+  fillReceipt(!!shot);
+  await document.fonts.ready;
+  measure();
+  fit();
   if (shot) {
     await new Promise((res) => requestAnimationFrame(() => setTimeout(res)));   // let the dark paint first
     await shadePhoto(shot);
   }
   // onto the receipt wall; the visitor number comes back while it prints (the header prints last)
   saved = saveReceipt(photoSrc, times);
-  saved.then((n) => { if (n) setNumber(n); });
-  if (segs.length) {
-    for (const ph of paper.querySelectorAll('.rc-photo')) { ph.src = photoSrc; ph.alt = 'Your photo'; }
-  } else build();
-  stage.classList.add('is-warm');
+  saved.then((n) => { if (n) { setNumber(n); drawSheet(); } });
+  await drawSheet();
   draw(0);
   if (!running) { running = true; requestAnimationFrame(tick); }
 
@@ -194,22 +227,6 @@ async function toPrint(shot, shutter) {
   await smoothFrames();
   print();
   go('print');
-}
-
-// the machine and paper, drawn once during the countdown, next to invisible (.is-warm): the first time
-// is the slow one for the browser, and this way it's done before the photo's even taken
-async function warmUp() {
-  fillReceipt(true);
-  await document.fonts.ready;
-  measure();
-  fit();
-  build();
-  stage.classList.add('is-warm');
-  for (const out of [20, 60, 120, H]) {
-    L = out; draw(0);
-    await new Promise((res) => requestAnimationFrame(res));
-  }
-  L = STUB; draw(0);
 }
 
 // resolves once the screen has drawn a few frames in a row on time (or after 3s, whatever happens)
@@ -268,30 +285,36 @@ function fit() {
   U = Math.max(0.8, Math.min(FINAL_U, (w * 0.7) / 280, (h - 200) / tall));
   stage.style.setProperty('--u', U + 'px');
   stage.style.setProperty('--top', Math.max(90, (h - tall * U) / 2 + 20) + 'px');
+  sizePaper();
   if (finalRc.querySelector('.rc')) finalRc.style.setProperty('--u', finalScale() + 'px');
   sizeWall();
 }
 // the receipt in the middle: Figma's 272px, smaller if the window's too short for it and the button
 const finalScale = () => Math.min(FINAL_U, (innerHeight - 180) / H, (innerWidth - 60) / 181);
 
-function build() {
-  paper.textContent = '';
-  paper.style.setProperty('--h', `calc(${SEG} * var(--u))`);
-  segs = [];
-  let parent = paper;
-  const n = Math.ceil(H / SEG) + 1;
-  for (let i = 0; i < n; i++) {
-    const seg = document.createElement('div');
-    seg.className = 'seg';
-    const face = document.createElement('div');
-    face.className = 'face';
-    const rc = makeReceipt();
-    face.append(rc);
-    seg.append(face);
-    parent.append(seg);
-    parent = seg;
-    segs.push({ seg, face, rc });
-  }
+// the paper's canvas: from 45 left and 20 above the paper to 45 right of it, and room below for the curl
+const PX = 59.96, PY = SLOT_Y, SIDE = 45, ABOVE = 20;   // u, in the machine
+const paperCv = document.createElement('canvas');
+const pen = paperCv.getContext('2d');
+paper.append(paperCv);
+let K = 2;                // canvas px per u
+function sizePaper() {
+  K = U * Math.min(2, devicePixelRatio || 1);
+  paperCv.width = Math.round((181 + SIDE * 2) * K);
+  paperCv.height = Math.round((H * 1.12 + ABOVE + 20) * K);
+  paperCv.style.cssText = `position:absolute;left:${-SIDE * U}px;top:${-ABOVE * U}px;width:${paperCv.width / K * U}px;height:${paperCv.height / K * U}px`;
+}
+
+// the flat picture of the receipt, from a real copy laid out off the page
+let model = null;
+async function drawSheet() {
+  const rc = makeReceipt();
+  rc.style.cssText = `--u:${U}px;position:fixed;left:-9999px;top:0;visibility:hidden`;
+  model?.remove();
+  model = rc;
+  body.append(rc);
+  const c = await receiptCanvas(rc, Math.round(181 * K));
+  if (model === rc) sheet = c;
 }
 function makeReceipt() {
   const rc = tpl.content.firstElementChild.cloneNode(true);
@@ -330,26 +353,44 @@ function shade(a, s) {
   return (Math.min(0.75, alpha) * (1 - flat)).toFixed(3);
 }
 
+// the machine's perspective: the eye 620 away, above and a touch right of the slot (54%, 10% of it)
+const EYE = 620, EX = 0.54 * 280, EY = 0.1 * 45.375;
 function draw(t) {
-  let prev = 0;
-  for (let i = 0; i < segs.length; i++) {
-    const { seg, face, rc } = segs[i];
-    const s = i * SEG;
-    const shown = Math.min(SEG + 1, L - s);   // a little past the next hinge, so no seam opens between strips
-    // strips still inside the machine aren't there at all (each holds the next), so nothing is drawn for them
-    const out = shown > 0;
-    if (segs[i].out !== out) { segs[i].out = out; seg.style.display = out ? '' : 'none'; }
-    if (!out) break;
-    const a = angle(s, L, t);
-    const twist = reduced ? 0 : 0.22 * Math.sin(t * 0.9 + 1) * Math.min(1, L / 120) * (1 - flat);
-    seg.style.transform = `rotateX(${(a - prev).toFixed(3)}deg) rotateY(${twist.toFixed(3)}deg)`;
-    prev = a;
-    face.style.height = (shown * U).toFixed(2) + 'px';
-    rc.style.transform = `translate(0, ${(-(H - L + s) * U).toFixed(2)}px)`;
-    face.style.setProperty('--a0', shade(a, s));
-    face.style.setProperty('--a1', shade(angle(s + SEG, L, t), s + SEG));
-  }
   machine.style.setProperty('--shadow', (Math.min(1, L / 40) * (1 - flat)).toFixed(3));
+  pen.setTransform(1, 0, 0, 1, 0, 0);
+  pen.clearRect(0, 0, paperCv.width, paperCv.height);
+  if (!sheet) return;
+  const W = sheet.width, k = W / 181;   // sheet px per u
+  const rad = Math.PI / 180;
+  const twist = reduced ? 0 : 0.22 * (SEG / 8) * Math.sin(t * 0.9 + 1) * Math.min(1, L / 120) * (1 - flat) * rad;
+  // a point in the machine (u, z towards you) to canvas px
+  const see = (x, y, z) => {
+    const f = EYE / (EYE - z);
+    return [(EX + (x - EX) * f - PX + SIDE) * K, (EY + (y - EY) * f - PY + ABOVE) * K];
+  };
+  // where the strip starts (the middle of its top edge), which way its width runs, and which way is down it
+  let px = PX + 90.5, py = PY, pz = 0, prev = 0;
+  let ax = 1, ay = 0, az = 0, dx = 0, dy = 1, dz = 0, nx = 0, ny = 0, nz = 1;
+  for (let s = 0; s < L; s += SEG) {
+    const a = angle(s, L, t), da = (a - prev) * rad;
+    prev = a;
+    // turn about the width, then the slight twist about the length
+    let c = Math.cos(da), q = Math.sin(da);
+    [dx, dy, dz, nx, ny, nz] = [dx * c + nx * q, dy * c + ny * q, dz * c + nz * q, nx * c - dx * q, ny * c - dy * q, nz * c - dz * q];
+    c = Math.cos(twist); q = Math.sin(twist);
+    [ax, ay, az, nx, ny, nz] = [ax * c - nx * q, ay * c - ny * q, az * c - nz * q, nx * c + ax * q, ny * c + ay * q, nz * c + az * q];
+    const len = Math.min(SEG, L - s);
+    const ex = px + dx * len, ey = py + dy * len, ez = pz + dz * len;
+    const tl = see(px - ax * 90.5, py - ay * 90.5, pz - az * 90.5), tr = see(px + ax * 90.5, py + ay * 90.5, pz + az * 90.5);
+    const bl = see(ex - ax * 90.5, ey - ay * 90.5, ez - az * 90.5), br = see(ex + ax * 90.5, ey + ay * 90.5, ez + az * 90.5);
+    const h = len * k;
+    pen.setTransform((tr[0] - tl[0]) / W, (tr[1] - tl[1]) / W, (bl[0] + br[0] - tl[0] - tr[0]) / 2 / h, (bl[1] + br[1] - tl[1] - tr[1]) / 2 / h, tl[0], tl[1]);
+    const y = (H - L + s) * k, more = Math.min(h + (s + SEG < L ? k : 0), sheet.height - y);   // a little under the next strip, so no seam shows
+    if (more > 0) pen.drawImage(sheet, 0, y, W, more, 0, 0, W, more);
+    const dark = shade(angle(s + len / 2, L, t), s + len / 2);
+    if (dark > 0.002) { pen.fillStyle = `rgba(30, 28, 34, ${dark})`; pen.fillRect(0, 0, W, Math.max(more, 0)); }
+    px = ex; py = ey; pz = ez;
+  }
 }
 
 /* ---------------- printing ---------------- */
@@ -418,7 +459,7 @@ async function finish(t) {
   sizeWall();
   finalEl.classList.add('is-on');
   const to = rc.getBoundingClientRect();
-  const from = segs[0].face.getBoundingClientRect();
+  const from = paper.getBoundingClientRect();
   const k0 = (181 * U) / to.width;
   const dx = from.left - to.left, dy = from.top - to.top;
   paper.style.visibility = 'hidden';
@@ -530,7 +571,11 @@ const sound = (() => {
   let ac = null, out = null, motorGain = null;
   function unlock() {
     if (muted()) return;
-    if (ac) { if (ac.state === 'suspended') ac.resume(); return; }
+    make();
+    if (ac && ac.state === 'suspended') ac.resume();
+  }
+  function make() {
+    if (ac || muted()) return;
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
     ac = new AC();
@@ -623,12 +668,13 @@ const sound = (() => {
     kg.gain.exponentialRampToValueAtTime(0.0001, t + 0.13);
     k.connect(lp).connect(kg).connect(out); k.start(t + 0.105);
   }
+  (window.requestIdleCallback || setTimeout)(() => { try { make(); } catch {} });   // set up while nothing's happening
   return { unlock, motor, beep, shutter, cut };
 })();
 
 addEventListener('resize', (() => {
   let rt;
-  return () => { clearTimeout(rt); rt = setTimeout(() => { if (segs.length) fit(); }, 80); };
+  return () => { clearTimeout(rt); rt = setTimeout(() => { if (sheet) { fit(); drawSheet(); } }, 80); };
 })());
 
 // the back arrow left of the name: back to the page you came from on this site (Home, usually, where

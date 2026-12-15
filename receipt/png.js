@@ -1,15 +1,22 @@
-// Your receipt as a picture, for "Download PNG": the receipt on the page (.rc) drawn onto a canvas
-// piece by piece, each where the browser laid it out, so it matches what you see in every browser.
+// A receipt as a picture, for the paper coming out of the machine and for "Download PNG": a receipt on
+// the page (.rc) drawn onto a canvas piece by piece, each where the browser laid it out, so it matches
+// what you see in every browser.
 
 const WIDTH = 1086;   // px: six times Figma's 181
 
 // rc: the receipt on the page, lying flat. Resolves to a PNG blob
 export async function receiptPng(rc) {
+  const c = await receiptCanvas(rc, WIDTH);
+  return new Promise((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error('no picture'))), 'image/png'));
+}
+
+// the same as a canvas, `width` px wide
+export async function receiptCanvas(rc, width) {
   await document.fonts.ready;
   const box = rc.getBoundingClientRect();
-  const k = WIDTH / box.width;
+  const k = width / box.width;
   const c = document.createElement('canvas');
-  c.width = WIDTH; c.height = Math.round(box.height * k);
+  c.width = width; c.height = Math.round(box.height * k);
   const g = c.getContext('2d');
   g.scale(k, k);
   g.imageSmoothingQuality = 'high';
@@ -48,5 +55,5 @@ export async function receiptPng(rc) {
     }
   }
 
-  return new Promise((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error('no picture'))), 'image/png'));
+  return c;
 }

@@ -190,9 +190,13 @@ body:has(.home) { overflow-x: clip; }
                      9.24px gap under the line peek up above the edge */
   box-sizing: border-box; width: calc(147.84px * var(--k)); padding: calc(12.32px * var(--k)) calc(15.4px * var(--k)); margin-bottom: calc(-1 * var(--hide));
   display: flex; flex-direction: column; align-items: flex-start;
-  background: none; border: 1px solid var(--ink); border-bottom: 0; color: var(--ink); /* no bottom stroke (by request) */ border-radius: calc(5px * var(--k)) calc(5px * var(--k)) 0 0;
+  background: none; border: 1px solid transparent; border-bottom: 0; color: var(--ink); /* the lines are drawn by .settings-outline, where this border sits */
   transform: translateY(0); transition: transform 0.45s cubic-bezier(0.2, 0.9, 0.25, 1.15);
 }
+/* the outline: square corners and slightly wavering lines, drawn by the script under the card in index.html;
+   left, top and right only, no bottom stroke (by request) */
+.settings-outline { position: absolute; left: -0.5px; top: -0.5px; width: calc(100% + 1px); height: calc(100% + 0.5px); overflow: visible; pointer-events: none; }
+.settings-outline path, .settings-line path { fill: none; stroke: var(--ink); stroke-width: 1px; stroke-linecap: round; stroke-linejoin: round; }
 .settings.is-open { transform: translateY(calc(-1 * var(--hide))); }
 .settings-tab {
   width: 100%; margin: 0; padding: 0; border: 0; background: none; color: inherit; text-align: left;
@@ -203,8 +207,8 @@ body:has(.home) { overflow-x: clip; }
 .settings-tab::before { content: ""; position: absolute; inset: calc(-12.32px * var(--k)) calc(-15.4px * var(--k)) -5px; }
 .settings-tab:focus-visible { outline: none; }
 .settings:has(.settings-tab:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px; }
-/* a solid 1px line in cream at 50% (Figma's is dashed; solid by choice) */
-.settings-line { display: block; width: 100%; height: 1px; margin-top: calc(4.62px * var(--k)); background: rgba(244, 241, 235, 0.5); }
+/* a solid 1px line in cream at 50% (Figma's is dashed; solid by choice), wavering like the outline */
+.settings-line { display: block; width: 100%; height: 1px; margin-top: calc(4.62px * var(--k)); overflow: visible; opacity: 0.5; pointer-events: none; }
 .settings-icons { display: flex; align-items: center; justify-content: space-between; width: 100%; height: calc(21px * var(--k)); margin-top: calc(9.24px * var(--k)); opacity: 0; transition: opacity 0.25s ease 0.05s; }
 .settings.is-open .settings-icons { opacity: 1; }
 
@@ -295,6 +299,19 @@ body:has(.home) { overflow-x: clip; }
 .card--commonground .thumb { background: #f54f58; }
 .cg-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; }
 .cg-logo { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: max(46.35%, 220px); max-width: none; height: auto; }
+/* Carpool inside Luma (Figma 927:1993, 558x492): a sunset, the Organizer's Choice badge and a phone running
+   off the bottom. --u is one Figma pixel: it follows the card's shorter fit, so on wide monitors the sky
+   widens and the badge and phone keep their place in the middle */
+.card--rideshare .thumb { background: linear-gradient(180deg, #02437b 0%, #628cb6 34.615%, #ffc39f 87.019%, #fe8201 100%); }
+.card--rideshare .thumb > * { --u: min(100cqw / 558, 100cqh / 492); position: absolute; left: 50%; translate: -50% 0; }
+.rs-phone { top: calc(138 * var(--u)); width: calc(323 * var(--u)); max-width: none; height: auto; }
+.rs-badge {
+  --b: max(var(--u), 0.85px); /* the badge shrinks less than the rest on phones, to stay readable */
+  top: calc(68 * var(--u)); display: flex; align-items: center; gap: calc(5.737 * var(--b));
+  font: 400 calc(11.473 * var(--b))/1.22 var(--font-body); color: rgb(244 241 235 / 0.5); text-align: center; white-space: nowrap;
+}
+.rs-badge img { width: calc(10.654 * var(--b)); height: calc(27.791 * var(--b)); max-width: none; }
+.rs-badge img:last-child { transform: scaleX(-1); }
 /* hover: the thumbnail shrinks a little and the tag fades up into place */
 .home .card:is(:hover, :focus-visible) .thumb { transform: scale(0.985); }
 .home .card:focus-visible { outline: var(--focus-ring); outline-offset: 3px; }

@@ -26,30 +26,23 @@ button { font: inherit; color: inherit; }
 .site-nav { position: fixed; top: 0; left: 0; right: 0; z-index: 10; zoom: var(--s, 1); --nav-focus: currentColor; }
 
 
-/* ---- the steps: one at a time in the middle of the window, each drifting in from blurred ---- */
+/* ---- the steps: one at a time in the middle of the window, each fading in ---- */
 .rp { position: fixed; inset: 0; }
 .step {
   position: absolute; inset: 0;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 15px;
   padding: 100px 20px;
-  opacity: 0; filter: blur(6px); translate: 0 6px; visibility: hidden;
-  transition: opacity 0.6s ease, filter 0.7s ease, translate 0.8s var(--ease-out), visibility 0s 0.7s;
+  opacity: 0; visibility: hidden; /* no blur: blurring the whole window is slow on some computers */
+  transition: opacity 0.2s ease, visibility 0s 0.2s;
 }
 body[data-step="ask"] .step[data-for="ask"],
 body[data-step="camera"] .step[data-for="camera"],
 body[data-step="count"] .step[data-for="count"],
 body[data-step="print"] .step[data-for="print"] {
-  opacity: 1; filter: none; translate: 0 0; visibility: visible;
-  transition: opacity 0.8s ease 0.2s, filter 0.9s ease 0.2s, translate 1s var(--ease-out) 0.2s, visibility 0s;
+  opacity: 1; visibility: visible;
+  transition: opacity 0.2s ease, visibility 0s;
 }
-/* the machine: sharp from its first frame, only a quick fade. Blurring it in meant re-blurring the
-   whole window with the paper's 3D strips every frame, and it hung there blurred before printing */
-.step[data-for="print"] { filter: none; translate: none; }
-body[data-step="print"] .step[data-for="print"] { transition: opacity 0.2s ease; }
-/* drawn ahead of time during the countdown, too faint to see (receipt.js, warmUp) */
-.stage.is-warm { visibility: visible; opacity: 0.004; transition: none; }
 /* arriving from About: the question is simply there, no fade, blur or drift (instant, by request) */
-.step[data-for="ask"] { filter: none; translate: none; }
 body[data-step="ask"] .step[data-for="ask"] { transition: none; }
 
 /* the questionnaire (Figma 831:762): a 200px box, 16px padding, a 0.8px black rule round it, a
@@ -86,10 +79,10 @@ body[data-step="ask"] .step[data-for="ask"] { transition: none; }
   display: inline-flex; align-items: center; gap: 5px;
   padding: 0; border: 0; background: none; cursor: pointer;
   font: 400 14px/1.313 var(--font-body); color: var(--ink);
-  opacity: 0; filter: blur(4px); translate: 0 -4px; pointer-events: none;
-  transition: opacity 0.4s ease, filter 0.4s ease, translate 0.5s var(--ease-out);
+  opacity: 0; pointer-events: none; /* sharp as soon as it shows: a blur here could hang half-finished */
+  transition: opacity 0.12s ease;
 }
-.go.is-on { opacity: 1; filter: none; translate: 0 0; pointer-events: auto; }
+.go.is-on { opacity: 1; pointer-events: auto; }
 .go-arrow { display: block; width: 10px; height: 10px; fill: none; stroke: currentColor; stroke-width: 0.625; stroke-linecap: round; stroke-linejoin: round; transition: translate 0.25s var(--ease-out); }
 .go:hover .go-arrow, .go:focus-visible .go-arrow { translate: 4px 0; }
 .go:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 2px; }
@@ -99,8 +92,8 @@ body[data-step="ask"] .step[data-for="ask"] { transition: none; }
 .count { font: 400 30px/1.313 var(--font-mono); text-align: center; min-width: 1ch; }
 .count.tick { animation: tick 0.95s var(--ease-out) both; }
 @keyframes tick {
-  0% { opacity: 0; scale: 0.7; filter: blur(4px); }
-  18% { opacity: 1; scale: 1.08; filter: none; }
+  0% { opacity: 0; scale: 0.7; }
+  18% { opacity: 1; scale: 1.08; }
   32% { scale: 1; }
   80% { opacity: 1; }
   100% { opacity: 0.15; scale: 0.96; }
@@ -115,17 +108,13 @@ body[data-step="ask"] .step[data-for="ask"] { transition: none; }
    150.46 of 280), so the machine sits that much left: the paper hangs in the middle of the window, and
    the receipt then comes off it to the middle without a shift sideways */
 .stage .machine { translate: calc(-10.46 * var(--u)) 0; }
-.stage .machine {
-  /* the paper leans out of the slot towards you: the camera sits a little above the slot */
-  perspective: calc(620 * var(--u));
-  perspective-origin: 54% 10%;
-}
+
 .stage .m-btn { cursor: default; }
 /* printed: the machine goes, leaving the receipt */
 .stage.is-leaving .m-aura, .stage.is-leaving .m-body, .stage.is-leaving .m-panel,
 .stage.is-leaving .m-slot, .stage.is-leaving .m-btn, .stage.is-leaving .m-shadow {
-  opacity: 0; filter: blur(6px); translate: 0 calc(-6 * var(--u));
-  transition: opacity 0.9s ease, filter 0.9s ease, translate 1.1s var(--ease-out);
+  opacity: 0; translate: 0 calc(-6 * var(--u));
+  transition: opacity 0.9s ease, translate 1.1s var(--ease-out);
 }
 /* the green glow round the light breathes with an animation, which a plain fade can't override: it
    fades out with its own animation instead, and the light and its halo stop pulsing */
@@ -133,26 +122,13 @@ body[data-step="ask"] .step[data-for="ask"] { transition: none; }
 .stage.is-leaving .m-btn img, .stage.is-leaving .m-btn::before, .stage.is-leaving .m-btn::after { animation: none; opacity: 0; }
 @keyframes glowOut { to { opacity: 0; } }
 
-/* the paper: hinged strips, each a window on its own copy of the receipt; receipt.js rotates each
-   hinge so together they bend like paper. It comes out of the slot line (Group 4's 177px dark line,
-   centre 150.46, 22.503); the 181px receipt is centred on it. */
+/* the paper: a canvas (receipt.js) that comes out of the slot line (Group 4's 177px dark line, centre
+   150.46, 22.503); the 181px receipt is centred on it. */
 .paper {
   position: absolute; left: calc(59.96 * var(--u)); top: calc(22.503 * var(--u));
   width: calc(181 * var(--u)); height: 0;
-  transform-style: preserve-3d;
   z-index: 3; pointer-events: none;
 }
-.seg { position: absolute; left: 0; top: 0; width: 100%; transform-origin: 50% 0; transform-style: preserve-3d; }
-.seg .seg { top: var(--h); }
-.face { position: absolute; left: 0; top: 0; width: 100%; height: 0; overflow: hidden; background: #fff; }
-/* light and shade across a strip: --a0 at its top edge, --a1 at its bottom */
-.face::after {
-  content: ""; position: absolute; inset: 0; pointer-events: none;
-  background: linear-gradient(rgba(30, 28, 34, var(--a0, 0)), rgba(30, 28, 34, var(--a1, 0)));
-}
-/* no layer of its own (no will-change, a 2D translate): each strip, its print and its shading
-   are drawn as one piece, so no unshaded white shows at the seams between strips */
-.face > .rc { position: absolute; left: 0; top: 0; }
 
 /* Figma 833:140: "Your photo will be displayed on a receipt wall", centred, its top 63px above the
    bottom of the page, Instrument Sans 14px at 50% */
