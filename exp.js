@@ -160,6 +160,7 @@ if ("IntersectionObserver" in window && !still.matches) {
     from = item; byKey = key;
     sheet.replaceChildren(tpl.content.cloneNode(true));
     sheet.querySelectorAll(".ev-related").forEach(slider);
+    sheet.querySelectorAll(".ev-film").forEach(film);
     view.setAttribute("aria-label", item.querySelector("figcaption")?.textContent.trim() || "Experiment");
     view.classList.remove("is-closing");
     // focus the sheet itself (not its first link, which showModal would pick and, the sheet being still
@@ -172,6 +173,8 @@ if ("IntersectionObserver" in window && !still.matches) {
   const close = () => {
     if (!view?.open || view.classList.contains("is-closing")) return;
     play("close");
+    stopFilm?.(); // and the film goes quiet straight away
+    stopFilm = null;
     const done = () => {
       view.close(); view.classList.remove("is-closing"); sheet.replaceChildren();
       // closing hands focus back to the piece; after a click or tap that would light up its focus ring
@@ -182,6 +185,57 @@ if ("IntersectionObserver" in window && !still.matches) {
     view.classList.add("is-closing"); // drop down, then close
     setTimeout(done, 290);
   };
+  // a film, streamed from Mux: nothing loads until you press play. Safari (and every iPhone
+  // browser) plays the stream by itself; the others get hls.js (vendor/), fetched only then. (Chrome
+  // says it can too, but stumbles on this stream.) The still stays up, its button pulsing, until the
+  // film is really moving.
+  let stopFilm = null;
+  function film(box) {
+    const video = box.querySelector("video"), btn = box.querySelector(".ev-play");
+    const url = `https://stream.mux.com/${box.dataset.mux}.m3u8`;
+    let hls = null, loaded = false, stopped = false;
+    const reset = () => { box.classList.remove("is-playing", "is-loading"); video.controls = false; };
+    const start = () => video.play().catch(() => { if (!stopped) reset(); }); // couldn't start: the play button comes back
+    const viaHls = async () => {
+      try {
+        if (!window.Hls) await new Promise((ok, no) => {
+          const s = document.createElement("script");
+          s.src = "vendor/hls.min.js"; s.onload = ok; s.onerror = () => { s.remove(); no(); };
+          document.head.append(s);
+        });
+        if (stopped) return;
+        if (!window.Hls.isSupported()) throw 0;
+        hls = new window.Hls();
+        hls.on(window.Hls.Events.ERROR, (_, d) => { if (d.fatal) { hls.destroy(); hls = null; loaded = false; reset(); } });
+        hls.loadSource(url);
+        hls.attachMedia(video);
+        start();
+      } catch { loaded = false; reset(); }
+    };
+    btn.addEventListener("click", () => {
+      if (box.classList.contains("is-loading")) return;
+      box.classList.add("is-loading");
+      if (loaded) { start(); return; }
+      loaded = true;
+      if (navigator.vendor.startsWith("Apple") && video.canPlayType("application/vnd.apple.mpegurl")) {
+        video.onerror = () => { video.onerror = null; video.removeAttribute("src"); viaHls(); };
+        video.src = url;
+        video.play().catch((e) => { if (!stopped && e.name === "NotAllowedError") reset(); });
+      } else viaHls();
+    });
+    video.addEventListener("playing", () => {
+      if (!box.classList.contains("is-loading")) return;
+      box.classList.replace("is-loading", "is-playing");
+      video.controls = true;
+      video.focus({ preventScroll: true });
+    });
+    video.addEventListener("ended", () => {
+      if (document.fullscreenElement === video) document.exitFullscreen().catch(() => {});
+      video.currentTime = 0;
+      reset();
+    });
+    stopFilm = () => { stopped = true; video.onerror = null; video.pause(); hls?.destroy(); };
+  }
   // related works: one piece at a time; the arrows (or a swipe) move along, and at either end only
   // the arrow that goes somewhere shows
   function slider(box) {

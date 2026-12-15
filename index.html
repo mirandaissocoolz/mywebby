@@ -245,9 +245,9 @@
       <li class="exp" id="e-1st-year">
         <button class="exp-row" type="button" aria-expanded="false" aria-controls="exp-1st-year"><span class="exp-caret" aria-hidden="true"><span></span></span>1st Year<img loading="lazy" decoding="async" class="open-me" src="assets/home/open-me.svg" width="84" height="17" alt="" aria-hidden="true"></button>
         <div class="fold" id="exp-1st-year" inert><div class="fold-inner"><div class="exp-strip" style="--h:450px"><div class="exp-items">
-          <figure class="exp-item"><div class="exp-img" style="aspect-ratio:684/450"><img src="assets/home/exp/magazine.webp" alt="Personal magazine spreads" loading="lazy" decoding="async"></div><figcaption>Personal Magazine, <span>2026</span></figcaption></figure>
-          <figure class="exp-item"><div class="exp-img" style="aspect-ratio:1/1"><img src="assets/home/exp/jooyeon.webp" alt="Jooyeon brand identity logo" loading="lazy" decoding="async"></div><figcaption>Brand Identity, <span>2026</span></figcaption></figure>
-          <figure class="exp-item"><div class="exp-img" style="aspect-ratio:810/450"><img src="assets/home/exp/tense.webp" alt="Still from the short film Tense: a clock on a shelf" loading="lazy" decoding="async"></div><figcaption>TENSE, <span>2026</span></figcaption></figure>
+          <figure class="exp-item" data-open="exp-magazine" tabindex="0" role="button" aria-haspopup="dialog" aria-label="Open Personal Magazine"><div class="exp-img" style="aspect-ratio:684/450"><img src="assets/home/exp/magazine.webp" alt="Personal magazine spreads" loading="lazy" decoding="async"></div><figcaption>Personal Magazine, <span>2026</span></figcaption></figure>
+          <figure class="exp-item" data-open="exp-brand-identity" tabindex="0" role="button" aria-haspopup="dialog" aria-label="Open Brand Identity"><div class="exp-img" style="aspect-ratio:1/1"><img src="assets/home/exp/jooyeon.webp" alt="Jooyeon brand identity logo" loading="lazy" decoding="async"></div><figcaption>Brand Identity, <span>2026</span></figcaption></figure>
+          <figure class="exp-item" data-open="exp-tense" tabindex="0" role="button" aria-haspopup="dialog" aria-label="Open TENSE"><div class="exp-img" style="aspect-ratio:810/450"><img src="assets/home/exp/tense.webp" alt="Still from the short film Tense: a clock on a shelf" loading="lazy" decoding="async"></div><figcaption>TENSE, <span>2026</span></figcaption></figure>
         </div><span class="exp-fade" aria-hidden="true"></span><button class="exp-next" type="button" aria-label="Next"><span></span></button></div></div></div>
       </li>
       <li class="exp" id="e-other">
@@ -464,6 +464,84 @@
   <div class="ev-body">
     <p class="ev-tools">Tools <span>Figma, Netnet</span></p>
     <img class="ev-final" src="assets/home/exp/materialism/final.webp" width="1184" height="779" alt="Materialism website: a grid of the things I own, sorted into technology, books, skincare and other">
+  </div>
+</template>
+
+<template id="exp-magazine">
+  <header class="ev-head">
+    <div class="ev-title-row">
+      <h2 class="ev-title">Personal Magazine, <span>2026</span></h2>
+    </div>
+    <hr class="ev-rule">
+  </header>
+  <div class="ev-body">
+    <p class="ev-tools">Tools <span>Photoshop, InDesign</span></p>
+    <img class="ev-final" src="assets/home/exp/magazine/final.webp" width="1184" height="779" alt="Personal magazine: the Timeless front cover, and an Adobe ad on the back, the new era of technology">
+    <section class="ev-section ev-related" aria-roledescription="carousel" aria-label="Related works">
+      <h3>Related Works</h3>
+      <hr class="ev-rule">
+      <div class="ev-slides">
+        <div class="ev-track">
+          <img src="assets/home/exp/magazine/spread-1.webp" width="1184" height="786" alt="Magazine spread: a portrait at a desk, beside The 1990s, Introduction and Creative Process" data-name="Spread 1" loading="lazy">
+          <img src="assets/home/exp/magazine/spread-2.webp" width="1184" height="786" alt="Magazine spread: a portrait in blue sunglasses with a banana for a phone, above Course Themes &amp; Design Principles and Design Tools and Techniques" data-name="Spread 2" loading="lazy">
+        </div>
+      </div>
+      <div class="ev-slide-bar">
+        <p class="ev-slide-name" aria-live="polite"></p>
+        <div class="ev-pager">
+          <button type="button" class="ev-prev" aria-label="Previous"><img src="assets/home/exp/caret.svg" width="15" height="15" alt=""></button>
+          <span class="ev-count"></span>
+          <button type="button" class="ev-next" aria-label="Next"><img src="assets/home/exp/caret.svg" width="15" height="15" alt=""></button>
+        </div>
+      </div>
+    </section>
+  </div>
+</template>
+
+<template id="exp-brand-identity">
+  <header class="ev-head">
+    <div class="ev-title-row">
+      <h2 class="ev-title">Brand Identity, <span>2026</span></h2>
+    </div>
+    <hr class="ev-rule">
+  </header>
+  <div class="ev-body">
+    <p class="ev-tools">Tools <span>Illustrator</span></p>
+    <img class="ev-final" src="assets/home/exp/brand-identity/final.webp" width="1184" height="1184" alt="Jooyeon logo: a girl in a white cat hat, outlined in pink">
+    <section class="ev-section ev-related" aria-roledescription="carousel" aria-label="Related works">
+      <h3>Related Works</h3>
+      <hr class="ev-rule">
+      <div class="ev-slides">
+        <div class="ev-track">
+          <img src="assets/home/exp/brand-identity/poster.webp" width="1184" height="1830" alt="Rooted Anywhere poster: hello, i’m yoo jooyeon, with flowers for Korea, Indonesia and Canada" data-name="Poster" loading="lazy">
+        </div>
+      </div>
+      <div class="ev-slide-bar">
+        <p class="ev-slide-name" aria-live="polite"></p>
+        <div class="ev-pager">
+          <button type="button" class="ev-prev" aria-label="Previous"><img src="assets/home/exp/caret.svg" width="15" height="15" alt=""></button>
+          <span class="ev-count"></span>
+          <button type="button" class="ev-next" aria-label="Next"><img src="assets/home/exp/caret.svg" width="15" height="15" alt=""></button>
+        </div>
+      </div>
+    </section>
+  </div>
+</template>
+
+<template id="exp-tense">
+  <header class="ev-head">
+    <div class="ev-title-row">
+      <h2 class="ev-title">TENSE, <span>2026</span></h2>
+    </div>
+    <hr class="ev-rule">
+  </header>
+  <div class="ev-body">
+    <p class="ev-tools">Tools <span>CapCut</span></p>
+    <!-- the film streams from Mux (data-mux is its public playback ID); exp.js plays it -->
+    <div class="ev-film" data-mux="h1yVtarwb3rAYoA4tigPnsoIoe2dkeO6F6ZpwYUlTVA">
+      <video class="ev-final" width="1920" height="1080" playsinline preload="none" aria-label="TENSE, a short film"></video>
+      <button class="ev-play" type="button" aria-label="Play TENSE"><img src="assets/home/exp/tense/poster.webp" width="1184" height="666" alt=""><span aria-hidden="true"><svg viewBox="0 0 24 24" width="38" height="38"><path d="M8 5.5v13l10.5-6.5z"/></svg></span></button>
+    </div>
   </div>
 </template>
 

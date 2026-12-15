@@ -368,9 +368,7 @@ body:has(.home) { overflow-x: clip; }
    .is-back) both move to the left and the arrow points back */
 .exp-fade, .exp-next { position: absolute; transition: opacity 0.3s ease; }
 .exp-fade { z-index: 1; top: 0; right: 0; bottom: 0; width: 256px; pointer-events: none; background: linear-gradient(to left, var(--bg), rgba(20, 20, 25, 0)); }
-.exp-next {
-  z-index: 2; right: 17px; top: calc(var(--h) / 2); width: 42px; height: 42px; margin-top: -21px; padding: 0; border: 0; border-radius: 50%;
-  display: block; cursor: pointer;
+.exp-next, .ev-play > span {
   /* the glass of About's award arrow (about.css .award-next) */
   background:
     radial-gradient(circle at 30% 26%, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0) 55%),
@@ -384,6 +382,10 @@ body:has(.home) { overflow-x: clip; }
     inset -6px -8px 16px rgba(255, 255, 255, 0.07),
     inset 5px 6px 14px rgba(0, 0, 0, 0.12),
     0 2px 10px rgba(0, 0, 0, 0.18);
+}
+.exp-next {
+  z-index: 2; right: 17px; top: calc(var(--h) / 2); width: 42px; height: 42px; margin-top: -21px; padding: 0; border: 0; border-radius: 50%;
+  display: block; cursor: pointer;
   transition: opacity 0.3s ease, transform 0.2s ease;
 }
 .exp-next > span {
@@ -535,7 +537,7 @@ html:has(.exp-view[open]) { overflow: hidden; }
 /* the header: the name and year (at 50%) with the "Link to Luma" chip at the right, then a rule */
 .ev-head { display: flex; flex-direction: column; gap: 10px; }
 .ev-title-row { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
-.ev-title { margin: 0; font: 400 20px/normal var(--font-body); }
+.ev-title { margin: 0; font: 400 18px/normal var(--font-body); }
 .ev-title span, .ev-tools, .ev-section h3 { color: rgb(244 241 235 / 0.5); }
 .ev-link {
   display: flex; flex: none; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 7px;
@@ -548,6 +550,7 @@ html:has(.exp-view[open]) { overflow: hidden; }
 .ev-link:hover img { opacity: 1; }
 .ev-link:focus-visible, .ev-section p a:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
 .ev-rule { width: 100%; height: 0; margin: 0; border: 0; border-top: 1px solid rgb(244 241 235 / 0.5); }
+.ev-related .ev-rule { border-top-color: rgb(244 241 235 / 0.2); } /* the one under "Related Works" is fainter */
 /* the work: the tools, the final design full width, the earlier versions side by side, my thoughts */
 .ev-body { display: flex; flex-direction: column; gap: 20px; }
 .ev-body :is(img, video) { display: block; width: 100%; height: auto; }
@@ -565,6 +568,23 @@ html:has(.exp-view[open]) { overflow: hidden; }
 .ev-section p a:hover { text-decoration-color: rgb(244 241 235 / 0.4); text-underline-offset: 5px; transform: scale(0.95); }
 .ev-pair { display: flex; gap: 20px; }
 .ev-pair img { flex: 1 1 0; min-width: 0; }
+/* a film (TENSE): a still from it with a glass play button in the middle, lying over the video. Click
+   and it plays right there, with the browser's own controls; at the end the still comes back (exp.js) */
+.ev-film { position: relative; }
+.ev-film video { aspect-ratio: 16 / 9; background: #000; }
+.ev-play { position: absolute; inset: 0; display: block; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; transition: opacity 0.3s ease, visibility 0.3s; }
+.ev-play > img { height: 100%; object-fit: cover; }
+.ev-play > span {
+  position: absolute; left: 50%; top: 50%; width: 64px; height: 64px; margin: -32px 0 0 -32px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center; transition: transform 0.2s ease;
+}
+.ev-play svg { display: block; fill: var(--ink); stroke: var(--ink); stroke-width: 1.5; stroke-linejoin: round; }
+.ev-play:hover > span { transform: scale(1.06); }
+.ev-play:focus-visible { outline: var(--focus-ring); outline-offset: 3px; }
+.ev-film.is-loading .ev-play > span { animation: ev-wait 0.9s ease-in-out infinite alternate; }
+@keyframes ev-wait { to { opacity: 0.45; } }
+.ev-film.is-playing .ev-play { opacity: 0; visibility: hidden; }
+.ev-film video:focus-visible { outline: none; } /* focus lands here as it starts; the controls show their own */
 /* related works (Figma 895:1761): a label and rule, then one piece at a time, sliding sideways.
    Under it, the piece's name and "‹ 2/4 ›": tap an arrow (or swipe) to move; on the first or last
    piece only the arrow that goes somewhere shows. */
@@ -588,12 +608,12 @@ html:has(.exp-view[open]) { overflow: hidden; }
   /* phone scrollbars float over the content, so no lane is kept for one */
   /* a clear band of dimmed page on every side (most at top and bottom) to tap to close it */
   .ev-sheet { --sb: 0px; width: calc(100% - 48px); max-height: calc(100dvh - 2 * max(72px, 12dvh)); padding: 24px; gap: 16px; border-radius: 20px; }
-  .ev-title { font-size: 18px; }
   .ev-pair { gap: 12px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .ev-sheet, .exp-view.is-closing .ev-sheet, .ev-head, .ev-body > * { animation: none; }
   .ev-track { transition: none; }
+  .ev-film.is-loading .ev-play > span { animation: none; opacity: 0.6; }
   .exp-view::backdrop, .exp-view.is-closing::backdrop { animation: none; }
 }
 
