@@ -16,6 +16,8 @@
 import { tryDither } from './dither.js';
 import { saveReceipt } from './save.js';
 import { showWall, fmt } from './wall.js';
+import { receiptPng } from './png.js';
+import { confetti } from '/confetti.js';
 
 const body = document.body;
 const stage = document.querySelector('.stage');
@@ -167,7 +169,10 @@ async function toPrint(shot, shutter) {
   await document.fonts.ready;
   measure();
   fit();
-  if (shot) await shadePhoto(shot);
+  if (shot) {
+    await new Promise((res) => requestAnimationFrame(() => setTimeout(res)));   // let the dark paint first
+    await shadePhoto(shot);
+  }
   // onto the receipt wall; the visitor number comes back while it prints (the header prints last)
   saved = saveReceipt(photoSrc, times);
   saved.then((n) => { if (n) setNumber(n); });
@@ -175,9 +180,10 @@ async function toPrint(shot, shutter) {
   draw(0);
   if (!running) { running = true; requestAnimationFrame(tick); }
 
-  await wait(shutter ? 450 : 700);
+  // no waiting about: the machine's there straight after the shutter and starts feeding as it fades in
+  if (!shutter) await wait(300);
   go('print');
-  await wait(reduced ? 300 : 1300);
+  await wait(300);
   print();
 }
 
@@ -223,7 +229,7 @@ function fit() {
   U = Math.max(0.8, Math.min(FINAL_U, (w * 0.7) / 280, (h - 200) / tall));
   stage.style.setProperty('--u', U + 'px');
   stage.style.setProperty('--top', Math.max(90, (h - tall * U) / 2 + 20) + 'px');
-  if (finalRc.firstChild) finalRc.style.setProperty('--u', finalScale() + 'px');
+  if (finalRc.querySelector('.rc')) finalRc.style.setProperty('--u', finalScale() + 'px');
   sizeWall();
 }
 // the receipt in the middle: Figma's 272px, smaller if the window's too short for it and the button
@@ -327,7 +333,7 @@ function tick(now) {
       // thermal printers feed in quick line-by-line bursts, not at a smooth speed
       const step = 0.5 + 0.5 * Math.sin(t * Math.PI * 2 * 7);
       const v = (H / PRINT_S) * (0.45 + 0.85 * step);
-      const ease = Math.min(1, (L - STUB + 4) / 14);   // the first few lines start slowly
+      const ease = Math.min(1, (L - STUB + 9) / 14);   // the first line or two start slowly
       L = Math.min(H, L + v * dt * ease);
       if (L >= H) finish(t);
     }
@@ -362,7 +368,7 @@ async function finish(t) {
   // …then a flat copy takes its place and comes to the middle
   const rc = makeReceipt();
   rc.style.transformOrigin = '0 0';
-  finalRc.append(rc);
+  finalRc.prepend(rc);
   finalRc.style.setProperty('--u', finalScale() + 'px');
   sizeWall();
   finalEl.classList.add('is-on');
@@ -423,6 +429,25 @@ function glide(y, ms) {
   };
   requestAnimationFrame(step);
 }
+
+/* ---------------- Download PNG (Figma 916:215) ---------------- */
+
+const dl = document.querySelector('.final .download');
+let saving = false;
+dl.addEventListener('click', async () => {
+  const rc = finalRc.querySelector('.rc');
+  if (!rc || saving) return;
+  saving = true;
+  confetti();   // as when the resume's downloaded
+  try {
+    const url = URL.createObjectURL(await receiptPng(rc));
+    const a = document.createElement('a');
+    a.href = url; a.download = 'mirandaissoocool receipt.png';
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  } catch (e) { console.warn('receipt download:', e); }
+  saving = false;
+});
 
 /* ---------------- your photo, through the Figma "Receipt print" shader (dither.js) ---------------- */
 

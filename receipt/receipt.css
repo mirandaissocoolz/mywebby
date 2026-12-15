@@ -42,6 +42,8 @@ body[data-step="print"] .step[data-for="print"] {
   opacity: 1; filter: none; translate: 0 0; visibility: visible;
   transition: opacity 0.8s ease 0.2s, filter 0.9s ease 0.2s, translate 1s var(--ease-out) 0.2s, visibility 0s;
 }
+/* the machine comes in quicker, so the printing starts right after the photo */
+body[data-step="print"] .step[data-for="print"] { transition: opacity 0.35s ease, filter 0.4s ease, translate 0.5s var(--ease-out), visibility 0s; }
 /* arriving from About: the question is simply there, no fade, blur or drift (instant, by request) */
 .step[data-for="ask"] { filter: none; translate: none; }
 body[data-step="ask"] .step[data-for="ask"] { transition: none; }
@@ -167,6 +169,22 @@ body[data-step="ask"] .step[data-for="ask"] { transition: none; }
 .final-rc { --u: 1.5028px; position: relative; }
 .final-rc > .rc { box-shadow: 0 calc(10 * var(--u)) calc(30 * var(--u)) rgba(0, 0, 0, 0.28); transition: box-shadow 0.8s ease; }
 .final.is-landed .final-rc > .rc { box-shadow: 0 calc(4 * var(--u)) calc(16 * var(--u)) rgba(0, 0, 0, 0.18); }
+
+/* Figma 916:215: "Download PNG" 10 (Figma px) under the receipt, in the middle: Resume's download link
+   (resume.css), in cream. Out of the flow, so the receipt itself stays in the middle of the window */
+.download {
+  position: absolute; left: 50%; top: calc(100% + 10 * var(--u)); translate: -50% 0;
+  display: inline-flex; align-items: center; gap: 3px; white-space: nowrap;
+  padding: 0; border: 0; background: none; cursor: pointer;
+  font: 400 14px/normal var(--font-body); color: var(--cream);
+  opacity: 0; visibility: hidden; transition: opacity 0.2s ease;
+}
+.download::before { content: ""; position: absolute; inset: -10px; } /* a bigger target for fingers */
+.final.is-landed .download { opacity: 0.5; visibility: visible; animation: dlIn 0.6s ease; }
+.final.is-landed .download:is(:hover, :active, :focus-visible) { opacity: 1; }
+.download:focus-visible { outline: 2px solid var(--cream); outline-offset: 3px; border-radius: 2px; }
+.dl-icon { display: block; flex: none; }
+@keyframes dlIn { from { opacity: 0; } }
 
 /* ---- Figma 839:120: the receipt wall. Once yours has landed the page scrolls: yours stays in the
    middle of the first screen, and under it everyone else's, Figma's 181px, 100px apart, four to a

@@ -29,9 +29,10 @@ body:has(.home) { overflow-x: clip; }
 /* "magical"'s line doesn't draw on: it's simply there from the start */
 .ul-armed .hd-magical .ul path { stroke-dasharray: none; stroke-dashoffset: 0; opacity: 1; transition: none; }
 
-/* ---- headline and intro (Figma 722:1117): 200px in, 20px apart, the paragraph as wide as the
+/* ---- headline and intro (Figma 722:1117): 226px in, level with the "Projects" heading below (50px
+   padding + 128px list + 48px gap, see .projects), 20px apart, the paragraph as wide as the
    headline's 428px ---- */
-.hd-text { position: relative; z-index: 2; display: flex; flex-direction: column; gap: 20px; padding: 0 200px; }
+.hd-text { position: relative; z-index: 2; display: flex; flex-direction: column; gap: 20px; padding: 0 226px; }
 /* its top level with the point of the unicorn's face (299.2px down the 771px-high drawing, which
    fills the header: index.html), out of the flow so the nav and fun features keep their edges */
 @media (min-width: 801px) { .hd-text { position: absolute; left: 0; top: calc(var(--hd-h, 771px) * 299.2 / 771); } }
@@ -409,7 +410,7 @@ body:has(.home) { overflow-x: clip; }
 @media (max-width: 800px) {
   .page.home { padding: 0; gap: 0; }
   .hd { height: auto; justify-content: flex-start; } /* as tall as the text, the 50px gap and the unicorn */
-  .hd-text { padding: 0 20px; margin-top: 72px; gap: 16px; }
+  .hd-text { padding: 0 30px; margin-top: 72px; gap: 16px; } /* level with "Projects" */
   .hd-text h1 { width: auto; max-width: 340px; font-size: 26px; }
   .hd-text p { width: auto; max-width: 320px; font-size: 15px; }
   .hd-settings { display: none; } /* no fun features on phones (by request) */
