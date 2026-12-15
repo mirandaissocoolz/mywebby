@@ -46,6 +46,8 @@ body[data-step="print"] .step[data-for="print"] {
    whole window with the paper's 3D strips every frame, and it hung there blurred before printing */
 .step[data-for="print"] { filter: none; translate: none; }
 body[data-step="print"] .step[data-for="print"] { transition: opacity 0.2s ease; }
+/* drawn ahead of time during the countdown, too faint to see (receipt.js, warmUp) */
+.stage.is-warm { visibility: visible; opacity: 0.004; transition: none; }
 /* arriving from About: the question is simply there, no fade, blur or drift (instant, by request) */
 .step[data-for="ask"] { filter: none; translate: none; }
 body[data-step="ask"] .step[data-for="ask"] { transition: none; }

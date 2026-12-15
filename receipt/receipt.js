@@ -126,6 +126,7 @@ async function takePhoto() {
   try { await video.play(); } catch {}
 
   go('count');
+  warmUp();
   await wait(500);
   for (const n of [3, 2, 1]) {
     countEl.textContent = n;
@@ -166,10 +167,12 @@ async function toPrint(shot, shutter) {
   body.classList.add('is-dark');
   go('dark');
 
-  fillReceipt(!!shot);
-  await document.fonts.ready;
-  measure();
-  fit();
+  if (!segs.length) {   // no countdown, so nothing's warmed up yet
+    fillReceipt(!!shot);
+    await document.fonts.ready;
+    measure();
+    fit();
+  }
   if (shot) {
     await new Promise((res) => requestAnimationFrame(() => setTimeout(res)));   // let the dark paint first
     await shadePhoto(shot);
@@ -177,15 +180,50 @@ async function toPrint(shot, shutter) {
   // onto the receipt wall; the visitor number comes back while it prints (the header prints last)
   saved = saveReceipt(photoSrc, times);
   saved.then((n) => { if (n) setNumber(n); });
-  build();
+  if (segs.length) {
+    for (const ph of paper.querySelectorAll('.rc-photo')) { ph.src = photoSrc; ph.alt = 'Your photo'; }
+  } else build();
+  stage.classList.add('is-warm');
   draw(0);
   if (!running) { running = true; requestAnimationFrame(tick); }
 
   // no waiting about: the machine's there straight after the shutter and starts feeding as it fades in
   if (!shutter) await wait(300);
-  // and already feeding as it appears, so the machine never sits there still
+  // and already feeding as it appears, so the machine never sits there still. If the screen is stuck
+  // (the camera closing, a slow first draw), it stays dark till it's moving again
+  await smoothFrames();
   print();
   go('print');
+}
+
+// the machine and paper, drawn once during the countdown, next to invisible (.is-warm): the first time
+// is the slow one for the browser, and this way it's done before the photo's even taken
+async function warmUp() {
+  fillReceipt(true);
+  await document.fonts.ready;
+  measure();
+  fit();
+  build();
+  stage.classList.add('is-warm');
+  for (const out of [20, 60, 120, H]) {
+    L = out; draw(0);
+    await new Promise((res) => requestAnimationFrame(res));
+  }
+  L = STUB; draw(0);
+}
+
+// resolves once the screen has drawn a few frames in a row on time (or after 3s, whatever happens)
+function smoothFrames(need = 6, max = 3000) {
+  return new Promise((res) => {
+    const t0 = performance.now();
+    let prev = t0, good = 0;
+    const f = (now) => {
+      good = now - prev < 45 ? good + 1 : 0;
+      prev = now;
+      if (good >= need || now - t0 > max) res(); else requestAnimationFrame(f);
+    };
+    requestAnimationFrame(f);
+  });
 }
 
 /* ---------------- the receipt: your time on each page, your photo ---------------- */
@@ -317,6 +355,7 @@ function draw(t) {
 /* ---------------- printing ---------------- */
 
 let last = 0;
+let humming = false;      // the printer's sound is on: never before there's paper coming out
 function tick(now) {
   if (!running) return;
   const t = now / 1000;
@@ -324,6 +363,8 @@ function tick(now) {
   last = t;
 
   if (phase === 'printing') {
+    if (L > 22) humming = true;
+    if (humming && !paused) sound.motor(true);   // every frame: if the screen ever sticks, the sound stops with it
     if (!paused && pauseUntil === 0 && PHOTO_END > 0 && L >= PHOTO_END - 0.5 && !reduced) {
       // a breath before the photo, like the printer is thinking about it
       paused = true; pauseUntil = t + 0.38; L = PHOTO_END - 0.5;
@@ -331,7 +372,7 @@ function tick(now) {
     }
     if (paused && t >= pauseUntil) {
       paused = false; pauseUntil = -1;
-      machine.classList.add('is-feeding'); sound.motor(true);
+      machine.classList.add('is-feeding');
     }
     if (!paused) {
       // thermal printers feed in quick line-by-line bursts, not at a smooth speed
@@ -353,7 +394,7 @@ function tick(now) {
 function print() {
   phase = 'printing'; paused = false; pauseUntil = 0;
   machine.classList.add('is-printing', 'is-feeding');
-  sound.motor(true);
+  humming = false;   // the sound waits for the paper (tick)
 }
 
 async function finish(t) {
@@ -521,7 +562,10 @@ const sound = (() => {
   function motor(on) {
     if (!ac) return;
     if (!motorGain) makeMotor();
-    motorGain.gain.setTargetAtTime(on ? 0.5 : 0, ac.currentTime, on ? 0.03 : 0.05);
+    const g = motorGain.gain, t = ac.currentTime;
+    g.cancelScheduledValues(t);
+    g.setTargetAtTime(on ? 0.5 : 0, t, on ? 0.03 : 0.05);
+    if (on) g.setTargetAtTime(0, t + 0.25, 0.05);   // dies away by itself unless it's asked for again
   }
   // a self-timer beep for each number: the same pitch for 3 and 2, a step up for 1
   function beep(n) {
