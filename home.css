@@ -540,11 +540,11 @@ html:has(.exp-view[open]) { overflow: hidden; }
 .ev-title { margin: 0; font: 400 18px/normal var(--font-body); }
 .ev-title span, .ev-tools, .ev-section h3 { color: rgb(244 241 235 / 0.5); }
 .ev-link {
-  display: flex; flex: none; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 7px;
+  display: flex; flex: none; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 7px;
   background: rgb(244 241 235 / 0.1); color: rgb(244 241 235 / 0.5); text-decoration: none; white-space: nowrap;
   transition: color 0.2s ease;
 }
-.ev-link img { display: block; width: 10.9091px; height: 10.9091px; margin: -0.45px; opacity: 0.5; transition: opacity 0.2s ease; }
+.ev-link img { display: block; width: 15px; height: 15px; opacity: 0.5; transition: opacity 0.2s ease; }
 /* on hover its words and icon come to full cream; nothing moves */
 .ev-link:hover { color: var(--ink); }
 .ev-link:hover img { opacity: 1; }
