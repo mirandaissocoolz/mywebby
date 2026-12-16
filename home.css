@@ -293,6 +293,16 @@ body:has(.home) { overflow-x: clip; }
   position: absolute; inset: 0; overflow: hidden; border-radius: inherit; background: var(--card);
   transition: transform 0.5s var(--ease-out);
 }
+/* A Home For My Photos: a film of the page. Its first frame shows; hovering plays the film over it
+   (card-video.js). Drawn a hair bigger than the card, to lose the thin grey edge of the recording */
+/* the card takes the film's own shape (600px tall on the 1440 frame) so nothing is cut off, up to the other
+   wide card's 655px; phones keep their shared shape */
+@media (min-width: 801px) { .proj-row:not(.proj-row--2) > .card.card--photos { height: auto; max-height: 655px; aspect-ratio: 2096 / 1080; } }
+.card--photos .thumb { background: #fff; }
+.card--photos .thumb > * { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; scale: 1.006; }
+.card--photos video { opacity: 0; transition: opacity 0.25s ease; }
+.card--photos .is-playing video { opacity: 1; }
+.home .card--photos .tag { background: rgba(0, 0, 0, 0.5); } /* darker glass: the film is mostly white */
 /* Branding for a Café (Figma 925:1771): the grainy red fills the card from the bottom, so its darker
    glow always shows; the logo sits in the middle at Figma's share of the width (540 of 1165), never
    under 220px, for phones */
