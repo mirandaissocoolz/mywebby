@@ -295,20 +295,35 @@ body:has(.home) { overflow-x: clip; }
 }
 /* A Home For My Photos: a film of the page. Its first frame shows; hovering plays the film over it
    (card-video.js). Drawn a hair bigger than the card, to lose the thin grey edge of the recording */
-/* the card takes the film's own shape (600px tall on the 1440 frame) so nothing is cut off, up to the other
+/* the card takes the film's own shape (569px tall on the 1440 frame) so nothing is cut off, up to the other
    wide card's 655px; phones keep their shared shape */
-@media (min-width: 801px) { .proj-row:not(.proj-row--2) > .card.card--photos { height: auto; max-height: 655px; aspect-ratio: 2096 / 1080; } }
+@media (min-width: 801px) { .proj-row:not(.proj-row--2) > .card.card--photos { height: auto; max-height: 655px; aspect-ratio: 2208 / 1080; } }
 .card--photos .thumb { background: #fff; }
 .card--photos .thumb > * { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; scale: 1.006; }
 .card--photos video { opacity: 0; transition: opacity 0.25s ease; }
 .card--photos .is-playing video { opacity: 1; }
-.home .card--photos .tag { background: rgba(0, 0, 0, 0.5); } /* darker glass: the film is mostly white */
+.home :is(.card--photos, .card--guide) .tag { background: rgba(0, 0, 0, 0.5); } /* darker glass: these covers are mostly white */
 /* Branding for a Café (Figma 925:1771): the grainy red fills the card from the bottom, so its darker
    glow always shows; the logo sits in the middle at Figma's share of the width (540 of 1165), never
    under 220px, for phones */
 .card--commonground .thumb { background: #f54f58; }
 .cg-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; }
 .cg-logo { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: max(46.35%, 220px); max-width: none; height: auto; }
+/* A Guide for Design Tools (Figma 938:212, 558x492): Illustrator on pink, with the guide's cursor and its
+   step beside it. --u is one Figma pixel (see Carpool below); everything is placed from the top left, and
+   the window is wide enough to run off the right edge on any monitor */
+.card--guide .thumb { background: linear-gradient(122.28deg, #ff6bb9 21.6%, #ffc1e2 89.857%); }
+.card--guide .thumb > * { --u: min(100cqw / 558, 100cqh / 492); position: absolute; }
+.gd-window { left: calc(64 * var(--u)); top: calc(66 * var(--u)); width: calc(1314.863 * var(--u)); height: calc(703.19 * var(--u)); max-width: none; object-fit: cover; }
+.gd-cursor { left: calc(112.44 * var(--u)); top: calc(255.4 * var(--u)); width: calc(29.35 * var(--u)); height: calc(31.2 * var(--u)); rotate: -5.58deg; }
+.gd-cursor img { position: absolute; left: -31.42%; top: -27.06%; width: 162.84%; height: 170.63%; max-width: none; }
+.gd-tip {
+  --t: max(var(--u), 0.7px); /* shrinks less than the rest on phones, to stay readable */
+  left: calc(142 * var(--u)); top: calc(276 * var(--u)); box-sizing: border-box;
+  padding: calc(7.841 * var(--t)) calc(13.069 * var(--t)); border: calc(1.046 * var(--t)) solid rgba(0, 0, 0, 0.2); border-radius: calc(26.661 * var(--t));
+  background: linear-gradient(180deg, #0c0c0d, rgba(42, 42, 43, 0.8)); color: #fff; white-space: nowrap;
+  font: 400 calc(14.553 * var(--t))/1.193 "SF Pro", -apple-system, BlinkMacSystemFont, var(--font-body); /* the guide is a Mac app, so its own letters */
+}
 /* Carpool inside Luma (Figma 927:1993, 558x492): a sunset, the Organizer's Choice badge and a phone running
    off the bottom. --u is one Figma pixel: it follows the card's shorter fit, so on wide monitors the sky
    widens and the badge and phone keep their place in the middle */
