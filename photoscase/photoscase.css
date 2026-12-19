@@ -109,6 +109,8 @@ body:has(.pc) { overflow-x: clip; }
 .pc-section { display: flex; flex-direction: column; gap: 10px; }
 .pc-section h2 { font: 500 var(--fs-title)/normal var(--font-body); color: var(--ink); }
 .pc-text { line-height: 20px; color: rgb(244 241 235 / 0.9); }
+/* Figma wraps each screenshot in a frame with 10px top/bottom padding */
+.pc-shot { display: block; width: 100%; height: auto; margin: 10px 0; }
 
 /* ---- phones and narrow windows: no side nav; the case runs the full width ---- */
 @media (max-width: 800px) {
