@@ -1,0 +1,9 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="50" height="50" viewBox="0 0 50 50" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="play button">
+<rect width="50" height="50" rx="25" fill="#141419"/>
+<mask id="stroke0_0_4" fill="white">
+<path d="M36 23.2679C37.3333 24.0377 37.3333 25.9623 36 26.7321L21 35.3923C19.6667 36.1621 18 35.1999 18 33.6603V16.3397C18 14.8001 19.6667 13.8379 21 14.6077L36 23.2679Z"/>
+</mask>
+<path id="Polygon 1" d="M18 16.3397V33.6603C18 35.1999 19.6667 36.1621 21 35.3923L36 26.7321C37.3333 25.9623 37.3333 24.0377 36 23.2679L21 14.6077C19.6667 13.8379 18 14.8001 18 16.3397Z" stroke-width="4" stroke="#F4F1EB" mask="url(#stroke0_0_4)"/>
+</g>
+</svg>

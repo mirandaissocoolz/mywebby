@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>miranda su | photos</title>
+<!-- the picture shown when a link to this page is shared (Figma 918:212) -->
+<meta property="og:title" content="miranda su | photos">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://www.mirandaissoocool.com/photoscase">
+<meta property="og:image" content="https://www.mirandaissoocool.com/assets/link-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="/tab-icon/unicorn.svg">
+<link rel="icon" type="image/png" sizes="64x64" href="/tab-icon/unicorn-64.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/tab-icon/unicorn-32.png">
+<link rel="apple-touch-icon" href="/tab-icon/unicorn-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anonymous+Pro&family=Instrument+Sans:wght@400;500&display=swap">
+<link rel="stylesheet" href="/global.css">
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/components/site-nav.css">
+<link rel="stylesheet" href="/components/side-nav.css">
+<link rel="stylesheet" href="/components/fold.css">
+<link rel="stylesheet" href="/components/pen.css">
+<link rel="stylesheet" href="/components/hover-blur.css">
+<link rel="stylesheet" href="/components/glimmer.css">
+<link rel="stylesheet" href="/components/site-footer.css">
+<link rel="stylesheet" href="/photoscase/photoscase.css">
+<script>
+  // Same 1440px grid as About, zoomed out (never in) so the layout is at least MIN px wide.
+  (function () {
+    var MIN = 1330, FLOOR = 0.6;
+    function fit() {
+      var de = document.documentElement, r = de.style;
+      var w = de.clientWidth;
+      if (w <= 800) { r.setProperty("--s", 1); r.removeProperty("--page-w"); r.setProperty("--off", "0px"); return; }
+      var s = Math.max(FLOOR, Math.min(1, w / MIN));
+      var layout = Math.max(w / s, MIN);
+      r.setProperty("--s", s);
+      r.setProperty("--page-w", layout + "px");
+      r.setProperty("--off", (layout - 1440) / 2 + "px");
+    }
+    fit();
+    addEventListener("resize", fit);
+  })();
+</script>
+</head>
+<body>
+<!-- Photos case study, from Figma "mirandaissocool.com (2.0)" → photos case (945:387). The app itself
+     lives at /photos; this page is about it. -->
+<div class="page pc">
+
+  <!-- Figma "nav" 945:390: the back arrow beside the name; no page is underlined here. The name goes
+       back to Home's projects (/#projects), not the top of Home -->
+  <header class="site-nav">
+    <div class="nav-name"><a class="nav-back" href="/" aria-label="Back"><span aria-hidden="true">←</span></a><a class="nav-home" href="/#projects">miranda su</a></div>
+    <nav class="site-nav-links" aria-label="Main">
+      <a href="/about">about</a>
+      <a href="/resume">resume</a>
+    </nav>
+  </header>
+
+  <div class="pc-body">
+    <!-- Figma "nav" 945:398: the side nav (components/side-nav.css, side-nav.js), sticky beside the
+         content; the section you're reading is green, and Deep Dives' three only unfold once you
+         reach Deep Dives. Links to sections not written yet stay grey. -->
+    <nav class="side-nav" aria-label="On this page">
+      <a href="#overview" aria-current="true">Overview</a>
+      <a href="#problem">Problem Space</a>
+      <a href="#opportunity">Opportunity</a>
+      <a href="#research">Research</a>
+      <a href="#solution">Solution</a>
+      <a href="#deep-dives">Deep Dives</a>
+      <div class="side-nav-sub"><div class="side-nav-sub-inner">
+        <a href="#landing">Landing Page</a>
+        <a href="#gallery">Gallery</a>
+        <a href="#equipment">Equipment</a>
+      </div></div>
+      <a href="#reflection">Reflection</a>
+    </nav>
+
+    <main class="pc-main">
+      <div class="pc-case">
+
+        <!-- Figma "header" 945:413 -->
+        <section class="pc-overview" id="overview">
+          <!-- the banner (945:523): Home's film of the photos page, on white, playing on a loop (by request) -->
+          <div class="pc-banner"><video src="/assets/home/photos/cover.mp4" poster="/assets/home/photos/cover.webp" width="2208" height="1080" autoplay muted loop playsinline disablepictureinpicture aria-label="The photos page: a photo of a hooded figure dabbing in front of a castle-like hotel in the mountains"></video></div>
+
+          <h1 class="pc-title">A Home For My Photos</h1>
+
+          <div class="pc-meta">
+            <div><p class="dim">Timeline</p><p>August 2026&nbsp; →&nbsp; Present</p></div>
+            <div><p class="dim">Team</p><p>Solo Project</p></div>
+            <div><p class="dim">Tools</p><p>Claude<br>Figma<br>Supabase</p></div>
+          </div>
+
+          <!-- Figma "link to luma" 972:226: Home's experiment link (.ev-link) at full width. Hovering it
+               shoots small faint sparkles out of the middle of the icon and words; clicking it, the full burst, like the footer
+               unicorn (photoscase.js) -->
+          <a class="pc-live" href="/photos" target="_blank" rel="noopener" data-burst-color="#7962ed" aria-label="Link to live site (opens in a new tab)"><img src="/assets/home/exp/link.svg" width="15" height="15" alt=""><span>Link to Live Site</span></a>
+
+          <!-- Figma "summary" 945:548 (977:317), named Solution Summary: a rule, the toggle, three phone
+               screenshots, a rule. Shut to start -->
+          <div class="pc-summary">
+            <button class="pc-summary-row" type="button" aria-expanded="false" aria-controls="summary"><span class="pc-caret" aria-hidden="true"><span></span></span>Solution Summary</button>
+            <div class="fold" id="summary" inert><div class="fold-inner">
+              <div class="pc-films">
+                <figure class="pc-film" style="--bg: url('/assets/photoscase/summary-bg-1.jpg')">
+                  <figcaption>A Home For My Photos</figcaption>
+                  <div class="pc-phone"><img loading="lazy" decoding="async" src="/assets/photoscase/summary-home.jpg" width="540" height="1171" alt="The photos site on a phone: dabbing at banff, September 1, 2026"></div>
+                </figure>
+                <figure class="pc-film" style="--bg: url('/assets/photoscase/summary-bg-2.jpg')">
+                  <figcaption>Explore what gear was used</figcaption>
+                  <div class="pc-phone"><img loading="lazy" decoding="async" src="/assets/photoscase/summary-gear.jpg" width="540" height="1171" alt="The photos site on a phone with the gear panel open: Pentax Pino 35, Kodak Gold 200, no editing"></div>
+                </figure>
+                <figure class="pc-film" style="--bg: url('/assets/photoscase/summary-bg-3.jpg')">
+                  <figcaption>View the unedited version</figcaption>
+                  <div class="pc-phone"><img loading="lazy" decoding="async" src="/assets/photoscase/summary-edit.jpg" width="540" height="1171" alt="The photos site on a phone: a portrait titled weird, March 29, 2026"></div>
+                </figure>
+              </div>
+            </div></div>
+          </div>
+        </section>
+
+        <!-- Figma "problem space" 964:53 -->
+        <section class="pc-section" id="problem">
+          <p class="dim">Problem Space</p>
+          <h2>My photos are everywhere.</h2>
+          <p class="pc-text">Since getting my first camera in 2024, I’ve taken countless photos. Over time, they’ve been scattered across hard drives, SD cards, desktop folders, Google Drives, Apple Photos, and Google Photos, making it increasingly difficult to keep track of them all.</p>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- the site footer, as on About (components/site-footer.css, site-footer.js, footer-unicorn.js) -->
+  <footer class="footer about-footer">
+    <div class="footer-glow" aria-hidden="true"><span class="g1"></span><span class="g2"></span><span class="g3"></span><span class="g4"></span></div>
+    <div class="footer-line" aria-hidden="true"></div>
+    <div class="footer-row">
+      <div class="find">
+        <p class="thanks"><img loading="lazy" decoding="async" src="/assets/about/thanks-for-visiting.svg" width="157" height="17" alt="Thanks for visiting!"></p>
+        <div class="socials hover-blur">
+          <a href="https://www.linkedin.com/in/miranda-suu/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn (opens in a new tab)"><span class="linkedin"></span></a>
+          <a href="https://x.com/mirandaiscoolz" target="_blank" rel="noopener noreferrer" aria-label="X (opens in a new tab)"><span class="x"></span></a>
+          <a href="https://www.instagram.com/mirandasuissocool/" target="_blank" rel="noopener noreferrer" aria-label="Instagram (opens in a new tab)"><span class="instagram"></span></a>
+        </div>
+      </div>
+      <nav class="footer-links hover-blur" aria-label="Footer">
+        <a href="/">Home</a><a href="/about">About</a><a href="/resume">Resume</a>
+      </nav>
+      <div class="footer-mark" data-burst-travel="900" data-burst-seconds="2.6" data-burst-stagger="0.12" data-burst-color="#7962ed" data-burst-fade="0.6"><img loading="lazy" decoding="async" src="/assets/footer-unicorn.svg" alt=""></div>
+    </div>
+    <div class="footer-name" aria-hidden="true">
+      <span class="n n1">miranda</span><span class="n n2">su</span>
+    </div>
+  </footer>
+
+</div>
+<script type="module" src="/sfx.js"></script>
+<script type="module" src="/back.js"></script>
+<script type="module" src="/footer-unicorn.js"></script>
+<script type="module" src="/site-footer.js"></script>
+<script type="module" src="/header.js"></script>
+<script type="module" src="/components/side-nav.js"></script>
+<script type="module" src="/photoscase/photoscase.js"></script>
+</body>
+</html>

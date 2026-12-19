@@ -188,13 +188,22 @@ if ("IntersectionObserver" in window && !still.matches) {
   // a film, streamed from Mux: nothing loads until you press play. Safari (and every iPhone
   // browser) plays the stream by itself; the others get hls.js (vendor/), fetched only then. (Chrome
   // says it can too, but stumbles on this stream.) The still stays up, its button pulsing, until the
-  // film is really moving.
+  // film is really moving. Then there are no browser controls: clicking the film pauses it or plays it
+  // on (.ev-toggle). As it starts or carries on, the pause button (Figma 972:237) shows for a moment
+  // and fades out; moving the mouse over the film brings it back for a moment. Paused, the play button
+  // (Figma 908:212) stays up.
   let stopFilm = null;
   function film(box) {
-    const video = box.querySelector("video"), btn = box.querySelector(".ev-play");
+    const video = box.querySelector("video"), btn = box.querySelector(".ev-play"), tog = box.querySelector(".ev-toggle");
+    let fade = 0;
+    const flash = () => {
+      box.classList.add("show-ctl");
+      clearTimeout(fade);
+      fade = setTimeout(() => { if (!video.paused) box.classList.remove("show-ctl"); }, 1200);
+    };
     const url = `https://stream.mux.com/${box.dataset.mux}.m3u8`;
     let hls = null, loaded = false, stopped = false;
-    const reset = () => { box.classList.remove("is-playing", "is-loading"); video.controls = false; };
+    const reset = () => { clearTimeout(fade); box.classList.remove("is-playing", "is-loading", "is-paused", "show-ctl"); if (tog) tog.tabIndex = -1; };
     const start = () => video.play().catch(() => { if (!stopped) reset(); }); // couldn't start: the play button comes back
     const viaHls = async () => {
       try {
@@ -224,11 +233,23 @@ if ("IntersectionObserver" in window && !still.matches) {
       } else viaHls();
     });
     video.addEventListener("playing", () => {
-      if (!box.classList.contains("is-loading")) return;
-      box.classList.replace("is-loading", "is-playing");
-      video.controls = true;
-      video.focus({ preventScroll: true });
+      if (box.classList.contains("is-loading")) {
+        box.classList.replace("is-loading", "is-playing");
+        if (tog) { tog.tabIndex = 0; tog.focus({ preventScroll: true }); }
+      }
+      if (!box.classList.contains("is-playing")) return;
+      box.classList.remove("is-paused");
+      tog?.setAttribute("aria-label", "Pause TENSE");
+      flash();
     });
+    video.addEventListener("pause", () => {
+      if (!box.classList.contains("is-playing") || video.ended) return;
+      clearTimeout(fade);
+      box.classList.add("is-paused", "show-ctl");
+      tog?.setAttribute("aria-label", "Play TENSE");
+    });
+    tog?.addEventListener("click", () => { if (video.paused) start(); else video.pause(); });
+    tog?.addEventListener("pointermove", (e) => { if (e.pointerType === "mouse" && !video.paused) flash(); });
     video.addEventListener("ended", () => {
       if (document.fullscreenElement === video) document.exitFullscreen().catch(() => {});
       video.currentTime = 0;

@@ -23,52 +23,17 @@ if (armed) {
   requestAnimationFrame(() => requestAnimationFrame(() => navLink?.classList.add("is-drawn")));
 }
 
-// The side nav (Figma 684:3072) stays beside the content as you scroll (position: sticky) and
-// marks the section you're reading in green: the last one whose top has passed 40% of the way down
-// the window, or the last section once you reach the bottom of the page. Reaching a section draws
-// its heading's underline.
+// The side nav (Figma 684:3072) is components/side-nav.js: it marks the section you're reading in
+// green and unfolds Media Gems' shelves (Albums, Books, Movies, Dramas) while you're there. Reaching a
+// section draws its heading's underline. The shelf that's showing is green; clicking one switches to it.
 {
-  const toc = document.querySelector(".toc");
-  const links = [...document.querySelectorAll(".toc > a")];
-  const sections = links.map((a) => document.getElementById(a.hash.slice(1)));
-  let current = -1, queued = false;
-  const update = () => {
-    queued = false;
-    const line = innerHeight * 0.4;
-    let i = 0;
-    sections.forEach((s, j) => { if (s && s.getBoundingClientRect().top <= line) i = j; });
-    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) {
-      // at the very bottom, the last section counts once its heading is on screen
-      const last = sections.length - 1;
-      if (sections[last].getBoundingClientRect().top < innerHeight) i = last;
-    }
-    if (i === current) return;
-    current = i;
-    sections[i]?.querySelector(".hl-title")?.classList.add("is-drawn");
-    showShelves(sections[i]?.id === "media");
-    links.forEach((a, j) => (j === i ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current")));
-  };
-  // Media Gems' shelves (Albums, Books, Movies, Dramas) unfold under it while you're there, one by
-  // one, drifting in from blurred to sharp (about.css); they fold away again when you leave. The
-  // shelf that's showing is green; clicking one switches to it.
-  const subs = [...document.querySelectorAll(".toc-sub a")];
+  const nav = document.querySelector(".side-nav");
+  const draw = (section) => section?.querySelector(".hl-title")?.classList.add("is-drawn");
+  nav?.addEventListener("side-nav:change", (e) => draw(e.detail.target));
+  // (the nav marked its first section before this listened)
+  draw(document.getElementById(nav?.querySelector("a[aria-current='true']")?.hash.slice(1) || ""));
+  const subs = [...document.querySelectorAll(".side-nav-sub a[data-tab]")];
   const calmNav = matchMedia("(prefers-reduced-motion: reduce)");
-  function showShelves(on) {
-    if (toc && toc.classList.contains("in-media") !== on) toc.classList.toggle("in-media", on);
-  }
-  const queue = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
-  addEventListener("scroll", queue, { passive: true });
-  addEventListener("resize", queue);
-  update();
-  // clicking a section glides to it (jumps with Reduce Motion) and marks it straight away
-  links.forEach((a, j) => a.addEventListener("click", (e) => {
-    const s = sections[j];
-    if (!s) return;
-    e.preventDefault();
-    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    s.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
-    history.replaceState(null, "", a.hash);
-  }));
   subs.forEach((a) => a.addEventListener("click", (e) => {
     e.preventDefault();
     const i = +a.dataset.tab;
@@ -82,7 +47,7 @@ if (armed) {
 
 // keep the side nav's shelves in step with the media tabs: the one showing is green
 function markShelf(i) {
-  document.querySelectorAll(".toc-sub a").forEach((a) => a.classList.toggle("is-on", +a.dataset.tab === i));
+  document.querySelectorAll(".side-nav-sub a[data-tab]").forEach((a) => a.classList.toggle("is-on", +a.dataset.tab === i));
 }
 markShelf(Math.max(0, tabs.findIndex((t) => t.classList.contains("is-active"))));
 
@@ -571,7 +536,7 @@ viewer?.addEventListener("cancel", (e) => { e.preventDefault(); closeMemory(); }
   if (page && "animate" in Element.prototype) {
     const G = { every: [0.55, 1.3], maxGroups: 4, perGroup: [2, 5], radius: 44, size: [6, 15], seconds: [1.2, 2.0], keepClear: 14 };
     // what the twinkles stay off: text, photos, covers and the orbs
-    const AVOID = ".site-nav a, .toc a, .hl-title, .prose p, .award-list li > span, .award-row > span, .award-photo, " +
+    const AVOID = ".site-nav a, .side-nav a, .hl-title, .prose p, .award-list li > span, .award-row > span, .award-photo, " +
       ".media-tab, .media-grid:not([hidden]) .cover img, .cover-cap, .memory-orb, .footer-row a, .footer-row img, .footer-row svg, .thanks";
     const layer = document.createElement("div");
     layer.className = "page-glimmers";

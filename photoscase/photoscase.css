@@ -1,0 +1,120 @@
+/* Photos case study, from Figma "mirandaissocool.com (2.0)" → photos case (945:387). Laid out like
+   About: the sticky side nav 50px in, then the case in a 733px column (Figma 945:412, 200px in from
+   each side of its 1133px frame). Body text is Instrument Sans 14px. */
+
+.pc {
+  --fs-text: 14px;        /* Figma "text" */
+  --toc-top: 48px;        /* where the side nav rides once it reaches the top of the window */
+  padding: 0; gap: 100px; /* nav → content → footer, 100px apart */
+}
+/* coming in: on top of the site's cross-fade between pages, the case's parts drift in one after another,
+   from a little low, blurred and faint to sharp, like the side nav's sub-lists unfolding */
+@keyframes pc-enter { from { opacity: 0; filter: blur(5px); translate: 0 10px; } }
+.pc-body > .side-nav, .pc-overview > *, .pc-case > section:not(.pc-overview) {
+  animation: pc-enter 0.8s var(--ease-out) both;
+  animation-delay: calc(0.1s + var(--i, 0) * 0.08s);
+}
+.pc-body > .side-nav { --i: 0; }
+.pc-banner { --i: 1; }
+.pc-title { --i: 2; }
+.pc-meta { --i: 3; }
+.pc-live { --i: 4; }
+.pc-summary { --i: 5; }
+.pc-case > section:not(.pc-overview) { --i: 6; }
+@media (prefers-reduced-motion: reduce) { .pc-body > .side-nav, .pc-overview > *, .pc-case > section { animation: none; } }
+
+/* body's overflow-x: hidden (styles.css) would stop the side nav sticking; clip trims the same overflow */
+body:has(.pc) { overflow-x: clip; }
+
+.pc .dim { color: var(--ink-50); }
+
+/* ---- the side nav (Figma 945:398) is components/side-nav.css; the case sits beside it ---- */
+.pc-body { display: flex; align-items: flex-start; width: 100%; padding: 0 50px; }
+.pc-body > .side-nav { --side-nav-top: var(--toc-top); }
+
+/* ---- the case: 733px wide, 200px in from the right as in Figma ---- */
+.pc-main { flex: 1 1 0; min-width: 0; display: flex; }
+.pc-case {
+  width: 733px; margin: 0 200px 0 auto;
+  display: flex; flex-direction: column; gap: 25px; /* Figma 945:412: the header and each section, 25px apart */
+  font: 400 var(--fs-text)/normal var(--font-body);
+}
+.pc-case section { scroll-margin-top: var(--toc-top); }
+.pc-case h1, .pc-case h2 { margin: 0; }
+
+/* ---- overview (Figma 945:413): 25px apart ---- */
+.pc-overview { display: flex; flex-direction: column; gap: 25px; }
+/* the banner (945:523): the Home film filling it (its sides trimmed), on white, on a loop */
+.pc-banner { position: relative; aspect-ratio: 1165 / 655; border-radius: 5px; overflow: hidden; background: var(--white); }
+.pc-banner video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+.pc-title { font: 400 var(--fs-heading)/normal var(--font-body); color: var(--ink); }
+
+/* Timeline / Team / Tools, three equal columns 29px apart */
+.pc-meta { display: flex; gap: 29px; }
+.pc-meta > div { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+
+/* Link to Live Site (972:226): Home's experiment link (home.css .ev-link) at full width; on hover the
+   words and icon come to full cream, nothing moves */
+.pc-live {
+  position: relative; display: flex; align-items: center; gap: 6px; padding: 10px; border-radius: 7px;
+  background: rgb(244 241 235 / 0.1); color: var(--ink-50);
+  transition: color 0.2s ease;
+}
+.pc-live img { width: 15px; height: 15px; opacity: 0.5; transition: opacity 0.2s ease; }
+.pc-live:hover, .pc-live:focus-visible { color: var(--ink); }
+.pc-live:hover img, .pc-live:focus-visible img { opacity: 1; }
+.pc-live:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
+/* the sparkles (photoscase.js) burst out past the button */
+.pc-burst { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; pointer-events: none; }
+
+/* ---- Summary (945:548): a rule, the toggle, the films, a rule; 14px apart ---- */
+.pc-summary { display: flex; flex-direction: column; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 14px 0; }
+.pc-summary-row {
+  display: flex; align-items: center; gap: 10px; width: 100%; margin: 0; padding: 0; border: 0;
+  background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer;
+}
+.pc-summary-row:focus-visible { outline: var(--focus-ring); outline-offset: 4px; }
+/* About's award caret: points right, turns down while open */
+.pc-caret { flex: none; display: flex; width: 10.24px; height: 10.24px; }
+.pc-caret > span {
+  flex: none; width: 100%; height: 100%;
+  background: url("/assets/about/caret-right.svg") center / 100% 100% no-repeat;
+  transition: transform 0.35s var(--ease-out);
+}
+.pc-summary-row:hover .pc-caret > span { transform: translateX(2px); }
+.pc-summary-row[aria-expanded="true"] .pc-caret > span { transform: rotate(90deg); }
+
+/* the three phones (977:317): 228.69 × 406.56 each, spread across the column. Each is laid out in
+   its own width (cqw), so it keeps Figma's proportions at any size: the background, the title
+   53.78px down, and the screenshot in a 176 × 364 phone with 20px corners, 26.26px in and 87.24px
+   down, its top 19px tucked under the phone's edge and its bottom cut off by the card */
+.pc-films { display: flex; justify-content: space-between; padding-top: 14px; }
+.pc-film {
+  position: relative; width: 31.2%; aspect-ratio: 228.69 / 406.56; margin: 0; overflow: hidden;
+  container-type: inline-size;
+  background: #000 var(--bg) center / cover no-repeat;
+}
+.pc-film figcaption {
+  position: absolute; left: 0; right: 0; top: 23.52cqw;
+  font-size: 4.444cqw; line-height: normal; text-align: center; color: var(--ink);
+}
+.pc-phone {
+  position: absolute; left: 11.48cqw; top: 38.15cqw; width: 76.96cqw; height: 159.17cqw;
+  border-radius: 8.745cqw; overflow: hidden; background: var(--white);
+}
+.pc-phone img { position: absolute; left: 0; top: -8.31cqw; width: 100%; height: 167.04cqw; object-fit: cover; }
+
+/* ---- sections (Problem Space 964:53): label, 18px heading, text; 10px apart ---- */
+.pc-section { display: flex; flex-direction: column; gap: 10px; }
+.pc-section h2 { font: 500 var(--fs-title)/normal var(--font-body); color: var(--ink); }
+.pc-text { line-height: 20px; color: rgb(244 241 235 / 0.9); }
+
+/* ---- phones and narrow windows: no side nav; the case runs the full width ---- */
+@media (max-width: 800px) {
+  .pc { --fs-text: 12px; gap: 50px; }
+  .pc-body { padding: 0 30px; }
+  .pc-case { width: auto; margin: 0; flex: 1 1 auto; }
+  .pc-meta { gap: 16px; }
+}
+@media (prefers-reduced-motion: reduce) { .pc-caret > span { transition: none; } }

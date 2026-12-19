@@ -18,35 +18,9 @@ body:has(.about) { overflow-x: clip; }
    laid out exactly like Home's projects, so the column is the same width as Home's (1164px on the
    1440 grid, wider with the window). Figma "toc & info" 713:463 had it 1133px, 79px after the nav ---- */
 .about-body { display: flex; align-items: flex-start; width: 100%; padding: 0 50px; }
-.toc {
-  position: sticky; top: var(--toc-top); flex: none; width: 128px; margin-right: 48px;
-  display: flex; flex-direction: column; gap: 5px;
-  font: 400 var(--fs-text)/normal var(--font-body);
-}
-.toc a { color: var(--ink-50); width: fit-content; transition: color 0.25s ease; }
-.toc a:hover { color: var(--ink); }
-.toc a[aria-current="true"] { color: var(--green); }
-.toc a:focus-visible { outline: var(--focus-ring); outline-offset: 2px; border-radius: 2px; }
-/* the shelves under Media Gems (Figma 719:773): 14px in, 5px apart. Folded away until you reach
-   Media Gems (about.js adds .in-media), then they unfold and drift in one by one, from blurred and
-   faint to sharp. The shelf that's showing is green, and Media Gems
-   itself stays grey while one of them is. */
-.toc-sub { display: grid; grid-template-rows: 0fr; margin-top: -5px; transition: grid-template-rows 0.55s var(--ease-out), margin-top 0.55s var(--ease-out); }
-.toc-sub-inner { position: relative; min-height: 0; display: flex; flex-direction: column; gap: 5px; padding: 0 14px; }
-.toc-sub a { visibility: hidden; opacity: 0; filter: blur(5px); transform: translate(-6px, -3px);
-  transition: opacity 0.3s ease, filter 0.3s ease, transform 0.3s ease, color 0.25s ease, visibility 0s 0.3s; }
-.toc.in-media .toc-sub { grid-template-rows: 1fr; margin-top: 0; }
-.toc.in-media .toc-sub a {
-  visibility: visible; opacity: 1; filter: none; transform: none;
-  transition: opacity 0.6s ease, filter 0.7s ease, transform 0.7s var(--ease-out), color 0.25s ease, visibility 0s;
-  transition-delay: calc(0.12s + var(--i, 0) * 0.14s), calc(0.12s + var(--i, 0) * 0.14s), calc(0.12s + var(--i, 0) * 0.14s), 0s, 0s;
-}
-.toc-sub a:nth-child(2) { --i: 1; }
-.toc-sub a:nth-child(3) { --i: 2; }
-.toc-sub a:nth-child(4) { --i: 3; }
-.toc-sub a.is-on { color: var(--green); }
-.toc.in-media > a[href="#media"][aria-current] { color: var(--ink-50); }
-.toc.in-media > a[href="#media"][aria-current]:hover { color: var(--ink); }
+/* the side nav itself is components/side-nav.css (and side-nav.js); here it's placed 48px before
+   the content. Media Gems' shelves are its sub-list, unfolding once you reach Media Gems */
+.about-body > .side-nav { --side-nav-top: var(--toc-top); margin-right: 48px; }
 .about-main { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 100px; }
 .about-main > section { scroll-margin-top: var(--toc-top); }
 
@@ -347,7 +321,6 @@ a.cover { cursor: pointer; }
 @media (max-width: 800px) {
   .about { --side: 30px; --fs-text: 12px; gap: 50px; } /* phones keep the 12px body text */
   .about-body { padding: 0 var(--side); }
-  .toc { display: none; }
   .about-main { gap: 100px; }
 
   .intro { align-items: stretch; }
@@ -360,6 +333,10 @@ a.cover { cursor: pointer; }
   .award-row > span:first-child { flex: 1 1 auto; min-width: 0; }
   .award-row > span:last-child { flex-shrink: 0; max-width: 55%; text-align: right; }
   .award-photo { width: 78%; } /* a little of the next box peeks in, so it reads as swipeable */
+  /* one swipe, one photo: the row snaps to each photo, as Home's experiments do, and never flies
+     past the next one however hard you flick */
+  .award-photos { scroll-snap-type: x mandatory; }
+  .award-photo { scroll-snap-stop: always; }
   .award-next { display: none !important; } /* no slide buttons on phones: the photos are swiped (by request) */
   /* the role keeps its line (up to 55% of the row); the name takes what is left and wraps if it must */
   .award-list li > span:first-child { flex: 1 1 auto; min-width: 0; }
@@ -404,7 +381,6 @@ a.cover { cursor: pointer; }
 
 @media (prefers-reduced-motion: reduce) {
   .memory-orb { transition: none; }
-  .toc-sub, .toc-sub a, .toc.in-media .toc-sub a { transition: none; }
   .media-tab, .media-tab .ic { transition: none; }
   .memory-cap { transition: none; }
   .memory.is-focus .memory-wiggle { opacity: 0; } /* no rocking: keep the still photo */

@@ -245,38 +245,15 @@ body:has(.home) { overflow-x: clip; }
    492px tall, 48px apart, one wide then two side by side ---- */
 .home .projects {
   position: relative; z-index: 1; /* above the ribbons' tail */
+  scroll-margin-top: 48px; /* /#projects (the case studies' name link) lands with "Projects" level with the side nav */
   margin-top: 100px; padding: 0 50px; display: flex; flex-direction: row; align-items: flex-start; gap: 48px;
   font: 400 14px/normal var(--font-body);
 }
-.proj-nav { position: sticky; top: 48px; flex: none; width: 128px; display: flex; flex-direction: column; gap: 5px; color: var(--ink-50); }
-.proj-nav p { margin: 0; }
-/* each part's list stays folded away until you reach that part (main.js adds .in-projects or
-   .in-experiments to the nav), then unfolds and its names drift in one by one, from blurred and faint
-   to sharp: About's Media Gems shelves (about.css .toc-sub) */
-.proj-sub { display: grid; grid-template-rows: 0fr; margin-top: -5px; transition: grid-template-rows 0.55s var(--ease-out), margin-top 0.55s var(--ease-out); }
-.proj-sub-inner { min-height: 0; display: flex; flex-direction: column; gap: 5px; padding-left: 14px; }
-.proj-sub a {
-  width: fit-content; color: var(--ink-50);
-  visibility: hidden; opacity: 0; filter: blur(5px); transform: translate(-6px, -3px);
-  transition: opacity 0.3s ease, filter 0.3s ease, transform 0.3s ease, color 0.25s ease, visibility 0s 0.3s;
-}
-.proj-nav.in-projects .proj-sub[data-group="projects"],
-.proj-nav.in-experiments .proj-sub[data-group="experiments"] { grid-template-rows: 1fr; margin-top: 0; }
-.proj-nav.in-projects .proj-sub[data-group="projects"] a,
-.proj-nav.in-experiments .proj-sub[data-group="experiments"] a {
-  visibility: visible; opacity: 1; filter: none; transform: none;
-  transition: opacity 0.6s ease, filter 0.7s ease, transform 0.7s var(--ease-out), color 0.25s ease, visibility 0s;
-  transition-delay: calc(0.12s + var(--i, 0) * 0.14s), calc(0.12s + var(--i, 0) * 0.14s), calc(0.12s + var(--i, 0) * 0.14s), 0s, 0s;
-}
-.proj-sub a:nth-child(2) { --i: 1; }
-.proj-sub a:nth-child(3) { --i: 2; }
-.proj-sub a:hover { color: var(--ink); }
-.proj-sub a[aria-current="true"] { color: var(--green); }
-.proj-sub a:focus-visible { outline: var(--focus-ring); outline-offset: 2px; border-radius: 2px; }
+/* the list beside the cards is components/side-nav.css (and side-nav.js) */
 /* Figma 771:852: the header, its rule, the cards, the next header... 25px apart; the cards 48px apart */
 .proj-list { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 25px; }
-.proj-cards { display: flex; flex-direction: column; gap: 48px; }
-.proj-row { display: flex; gap: 48px; scroll-margin-top: 48px; }
+.proj-cards { display: flex; flex-direction: column; gap: 70px; } /* 70px between projects (by request) */
+.proj-row { display: flex; gap: 70px; scroll-margin-top: 48px; } /* side by side, the same 70px as between rows */
 /* "Projects" / "Experiments" (Figma 771:857): full cream, then a rule (cream at 50%) 14px under it */
 .proj-head {
   margin: 0; padding-bottom: 14px; border-bottom: 1px solid var(--ink-50);
@@ -302,7 +279,6 @@ body:has(.home) { overflow-x: clip; }
 .card--photos .thumb > * { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; scale: 1.006; }
 .card--photos video { opacity: 0; transition: opacity 0.25s ease; }
 .card--photos .is-playing video { opacity: 1; }
-.home :is(.card--photos, .card--guide) .tag { background: rgba(0, 0, 0, 0.5); } /* darker glass: these covers are mostly white */
 /* Branding for a Café (Figma 925:1771): the grainy red fills the card from the bottom, so its darker
    glow always shows; the logo sits in the middle at Figma's share of the width (540 of 1165), never
    under 220px, for phones */
@@ -348,7 +324,7 @@ body:has(.home) { overflow-x: clip; }
      98.5% about its centre: so 15px plus the 0.75% of the card's width and height it pulls in */
   position: absolute; left: calc(15px + 0.75cqw); bottom: calc(15px + 0.75cqh); z-index: 1;
   display: flex; align-items: center; gap: 7px; padding: 10px 20px; border-radius: 30px;
-  background: rgba(0, 0, 0, 0.1); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  background: rgba(0, 0, 0, 0.5); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); /* every tag the darker glass of A Guide for Design Tools' (by request) */
   font: 400 14px/normal var(--font-body); color: var(--ink); white-space: nowrap; pointer-events: none;
   opacity: 0; transform: translateY(8px);
   transition: opacity 0.3s ease, transform 0.5s var(--ease-out);
@@ -468,12 +444,11 @@ body:has(.home) { overflow-x: clip; }
   .hd-gradient { display: none; } /* no ribbons on phones (by request) */
     /* projects: no room for the list; the cards stack, 30px in, their tags always showing (no hover) */
   .home .projects { margin-top: 60px; padding: 0 30px; }
-  .proj-nav { display: none; }
   .proj-list, .proj-row { gap: 24px; }
-  .proj-row { flex-direction: column; }
+  .proj-row { flex-direction: column; gap: 41px; } /* every card is its own project here, so the same space as between rows */
   .home .card, .proj-row:not(.proj-row--2) > .card { height: auto; aspect-ratio: 558 / 492; flex: none; }
   .tag { padding: 8px 14px; font-size: 12px; }
-  .proj-cards { gap: 24px; }
+  .proj-cards { gap: 41px; } /* 24px + 70% (by request) */
   .exp-strip { --h: 240px !important; }
   .exp-items { gap: 16px; scroll-snap-type: x mandatory; }
   .exp-item { scroll-snap-align: start; }
@@ -528,7 +503,7 @@ body:has(.home) { overflow-x: clip; }
 
 @media (prefers-reduced-motion: reduce) {
   .inspo-view::backdrop { animation: none; }
-  .settings, .settings-icons, .settings-icons button, .proj-sub, .proj-sub a, .thumb, .tag, .proj-sub a, .exp, .exp-item, .exp-caret > span, .exp-img :is(img, video), .exp-next, .exp-next > span, .exp-fade, .open-me { transition: none; }
+  .settings, .settings-icons, .settings-icons button, .thumb, .tag, .exp, .exp-item, .exp-caret > span, .exp-img :is(img, video), .exp-next, .exp-next > span, .exp-fade, .open-me { transition: none; }
   .hd-gradient svg { -webkit-mask: none; mask: none; animation: ribbon-fade 1.2s ease both; }
 }
 
@@ -617,22 +592,38 @@ html:has(.exp-view[open]) { overflow: hidden; }
 .ev-section p a:hover { text-decoration-color: rgb(244 241 235 / 0.4); text-underline-offset: 5px; transform: scale(0.95); }
 .ev-pair { display: flex; gap: 20px; }
 .ev-pair img { flex: 1 1 0; min-width: 0; }
-/* a film (TENSE): a still from it with a glass play button in the middle, lying over the video. Click
-   and it plays right there, with the browser's own controls; at the end the still comes back (exp.js) */
+/* a film (TENSE): a still from it with the play button in the middle (Figma 908:212: a 50px #141419
+   circle, a cream outlined triangle), lying over the video. Click and it plays right there; at the
+   end the still comes back (exp.js) */
 .ev-film { position: relative; }
 .ev-film video { aspect-ratio: 16 / 9; background: #000; }
 .ev-play { position: absolute; inset: 0; display: block; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; transition: opacity 0.3s ease, visibility 0.3s; }
 .ev-play > img { height: 100%; object-fit: cover; }
-.ev-play > span {
-  position: absolute; left: 50%; top: 50%; width: 64px; height: 64px; margin: -32px 0 0 -32px; border-radius: 50%;
+.ev-play > span, .ev-toggle > span {
+  position: absolute; left: 50%; top: 50%; width: 50px; height: 50px; margin: -25px 0 0 -25px; border-radius: 50%;
   display: flex; align-items: center; justify-content: center; transition: transform 0.2s ease;
 }
-.ev-play svg { display: block; fill: var(--ink); } /* sharp corners */
+.ev-play > span img { width: 50px; height: 50px; }
 .ev-play:hover > span { transform: scale(1.06); }
 .ev-play:focus-visible { outline: var(--focus-ring); outline-offset: 3px; }
 .ev-film.is-loading .ev-play > span { animation: ev-wait 0.9s ease-in-out infinite alternate; }
 @keyframes ev-wait { to { opacity: 0.45; } }
 .ev-film.is-playing .ev-play { opacity: 0; visibility: hidden; }
+/* while it plays: the whole film is a button that pauses it. The pause button (Figma 972:237: the
+   same circle, two cream bars) shows for a moment and fades (exp.js .show-ctl); paused, the play
+   button shows instead and stays */
+.ev-toggle { position: absolute; inset: 0; display: none; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; }
+.ev-film.is-playing .ev-toggle { display: block; }
+.ev-toggle > span { background: #141419; opacity: 0; transition: opacity 0.4s ease, transform 0.2s ease; }
+.ev-film.show-ctl .ev-toggle > span { opacity: 1; transition: opacity 0s, transform 0.2s ease; } /* it comes up (or switches) at once; only the fade out is slow */
+.ev-film.is-playing:not(.show-ctl) .ev-toggle { cursor: none; } /* the pointer hides with the button while it plays */
+.ev-toggle:hover > span { transform: scale(1.06); }
+.ev-toggle:focus-visible { outline: var(--focus-ring); outline-offset: 3px; }
+/* (.ev-film in front: .ev-body img would otherwise make every icon a full-width block) */
+.ev-film .ev-icon-pause { width: 18px; height: 17.75px; }
+.ev-film .ev-icon-play { display: none; width: 50px; height: 50px; }
+.ev-film.is-paused .ev-icon-pause { display: none; }
+.ev-film.is-paused .ev-icon-play { display: block; }
 .ev-film video:focus-visible { outline: none; } /* focus lands here as it starts; the controls show their own */
 /* related works (Figma 895:1761): a label and rule, then one piece at a time, sliding sideways.
    Under it, the piece's name and "‹ 2/4 ›": tap an arrow (or swipe) to move; on the first or last

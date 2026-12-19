@@ -1,0 +1,48 @@
+/* Side nav: the list of a page's parts that rides down beside its content (Home's projects and
+   experiments, About's sections, the photos case study). 128px wide, Instrument Sans 14px, 5px apart,
+   cream at 50%; the part you're reading is green. A sub-list sits 14px in and stays folded away
+   until you reach its part (or the link just above it): then it unfolds and its links drift in one
+   by one, from blurred and faint to sharp, and it folds away again when you move on.
+   components/side-nav.js does the marking and the unfolding.
+
+   <nav class="side-nav" aria-label="On this page">
+     <a href="#overview">Overview</a>
+     <a href="#deep-dives">Deep Dives</a>                         (a link, or a plain <p> label)
+     <div class="side-nav-sub"><div class="side-nav-sub-inner">
+       <a href="#landing">Landing Page</a> …
+     </div></div>
+   </nav>
+
+   The page places it (sticky, beside its content) and hides it on phones. */
+
+.side-nav {
+  position: sticky; top: var(--side-nav-top, 48px); flex: none; width: 128px;
+  display: flex; flex-direction: column; gap: 5px;
+  font: 400 14px/normal var(--font-body); color: var(--ink-50);
+}
+.side-nav p { margin: 0; }
+.side-nav a { width: fit-content; color: var(--ink-50); transition: color 0.25s ease; }
+.side-nav a:hover { color: var(--ink); }
+.side-nav a[aria-current="true"], .side-nav a.is-on { color: var(--green); }
+.side-nav a:focus-visible { outline: var(--focus-ring); outline-offset: 2px; border-radius: 2px; }
+
+/* a sub-list: folded shut (the row eases between 0 and its height), its links hidden */
+.side-nav-sub { display: grid; grid-template-rows: 0fr; margin-top: -5px; transition: grid-template-rows 0.55s var(--ease-out), margin-top 0.55s var(--ease-out); }
+.side-nav-sub-inner { min-height: 0; display: flex; flex-direction: column; gap: 5px; padding-left: 14px; }
+.side-nav-sub a {
+  visibility: hidden; opacity: 0; filter: blur(5px); transform: translate(-6px, -3px);
+  transition: opacity 0.3s ease, filter 0.3s ease, transform 0.3s ease, color 0.25s ease, visibility 0s 0.3s;
+}
+.side-nav-sub.is-open { grid-template-rows: 1fr; margin-top: 0; }
+.side-nav-sub.is-open a {
+  visibility: visible; opacity: 1; filter: none; transform: none;
+  transition: opacity 0.6s ease, filter 0.7s ease, transform 0.7s var(--ease-out), color 0.25s ease, visibility 0s;
+  /* --i: the link's place in its list (side-nav.js), so they arrive one after another */
+  transition-delay: calc(0.12s + var(--i, 0) * 0.14s), calc(0.12s + var(--i, 0) * 0.14s), calc(0.12s + var(--i, 0) * 0.14s), 0s, 0s;
+}
+/* while one of a sub-list's links is green, the link above it goes back to grey */
+.side-nav > a[aria-current="true"]:has(+ .side-nav-sub :is([aria-current="true"], .is-on)) { color: var(--ink-50); }
+.side-nav > a[aria-current="true"]:has(+ .side-nav-sub :is([aria-current="true"], .is-on)):hover { color: var(--ink); }
+
+@media (max-width: 800px) { .side-nav { display: none; } }
+@media (prefers-reduced-motion: reduce) { .side-nav-sub, .side-nav-sub a, .side-nav-sub.is-open a { transition: none; } }
